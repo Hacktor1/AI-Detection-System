@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-16T19:47:09.048999+00:00",
+  "generated_at": "2026-12-16T20:50:26.591221+00:00",
   "repo": "AI-Detection-System",
-  "git_head": "33eb7b5d4a6df5aa4d29b577b381571460233da6",
+  "git_head": "a55f3e96ca442130b2d8b1c9ced178ffec208209",
   "note": "Local assets. `in_git`/`content_in_git` means actual content (images, labels, weights or media) is tracked by Git; `metadata_in_git` means only YAML/lists are tracked. Datasets are intentionally not committed as images/labels.",
   "assets": [
     {
@@ -319,11 +319,11 @@
       "name": "Person-only combined (derived)",
       "type": "dataset",
       "modality": "derived",
-      "size_bytes": 709476734,
+      "size_bytes": 709559460,
       "file_count": 26489,
       "image_count": 13244,
       "label_count": 13244,
-      "sha256": "45859e90821337cb31d514990de3ee73fe5e108951f13d7314dc28c5f76be35c",
+      "sha256": "52ff45ba17b6f35dbbbde8ef0846ea0d3f6a55e8581b05d758cedb170f4e6b95",
       "origin": "Derived single-class person dataset from FLIR + TPD",
       "license": "Derived; inherits TPD CC-BY-4.0 + FLIR research use; redistribution not verified",
       "license_status": "derived",
@@ -407,9 +407,9 @@
       "license_source": "https://www.ultralytics.com/license",
       "license_warning": "Checkpoint-specific verification required; AGPL-3.0 applies to the Ultralytics model family.",
       "verification": {
-        "loaded": true,
+        "loaded": false,
         "trained_on_thermal": false,
-        "note": "Weights are pretrained (COCO) or archive data; no thermal fine-tuning was performed."
+        "note": "Load failed: libcublasLt.so.*[0-9] not found in the system path ['/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/scripts/prepare', '/home/hacktor/.local/share/uv/python/cpython-3.11.17-linux-x86_64-gnu/lib/python311.zip', '/home/hacktor/.local/share/uv/python/cpython-3.11.17-linux-x86_64-gnu/lib/python3.11', '/home/hacktor/.local/share/uv/python/cpython-3.11-linux-x86_64-gnu/lib/python3.11/lib-dynload', '/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/.venv/lib/python3.11/site-packages', '/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/src']"
       }
     },
     {
@@ -441,9 +441,9 @@
       "license_source": "https://www.ultralytics.com/license",
       "license_warning": "Checkpoint-specific verification required; AGPL-3.0 applies to the Ultralytics model family.",
       "verification": {
-        "loaded": true,
+        "loaded": false,
         "trained_on_thermal": false,
-        "note": "Weights are pretrained (COCO) or archive data; no thermal fine-tuning was performed."
+        "note": "Load failed: libcublasLt.so.*[0-9] not found in the system path ['/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/scripts/prepare', '/home/hacktor/.local/share/uv/python/cpython-3.11.17-linux-x86_64-gnu/lib/python311.zip', '/home/hacktor/.local/share/uv/python/cpython-3.11.17-linux-x86_64-gnu/lib/python3.11', '/home/hacktor/.local/share/uv/python/cpython-3.11-linux-x86_64-gnu/lib/python3.11/lib-dynload', '/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/.venv/lib/python3.11/site-packages', '/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/src']"
       }
     },
     {
@@ -475,9 +475,9 @@
       "license_source": "https://www.ultralytics.com/license",
       "license_warning": "Checkpoint-specific verification required; AGPL-3.0 applies to the Ultralytics model family.",
       "verification": {
-        "loaded": true,
+        "loaded": false,
         "trained_on_thermal": false,
-        "note": "Weights are pretrained (COCO) or archive data; no thermal fine-tuning was performed."
+        "note": "Load failed: libcublasLt.so.*[0-9] not found in the system path ['/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/scripts/prepare', '/home/hacktor/.local/share/uv/python/cpython-3.11.17-linux-x86_64-gnu/lib/python311.zip', '/home/hacktor/.local/share/uv/python/cpython-3.11.17-linux-x86_64-gnu/lib/python3.11', '/home/hacktor/.local/share/uv/python/cpython-3.11-linux-x86_64-gnu/lib/python3.11/lib-dynload', '/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/.venv/lib/python3.11/site-packages', '/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/src']"
       }
     },
     {
@@ -509,9 +509,9 @@
       "license_source": "https://www.ultralytics.com/license",
       "license_warning": "Checkpoint-specific verification required; AGPL-3.0 applies to the Ultralytics model family.",
       "verification": {
-        "loaded": true,
+        "loaded": false,
         "trained_on_thermal": false,
-        "note": "Weights are pretrained (COCO) or archive data; no thermal fine-tuning was performed."
+        "note": "Load failed: libcublasLt.so.*[0-9] not found in the system path ['/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/scripts/prepare', '/home/hacktor/.local/share/uv/python/cpython-3.11.17-linux-x86_64-gnu/lib/python311.zip', '/home/hacktor/.local/share/uv/python/cpython-3.11.17-linux-x86_64-gnu/lib/python3.11', '/home/hacktor/.local/share/uv/python/cpython-3.11-linux-x86_64-gnu/lib/python3.11/lib-dynload', '/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/.venv/lib/python3.11/site-packages', '/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/src']"
       }
     },
     {
@@ -577,9 +577,9 @@
       "license_source": "https://www.ultralytics.com/license",
       "license_warning": "Checkpoint-specific verification required; AGPL-3.0 applies to the Ultralytics model family.",
       "verification": {
-        "loaded": true,
+        "loaded": false,
         "trained_on_thermal": false,
-        "note": "Weights are pretrained (COCO) or archive data; no thermal fine-tuning was performed."
+        "note": "Load failed: libcublasLt.so.*[0-9] not found in the system path ['/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/scripts/prepare', '/home/hacktor/.local/share/uv/python/cpython-3.11.17-linux-x86_64-gnu/lib/python311.zip', '/home/hacktor/.local/share/uv/python/cpython-3.11.17-linux-x86_64-gnu/lib/python3.11', '/home/hacktor/.local/share/uv/python/cpython-3.11-linux-x86_64-gnu/lib/python3.11/lib-dynload', '/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/.venv/lib/python3.11/site-packages', '/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/src']"
       }
     },
     {
@@ -611,9 +611,9 @@
       "license_source": "https://www.ultralytics.com/license",
       "license_warning": "Checkpoint-specific verification required; AGPL-3.0 applies to the Ultralytics model family.",
       "verification": {
-        "loaded": true,
+        "loaded": false,
         "trained_on_thermal": false,
-        "note": "Weights are pretrained (COCO) or archive data; no thermal fine-tuning was performed."
+        "note": "Load failed: libcublasLt.so.*[0-9] not found in the system path ['/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/scripts/prepare', '/home/hacktor/.local/share/uv/python/cpython-3.11.17-linux-x86_64-gnu/lib/python311.zip', '/home/hacktor/.local/share/uv/python/cpython-3.11.17-linux-x86_64-gnu/lib/python3.11', '/home/hacktor/.local/share/uv/python/cpython-3.11-linux-x86_64-gnu/lib/python3.11/lib-dynload', '/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/.venv/lib/python3.11/site-packages', '/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/src']"
       }
     },
     {
@@ -654,7 +654,7 @@
     "dataset_count": 6,
     "model_count": 7,
     "sample_count": 1,
-    "total_size_bytes": 3327781591,
+    "total_size_bytes": 3327864317,
     "datasets_content_in_git": 0,
     "datasets_metadata_in_git": 6,
     "datasets_metadata_only_in_git": 6,

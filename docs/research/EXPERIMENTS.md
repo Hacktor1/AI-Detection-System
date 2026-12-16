@@ -1,0 +1,116 @@
+# Plán experimentů (Phase 2)
+
+**Datum:** 2026-12-16  
+**Cíl:** skutečně natrénovat a porovnat termální detektory osob na `person_combined`, nejen připravit dokumentaci.  
+**Hlavní dataset:** `data/datasets/derived/person_combined` (9,494/1,596/2,154; 31,759 person boxů).  
+**Test:** pouze jednorázově na finálele; žádné ladění/hyperparametry na testu.
+
+## 1. První akce a kontrola stavu
+
+1. Audit HEAD/worktree — `main`, čistý strom, commit `a55f3e9` (oprava splitu).
+2. Checkpoint mimo Git před většími změnami — tar v `/home/hacktor/backups/`.
+3. Oprava `git_head` v `data/ASSET_MANIFEST.json` na aktuální commit.
+4. Dokumentace: `docs/research/ARCHITECTURE_REVIEW.md`, `DATASET_METHODOLOGY.md`,
+   tento plán; po výběru `MODEL_SELECTION.md` a `PHASE2_REPORT.md`.
+5. Výzkum architektur — hotovo (viz ARCHITECTURE_REVIEW).
+6. Audit dat/leakage — hotovo (viz DATASET_METHODOLOGY; 0 cross-split near-duplicates).
+7. Hardware/VRAM — RTX 3070 Ti 8 GB, driver 620.85.02; PyTorch CUDA build se
+   instaluje/ověřuje (pozorováno CPU-only torch v `.venv`).
+8. Tento plán a pilotní běhy.
+
+Pokud data/licence/GPU podpora chybí, popsat překážku a pokračovat v nezávislých
+částech; nevymýšlet výsledky.
+
+## 2. Srovnatelné podmínky pro všechny kandidáty
+
+- stejný train/val/test split (`person_combined`);
+- stejné vstupní data (termální, jedna třída `person`);
+- rozlišení 640×640 (případně záměrná ablacia 960; pak samostatný experiment);
+- augmentace: dokumentovaná, seed 42, mosaic/flip/scale/translate podle modelu;
+- AMP pokud GPU; batch dle VRAM (záznam, ne skrytí chyby);
+- optimizer/lr závisí na architektuře, ale záznam a základní hodnota stejné logiky;
+- fixed seed, verze ultralytics/torch/torchvision, hardware, datum;
+- předtrénované RGB COCO/RGB váhy jen inicializace; finální model trénovaný
+  na termálních datech;
+- každý experiment: ID, config, log, checkpoint, metriky, doba, VRAM, přesný
+  reprodukční příkaz.
+
+## 3. Pilotní běhy (ne desítky)
+
+| ID | Model / impl. | Role | Epok | Batch | Poznámka |
+|---|---|---|---:|---:|---|
+| P000 | YOLOv8n (Ultralytics) | technický smoke | 1 | 8 | ověřit data/váhy/labelů, VRAM; není důkaz kvality |
+| P001 | YOLO26n | YOLO nový | 5 | 8 | pilot na reálném tréninku |
+| P002 | YOLO11n | YOLO reference | 5 | 8 | pilot |
+| P003 | RT-DETR-R18 (Ultralytics/RT-DETR) | DETR | 5 | 4 | nízký kvórum kvůli VRAM; ověřit váhy |
+| P004 | Faster R-CNN R50-FPN (torchvision) | two-stage CNN | 5 | 2 | konverze labelů, custom loop; VRAM |
+| P005 | RetinaNet R50-FPN (torchvision) | one-stage CNN | 5 | 2 | jednoduchý one-stage protiklad |
+| P006 | SSDLite MobileNet-V3 (torchvision) | lehký one-stage | 5 | 4 | edge/nízké VRAM baseline |
+
+Podle výsledků rozhodnout: kdo dostane delší trénink/finalistu, kdo jen
+dokumentaci, kdo náhrada. Neprovádět desítky nekontrolovaných běhů.
+
+Po pilotách může být potřeba ablacia:
+
+- A1: grayscale/replikace 3 kanálů vs. 1kanálová první vrstva;
+- A2: normalizace intenzity (dataset vs. per-image);
+- A3: 640 vs. 960 (pokud VRAM);
+- A4: augmentace (mosaic/mixup/flip) on/off.
+
+Každá ablacia samostatný ID, config a výsledek; žádné skrývání neúspěchů.
+
+## 4. Konfigurace a skripty
+
+- `experiments/configs/p000_smoke_yolov8n.yaml` … `p006_*.yaml`
+- `scripts/experiments/run_ultralytics_pilot.py` – spuštění YOLO/RT-DETR s
+  základními nastaveními, zápis metrik/VRAM do JSON.
+- `scripts/experiments/train_torchvision_detection.py` – Faster R-CNN/RetinaNet/
+  SSDlite přes torchvision, konverze YOLO→pytorch, stejný split, metriky.
+- `experiments/results/` – JSON/CSV metriky, logy, zápis checkpointů mimo Git
+  (`runs/` nebo `/home/hacktor/backups/checkpoints/`).
+- `experiments/visualizations/` – predikce/chyby (malé, licenčně povolené).
+
+Reprodukce: přesný příkaz v každém resultu, verze zařízení, seed, config
+SHA256, cesta ke checkpointu. Velké checkpointy necommitovat do Gitu; manifest
+uveďte, kde jsou a jak získat.
+
+## 5. Měření a metriky
+
+Na val (stejný dataset/proces):
+
+- Precision, Recall, F1, mAP@0.5, mAP@0.5:0.95;
+- FP/FN, confusion/detection summary;
+- inference latency (předzpracování/inference/postprocessing, pokud možno),
+  FPS, model size, VRAM/RAM;
+- nároky na malé/vzdálené osoby, zakryté, podobné pozadí, těžké termální
+  podmienky, FP podobné lidem;
+- vizualizace predikcí a chyb.
+
+Test: jednorázově pro finalisty, stejným pokrmem měření; žádné opakované
+ladění po výsledku testu (dokumentovat, pokud se to stane).
+
+## 6. Rozhodování a výběr
+
+Vítěz neautomaticky nejrychlejší/největší. Kriterie: kvalita detekce, recall/FNR,
+precision/FP, robustnost přes oba termální zdroje, rychlost, VRAM, velikost,
+reprodukovatelnost, limity dat/licencí. Pokud je to nejednoznačné, více
+finalistů a jasné kompromisy. Výsledek do `docs/research/MODEL_SELECTION.md`.
+
+## 7. Rizika a řízení
+
+- CUDA torch není inicialně v `.venv` (CPU-only): instalace CUDA buildu
+  (`torch 2.14.0+cu126`, `torchvision 0.29.0+cu126`) nebo dokumentace CPU
+  omezení; nic nevymýšlet.
+- RT-DETR/DETR/Faster R-CNN mohou přesáhnout 8 GB: snížit batch/rozlišení,
+  zapsat to; neprocházet chybu.
+- Některé torchvision modely/varianty nemají vhodné předtrénované váhy nebo
+  konverzi: dokumentovat a nabídnout náhradu.
+- Licence AGPL/Enterprise u Ultralytics: výzkum OK, produkce vyžaduje licenci.
+- Neúspěšné běhy zaznamenat s chybou/konfigurací; nesmazat.
+
+## 8. Výstupy
+
+`experiments/configs/`, `experiments/results/`, `experiments/visualizations/`,
+`scripts/experiments/`, `docs/research/MODEL_SELECTION.md`,
+`docs/research/PHASE2_REPORT.md`. Konfigurace/skripty/metriky/manifesty do Gitu,
+velké váhy/checkpointy mimo Git.
