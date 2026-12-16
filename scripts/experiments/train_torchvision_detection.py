@@ -232,13 +232,54 @@ def _metrics_from_predictions(
     }
 
 
+def _precision_recall_at_threshold(
+    preds: list[dict],
+    targets: list[dict],
+    iou_threshold: float = 0.5,
+    score_threshold: float = 0.25,
+) -> dict:
+    """P/R/F1 over all detections above a fixed score (COCO-style greedy match)."""
+    import torch
+    from torchvision.ops import box_iou
+
+    tp = fp = fn = 0
+    for pred, target in zip(preds, targets):
+        keep = pred["scores"] >= score_threshold
+        boxes = pred["boxes"][keep]
+        scores = pred["scores"][keep]
+        labels = pred["labels"][keep]
+        gt_boxes = target["boxes"]
+        gt_labels = target["labels"]
+        matched = torch.zeros(len(gt_boxes), dtype=torch.bool)
+        order = torch.argsort(scores, descending=True)
+        if len(gt_boxes) == 0:
+            fp += int(len(boxes))
+            continue
+        ious = box_iou(boxes, gt_boxes) if len(boxes) else torch.zeros((0, len(gt_boxes)))
+        for idx in order.tolist():
+            if len(gt_boxes) == 0:
+                fp += 1
+                continue
+            j = int(ious[idx].argmax())
+            if float(ious[idx, j]) >= iou_threshold and not bool(matched[j]) and int(labels[idx]) == int(gt_labels[j]):
+                tp += 1
+                matched[j] = True
+            else:
+                fp += 1
+        fn += int((~matched).sum())
+    precision = tp / max(1, tp + fp)
+    recall = tp / max(1, tp + fn)
+    f1 = 2 * precision * recall / max(1e-9, precision + recall)
+    return {"precision": precision, "recall": recall, "f1": f1}
+
+
 def _evaluate(model, loader, device, use_amp: bool) -> dict:
     import torch
     from torchmetrics.detection import MeanAveragePrecision
 
     model.eval()
     metric = MeanAveragePrecision(iou_type="bbox")
-    preds: list[list[dict]] = []
+    preds: list[dict] = []
     targets: list[dict] = []
     with torch.no_grad():
         for images, targets_batch in loader:
@@ -263,12 +304,12 @@ def _evaluate(model, loader, device, use_amp: bool) -> dict:
     try:
         metric.update(preds, targets)
         result = metric.compute()
+        pr = _precision_recall_at_threshold(preds, targets)
         return {
             "map": float(result.get("map", float("nan"))),
             "map_50": float(result.get("map_50", float("nan"))),
             "map_75": float(result.get("map_75", float("nan"))),
-            "precision": float(result.get("precision", float("nan"))),
-            "recall": float(result.get("recall", float("nan"))),
+            **pr,
         }
     except Exception:
         # Fallback for an installed torchmetrics version with a different API.

@@ -195,3 +195,17 @@ def test_torchvision_records_map_image_dir_to_label_dir():
     image, label = records[2]
     assert label.name == "flir_adas__FLIR_00004_PreviewData.txt"
     assert label.stat().st_size > 0
+
+
+def test_precision_recall_threshold_perfect_and_false_positive():
+    module = _load_torchvision_runner()
+    preds = [{
+        "boxes": torch.tensor([[0.0, 0.0, 10.0, 10.0], [20.0, 20.0, 30.0, 30.0]]),
+        "scores": torch.tensor([0.9, 0.8]),
+        "labels": torch.tensor([1, 1]),
+    }]
+    targets = [{"boxes": torch.tensor([[0.0, 0.0, 10.0, 10.0]]), "labels": torch.tensor([1])}]
+    metrics = module._precision_recall_at_threshold(preds, targets)
+    assert metrics["precision"] == 0.5
+    assert metrics["recall"] == 1.0
+    assert metrics["f1"] == pytest.approx(2 / 3)
