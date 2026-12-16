@@ -10,6 +10,17 @@ import yaml
 
 REPO = Path(__file__).resolve().parents[1]
 SPLITS = REPO / "data/datasets/splits"
+
+
+def _resolve_entry(base: Path, entry: str) -> Path:
+    """Resolve a list entry that is either dataset-root- or repo-relative."""
+    path = Path(entry)
+    if path.is_absolute():
+        return path
+    candidate = base / path
+    if candidate.exists():
+        return candidate
+    return REPO / path
 CANONICAL = {
     "flir_adas": REPO / "data/datasets/processed/flir_adas",
     "thermal_person_detector": REPO / "data/datasets/processed/thermal_person_detector",
@@ -41,7 +52,7 @@ def test_canonical_datasets_are_three_way_and_disjoint():
         assert not set(splits["train"]) & set(splits["test"]), name
         assert not set(splits["val"]) & set(splits["test"]), name
         for split, entries in splits.items():
-            assert all((base / entry).is_file() for entry in entries), f"{name}:{split}"
+            assert all(_resolve_entry(base, entry).is_file() for entry in entries), f"{name}:{split}"
 
 
 def test_counts_match_split_report():

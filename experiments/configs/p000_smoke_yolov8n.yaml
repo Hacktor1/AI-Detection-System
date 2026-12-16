@@ -1,0 +1,16 @@
+name: p000_smoke_yolov8n
+impl: ultralytics
+model: yolov8n.pt
+data: data/datasets/derived/person_combined/dataset.yaml
+epochs: 1
+batch: 8
+imgsz: 640
+device: 0
+seed: 42
+project: runs/experiments
+workers: 8
+amp: true
+pretrained: true
+exist_ok: true
+mosaic: 0
+close_mosaic: 0

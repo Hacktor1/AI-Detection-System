@@ -59,13 +59,25 @@ TPD_PREFIX = "thermal_person_detector__"
 
 
 def load_entries() -> dict[Path, str]:
-    """Return derived-relative image paths -> current split."""
+    """Return repo-relative image paths -> current split."""
     entries: dict[Path, str] = {}
     for split in ("train", "val", "test"):
         list_path = LISTS / "person_combined" / f"{split}.txt"
         for line in list_path.read_text(encoding="utf-8").splitlines():
-            if line.strip():
-                entries[DERIVED / line] = split
+            if not line.strip():
+                continue
+            candidate = Path(line)
+            if candidate.is_absolute():
+                path = candidate
+            elif candidate.parts and candidate.parts[0] == "data" and (REPO / candidate).is_file():
+                path = REPO / candidate
+            else:
+                # Dataset-root-relative entry (images/train/...), or a repo-relative
+                # path outside data/.
+                path = DERIVED / candidate if (DERIVED / candidate).is_file() else REPO / candidate
+            # Keep the symlink path: resolving it would strip the source prefix
+            # used by source_parts() and break the FLIR/TPD mapping.
+            entries[path] = split
     if not entries:
         raise SystemExit("person_combined: empty split lists")
     return entries
@@ -266,11 +278,11 @@ def rebuild(assignment: dict[Path, str]) -> dict:
         if source == "flir_adas":
             flir_splits[split].append(resolved)
             relative = resolved.relative_to(PROCESSED / "flir_adas").as_posix()
-            combined[split].append(f"flir_adas/{relative}")
+            combined[split].append(f"data/datasets/processed/flir_adas/{relative}")
         else:
             tpd_splits[split].append(resolved)
             relative = resolved.relative_to(PROCESSED / "thermal_person_detector").as_posix()
-            combined[split].append(f"thermal_person_detector/{relative}")
+            combined[split].append(f"data/datasets/processed/thermal_person_detector/{relative}")
 
     stats = legacy.build_person(combined, flir_splits, tpd_splits)
     legacy.write_canonical_yaml(
@@ -287,7 +299,7 @@ def rebuild(assignment: dict[Path, str]) -> dict:
             if assigned != split:
                 continue
             source, basename = source_parts(path)
-            entries.append(f"images/{split}/{source}__{basename}")
+            entries.append(f"data/datasets/derived/person_combined/images/{split}/{source}__{basename}")
         _write_list(LISTS / "person_combined" / f"{split}.txt", sorted(entries))
         _write_list(LISTS / "combined" / f"{split}.txt", sorted(combined[split]))
 

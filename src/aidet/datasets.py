@@ -195,6 +195,25 @@ def _label_path(image: Path) -> Path:
     return image.with_suffix(".txt")
 
 
+def _resolve_entry(base: Path, entry: Path | str) -> Path:
+    """Resolve a list entry, falling back to the repo root.
+
+    Canonical split lists are repo-relative (``data/datasets/...``) so Ultralytics
+    can resolve them from the repository root; older datasets use paths relative
+    to the dataset root. Accept both forms.
+    """
+    path = Path(entry)
+    if path.is_absolute():
+        return path
+    candidate = base / path
+    if candidate.exists():
+        return candidate
+    repo_candidate = REPO_ROOT / path
+    if repo_candidate.exists():
+        return repo_candidate
+    return candidate
+
+
 def _dataset_from_pathlist(name: str, root: Path, cfg: dict | None = None) -> DatasetInfo:
     """Inspect a dataset described by ``train.txt`` / ``val.txt`` / ``test.txt`` lists."""
     cfg_path = root / "dataset.yaml"
@@ -222,7 +241,8 @@ def _dataset_from_pathlist(name: str, root: Path, cfg: dict | None = None) -> Da
 
     all_entries = [entry for values in entries.values() for entry in values]
     issues: list[str] = []
-    missing = [entry for entry in all_entries if not (base / entry).is_file()]
+    resolved_entries = [_resolve_entry(base, entry) for entry in all_entries]
+    missing = [entry for entry, image in zip(all_entries, resolved_entries) if not image.is_file()]
     if missing:
         issues.append(f"{len(missing)} referenced images do not exist (first: {missing[0]})")
     counts = {key: len(values) for key, values in entries.items()}
@@ -230,15 +250,15 @@ def _dataset_from_pathlist(name: str, root: Path, cfg: dict | None = None) -> Da
         issues.append("path lists are empty")
 
     missing_labels = []
-    for entry in all_entries:
-        if not _label_path(base / entry).is_file():
+    for entry, image in zip(all_entries, resolved_entries):
+        if not _label_path(image).is_file():
             missing_labels.append(entry)
     if missing_labels:
         issues.append(f"{len(missing_labels)} images without labels (first: {missing_labels[0]})")
 
     # Content-check a sample of labels; every label's existence is checked above.
     if num_classes:
-        sample = [_label_path(base / entry) for entry in all_entries[:500]]
+        sample = [_label_path(image) for image in resolved_entries[:500]]
         issues.extend(_label_issues(sample, num_classes))
 
     return DatasetInfo(name=name, root=root, split_images=counts,
@@ -276,7 +296,10 @@ def combined_path_lists() -> tuple[list[Path], list[Path]]:
     base = Path(cfg.get("path", COMBINED_DIR.parent))
     train = base / cfg.get("train", "combined/train.txt")
     val = base / cfg.get("val", "combined/val.txt")
-    return _read_text_list(train), _read_text_list(val)
+    train_entries = _read_text_list(train)
+    val_entries = _read_text_list(val)
+    return ([_resolve_entry(base, entry) for entry in train_entries],
+            [_resolve_entry(base, entry) for entry in val_entries])
 
 
 def class_names_from_dataset(name: str = "combined") -> list[str]:

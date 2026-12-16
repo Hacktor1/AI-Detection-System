@@ -21,12 +21,18 @@ data/**/*.bin
 !data/samples/*.mp4
 
 # Model weights (artifacts). Manifest + SHA-256: models/MODELS.md
+/models/yolov8n.pt
 models/*.pt
 models/*.onnx
 models/*.engine
 models/archive/
 models/**/data.pkl
 models/**/data/*.npy
+
+# Ultralytics runtime downloads in the repo root; local weights are under models/.
+/yolov8n.pt
+/yolo*.pt
+/rtdetr*.pt
 
 # Training outputs
 runs/

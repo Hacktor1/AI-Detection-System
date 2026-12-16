@@ -245,9 +245,9 @@ def split_combined(
 ) -> dict[str, list[str]]:
     combined: dict[str, list[str]] = {}
     for split in ("train", "val", "test"):
-        entries = [f"flir_adas/{rel(p, PROCESSED / 'flir_adas')}" for p in flir[split]]
+        entries = [f"data/datasets/processed/flir_adas/{rel(p, PROCESSED / 'flir_adas')}" for p in flir[split]]
         entries += [
-            f"thermal_person_detector/{rel(p, PROCESSED / 'thermal_person_detector')}"
+            f"data/datasets/processed/thermal_person_detector/{rel(p, PROCESSED / 'thermal_person_detector')}"
             for p in tpd[split]
         ]
         combined[split] = entries
@@ -264,7 +264,7 @@ def split_combined(
     hashes: dict[str, str] = {}
     for split, entries in combined.items():
         for entry in entries:
-            digest = sha256(PROCESSED / entry)
+            digest = sha256(REPO / entry)
             if digest in hashes and hashes[digest] != split:
                 raise SystemExit(f"Combined: duplicate content {entry} also in {hashes[digest]}")
             hashes[digest] = split

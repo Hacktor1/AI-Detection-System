@@ -1,0 +1,53 @@
+{
+  "experiment": "p000_smoke_yolov8n",
+  "config_file": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/experiments/configs/p000_smoke_yolov8n_override.yaml",
+  "config": {
+    "name": "p000_smoke_yolov8n",
+    "impl": "ultralytics",
+    "model": "yolov8n.pt",
+    "data": "data/datasets/derived/person_combined/dataset.yaml",
+    "epochs": 1,
+    "batch": 8,
+    "imgsz": 640,
+    "device": 0,
+    "seed": 42,
+    "project": "runs/experiments",
+    "workers": 8,
+    "amp": true,
+    "pretrained": true,
+    "exist_ok": true,
+    "mosaic": 0,
+    "close_mosaic": 0
+  },
+  "data": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/data/datasets/derived/person_combined/dataset.yaml",
+  "started_at": "2026-12-16T22:06:39+0100",
+  "platform": "Linux-7.3.6-17-omarchy-x86_64-with-glibc2.44",
+  "gpu_before": {
+    "nvidia_smi": "NVIDIA GeForce RTX 3070 Ti, 8192, 401, 0"
+  },
+  "vram_peak_gb": 0.97,
+  "status": "ok",
+  "env": {
+    "python": "3.11.17",
+    "torch": "2.14.0+cu126",
+    "torchvision": "0.29.0+cu126",
+    "ultralytics": "8.4.242",
+    "cuda_available": true,
+    "cuda_device": "NVIDIA GeForce RTX 3070 Ti"
+  },
+  "wall_time_s": 58.3,
+  "gpu_after": {
+    "nvidia_smi": "NVIDIA GeForce RTX 3070 Ti, 8192, 842, 29"
+  },
+  "metrics": {
+    "map50": 0.1781114709256018,
+    "map50_95": 0.07245,
+    "precision": 0.33490659921990884,
+    "recall": 0.1940700808625337,
+    "fitness": null,
+    "best_epoch": 1
+  },
+  "save_dir": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/runs/experiments/p000_smoke_yolov8n",
+  "results_csv": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/runs/experiments/p000_smoke_yolov8n/results.csv",
+  "logs": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/runs/experiments/p000_smoke_yolov8n/train.log"
+}
