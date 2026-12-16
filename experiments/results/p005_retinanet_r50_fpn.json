@@ -1,0 +1,119 @@
+{
+  "experiment": "p005_retinanet_r50_fpn",
+  "impl": "torchvision",
+  "config_file": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/experiments/configs/p005_retinanet_r50_fpn_override.yaml",
+  "config": {
+    "name": "p005_retinanet_r50_fpn",
+    "impl": "torchvision",
+    "model": "retinanet_resnet50_fpn_v2",
+    "num_classes": 2,
+    "data": "data/datasets/derived/person_combined/dataset.yaml",
+    "epochs": 5,
+    "batch": 2,
+    "imgsz": 640,
+    "device": 0,
+    "seed": 42,
+    "optimizer": "sgd",
+    "lr0": 0.001,
+    "weight_decay": 0.0005,
+    "pretrained": true,
+    "amp": true,
+    "project": "runs/experiments",
+    "workers": 4,
+    "exist_ok": true
+  },
+  "started_at": "2026-12-17T00:03:00+0100",
+  "platform": "Linux-7.3.6-17-omarchy-x86_64-with-glibc2.44",
+  "status": "ok",
+  "limit_batches": null,
+  "env": {
+    "torch": "2.14.0+cu126",
+    "torchvision": "0.29.0+cu126",
+    "cuda_available": true,
+    "cuda_device": "NVIDIA GeForce RTX 3070 Ti",
+    "device": "cuda"
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.8871481178892643,
+      "iterations": 4747,
+      "seconds": 478.7,
+      "val": {
+        "map": 0.06644556671380997,
+        "map_50": 0.20655551552772522,
+        "map_75": 0.021575598046183586,
+        "precision": 0.22609561752988047,
+        "recall": 0.36711590296495955,
+        "f1": 0.2798438463118964
+      }
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.6416932030321768,
+      "iterations": 4747,
+      "seconds": 477.1,
+      "val": {
+        "map": 0.13312867283821106,
+        "map_50": 0.3635171949863434,
+        "map_75": 0.05710100382566452,
+        "precision": 0.3219855777293309,
+        "recall": 0.5175202156334232,
+        "f1": 0.3969812881215755
+      }
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.5743021390412403,
+      "iterations": 4747,
+      "seconds": 478.7,
+      "val": {
+        "map": 0.13348208367824554,
+        "map_50": 0.37356147170066833,
+        "map_75": 0.05501280725002289,
+        "precision": 0.3670653173873045,
+        "recall": 0.5377358490566038,
+        "f1": 0.43630399125205027
+      }
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.5042446932992019,
+      "iterations": 4747,
+      "seconds": 477.7,
+      "val": {
+        "map": 0.1805126816034317,
+        "map_50": 0.45245566964149475,
+        "map_75": 0.10899310559034348,
+        "precision": 0.36540042756125635,
+        "recall": 0.5989218328840971,
+        "f1": 0.45388622204064955
+      }
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.49017376997523804,
+      "iterations": 4747,
+      "seconds": 477.1,
+      "val": {
+        "map": 0.1812795251607895,
+        "map_50": 0.45355290174484253,
+        "map_75": 0.10902242362499237,
+        "precision": 0.3686398403724642,
+        "recall": 0.5975741239892183,
+        "f1": 0.45598519127930887
+      }
+    }
+  ],
+  "final_metrics": {
+    "map": 0.1812795251607895,
+    "map_50": 0.45355290174484253,
+    "map_75": 0.10902242362499237,
+    "precision": 0.3686398403724642,
+    "recall": 0.5975741239892183,
+    "f1": 0.45598519127930887
+  },
+  "wall_time_s": 2392.0,
+  "vram_peak_gb": 1.8,
+  "save_dir": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/runs/experiments/p005_retinanet_r50_fpn"
+}

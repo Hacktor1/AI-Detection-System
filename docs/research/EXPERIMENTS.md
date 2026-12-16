@@ -126,6 +126,56 @@ explicitní omezení experimentu, ne nula. Od tohoto commitu se checkpointy
 ukládají a P/R se počítá vlastním greedy matchem; P005/P006 tento problém
 nebudou mít.
 
+P005 (RetinaNet R50-FPN-v2, batch 2, 5 epok, 640×640) byl dokončen:
+
+| Metrika (val) | Hodnota |
+|---|---:|
+| mAP@0.5:0.95 | 0.1813 |
+| mAP@0.5 | 0.4536 |
+| mAP@0.75 | 0.1090 |
+| Precision / Recall / F1 | 0.3686 / 0.5976 / 0.4560 |
+| čas | 2392.0 s |
+| VRAM peak | 1.8 GB |
+
+P005 má lepší mAP@0.5 než P004/P003, ale nižší než P001/P002 a je ~5×
+pomalejší než P001. P/R zde byly počítané novým matchem; checkpointy u P005
+nebyly uloženy, protože ten běh startoval před fixem „save checkpoints“.
+Jeho metriky jsou tedy platné, ale samotný model neumíme spustit znovu bez
+retrainu.
+
+P006 (SSDLite320-MobileNetV3, batch 4, 5 epok, 320×320) dokončil:
+
+| Metrika (val) | Hodnota |
+|---|---:|
+| mAP@0.5:0.95 | 0.0213 |
+| mAP@0.5 | 0.0835 |
+| mAP@0.75 | 0.0036 |
+| Precision / Recall / F1 | 0.1113 / 0.3208 / 0.1652 |
+| čas | 544.0 s |
+| VRAM peak | 0.25 GB |
+
+P006 je nejslabší výsledek a loss konvergoval špatně (konečný train loss
+3.83); to je validní negativní výsledek, ale není důkazem, že SSDLite je
+univerzálně horší — konfigurace (lr 1e-3, 320 px, 5 epok) nemusí být pro něj
+optimální. Checkpointy se u P006 uložily (mimo Git) a efektivní override
+konfigurace zůstala uložená, takže P006 je reprodukovatelný.
+
+Souhrn val mAP@0.5 / mAP@0.5:0.95 po P000–P006:
+
+| P | Model | mAP@0.5 | mAP@0.5:0.95 | čas (s) |
+|---|---|---:|---:|---:|
+| P000 | YOLOv8n smoke | 0.1781 | 0.0725 | 68.1 |
+| P001 | YOLO26n | 0.5682 | 0.2633 | 476.9 |
+| P002 | YOLO11n | 0.5453 | 0.2498 | 333.9 |
+| P003 | RT-DETR-L | 0.3734 | 0.1726 | 2669.6 |
+| P004 | Faster R-CNN R50-FPN-v2 | 0.4115 | 0.1653 | 3380.7 |
+| P005 | RetinaNet R50-FPN-v2 | 0.4536 | 0.1813 | 2392.0 |
+| P006 | SSDLite320-MobileNetV3 | 0.0835 | 0.0213 | 544.0 |
+
+P000 je technický smoke (1 epoka, 1 iterace) a neslouží k porovnání; P006
+je řazen stejně jako byl běh, ale jeho špatná konvergence musí být brána jako
+výsledek této konfigurace, ne jako absolutní vlastnost SSDLite.
+
 Po pilotách může být potřeba ablacia:
 
 - A1: grayscale/replikace 3 kanálů vs. 1kanálová první vrstva;
