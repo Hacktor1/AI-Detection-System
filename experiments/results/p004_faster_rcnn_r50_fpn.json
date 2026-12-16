@@ -1,0 +1,113 @@
+{
+  "experiment": "p004_faster_rcnn_r50_fpn",
+  "impl": "torchvision",
+  "config_file": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/experiments/configs/p004_faster_rcnn_r50_fpn_override.yaml",
+  "config": {
+    "name": "p004_faster_rcnn_r50_fpn",
+    "impl": "torchvision",
+    "model": "fasterrcnn_resnet50_fpn_v2",
+    "num_classes": 2,
+    "data": "data/datasets/derived/person_combined/dataset.yaml",
+    "epochs": 5,
+    "batch": 2,
+    "imgsz": 640,
+    "device": 0,
+    "seed": 42,
+    "optimizer": "sgd",
+    "lr0": 0.001,
+    "weight_decay": 0.0005,
+    "pretrained": true,
+    "amp": true,
+    "project": "runs/experiments",
+    "workers": 4,
+    "exist_ok": true
+  },
+  "started_at": "2026-12-16T23:06:38+0100",
+  "platform": "Linux-7.3.6-17-omarchy-x86_64-with-glibc2.44",
+  "status": "ok",
+  "limit_batches": null,
+  "env": {
+    "torch": "2.14.0+cu126",
+    "torchvision": "0.29.0+cu126",
+    "cuda_available": true,
+    "cuda_device": "NVIDIA GeForce RTX 3070 Ti",
+    "device": "cuda"
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.2550012165637758,
+      "iterations": 4747,
+      "seconds": 678.8,
+      "val": {
+        "map": 0.03863486275076866,
+        "map_50": 0.1313817799091339,
+        "map_75": 0.00564909353852272,
+        "precision": NaN,
+        "recall": NaN
+      }
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.22603907343686844,
+      "iterations": 4747,
+      "seconds": 675.2,
+      "val": {
+        "map": 0.10922602564096451,
+        "map_50": 0.29680389165878296,
+        "map_75": 0.052933648228645325,
+        "precision": NaN,
+        "recall": NaN
+      }
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.22488375007576514,
+      "iterations": 4747,
+      "seconds": 674.1,
+      "val": {
+        "map": 0.16003166139125824,
+        "map_50": 0.4140363037586212,
+        "map_75": 0.08255574852228165,
+        "precision": NaN,
+        "recall": NaN
+      }
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.21767393884394018,
+      "iterations": 4747,
+      "seconds": 675.4,
+      "val": {
+        "map": 0.16800864040851593,
+        "map_50": 0.4160861670970917,
+        "map_75": 0.10220968723297119,
+        "precision": NaN,
+        "recall": NaN
+      }
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.21957581020133973,
+      "iterations": 4747,
+      "seconds": 674.5,
+      "val": {
+        "map": 0.1653413027524948,
+        "map_50": 0.41150104999542236,
+        "map_75": 0.09749756753444672,
+        "precision": NaN,
+        "recall": NaN
+      }
+    }
+  ],
+  "final_metrics": {
+    "map": 0.1653413027524948,
+    "map_50": 0.41150104999542236,
+    "map_75": 0.09749756753444672,
+    "precision": NaN,
+    "recall": NaN
+  },
+  "wall_time_s": 3380.7,
+  "vram_peak_gb": 1.73,
+  "save_dir": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/runs/experiments/p004_faster_rcnn_r50_fpn"
+}
