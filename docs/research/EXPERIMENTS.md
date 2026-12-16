@@ -67,7 +67,21 @@ P000 byl dokončen jako technický smoke na GPU (1 epoka, 9,494 train /
 
 Výsledek je zapisán v `experiments/results/p000_smoke_yolov8n.json` a
 `runs/experiments/p000_smoke_yolov8n/results.csv`. Test data zůstaly nepoužité.
-P001–P003 byly spuštěny po P000; jejich JSON metriky doplní finální zápis.
+
+P001 (YOLO26n, předtrénované, 5 epok, 640×640, batch 8, seed 42) byl dokončen:
+
+| Metrika (val) | Hodnota |
+|---|---:|
+| Precision | 0.5424 |
+| Recall | 0.6043 |
+| mAP@0.5 | 0.5682 |
+| mAP@0.5:0.95 | 0.2633 |
+| čas | 476.9 s |
+| VRAM peak | 1.27 GB |
+
+P001 je první smysluplný běh na termálním `person_combined`; test data zůstala
+nepoužitá. P002/P003 byly spuštěny po P001; jejich JSON metriky doplní
+finální zápis.
 
 Po pilotách může být potřeba ablacia:
 
