@@ -80,8 +80,20 @@ P001 (YOLO26n, předtrénované, 5 epok, 640×640, batch 8, seed 42) byl dokonč
 | VRAM peak | 1.27 GB |
 
 P001 je první smysluplný běh na termálním `person_combined`; test data zůstala
-nepoužitá. P002/P003 byly spuštěny po P001; jejich JSON metriky doplní
-finální zápis.
+nepoužitá. P002 (YOLO11n, stejné 5 epok/640/batch 8) byl dokončen:
+
+| Metrika (val) | Hodnota |
+|---|---:|
+| Precision | 0.5420 |
+| Recall | 0.5563 |
+| mAP@0.5 | 0.5453 |
+| mAP@0.5:0.95 | 0.2498 |
+| čas | 333.9 s |
+| VRAM peak | 1.13 GB |
+
+P002 je ~30 % rychlejší než P001 s mírně nižší kvalitou; oba běhy mají stejný
+split/config mimo architekturu. P003 (RT-DETR-L, batch 2, kvůli VRAM) běží;
+jeho JSON metriky doplní finální zápis.
 
 Po pilotách může být potřeba ablacia:
 

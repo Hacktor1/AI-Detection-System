@@ -265,10 +265,9 @@ def main() -> int:
         cfg["name"] = args.name
     tmp = cfg_path.with_name(f"{cfg_path.stem}_override.yaml")
     tmp.write_text(yaml.safe_dump(cfg, sort_keys=False, allow_unicode=True), encoding="utf-8")
-    try:
-        run(tmp)
-    finally:
-        tmp.unlink(missing_ok=True)
+    # Keep the override: the result JSON records this exact path, so the
+    # effective configuration (including programmatic overrides) is reproducible.
+    run(tmp)
     return 0
 
 
