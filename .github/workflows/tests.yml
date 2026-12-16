@@ -28,5 +28,5 @@ jobs:
           python-version: "3.11"
       - run: python -m pip install --upgrade pip
       - run: python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
-      - run: python -m pip install ultralytics opencv-python-headless pytest
+      - run: python -m pip install ultralytics opencv-python-headless pytest pyyaml
       - run: python -m pytest -q tests/test_train.py
