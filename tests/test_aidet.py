@@ -73,11 +73,10 @@ def test_person_combined_yaml_path_is_scanned():
     info = scan_dataset("data/datasets/derived/person_combined/dataset.yaml")
     assert info.total_images == 13244
     assert info.split_images == {"train": 9494, "val": 1596, "test": 2154}
-    # Empty labels are legitimate FLIR/TPD background frames, not missing data.
-    # The validator samples the first 500 label paths; the full set has 1,484.
-    assert info.issues
-    assert all("empty label file" in issue for issue in info.issues)
-    assert len(info.issues) <= 500
+    # Empty labels are legitimate FLIR/TPD background frames, not missing
+    # data; the validator must not turn them into failures.
+    assert info.ok, info.issues
+    assert not any("empty label file" in issue for issue in info.issues)
 
 
 def test_non_thermal_datasets_are_separated():

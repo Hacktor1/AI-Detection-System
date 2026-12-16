@@ -99,8 +99,10 @@ def _label_issues(labels: Iterable[Path], num_classes: int) -> list[str]:
         except OSError as exc:
             issues.append(f"{label.name}: unreadable ({exc})")
             continue
+        # An empty YOLO label file is a valid background/negative image, not a
+        # missing annotation. Keep the file; only malformed non-empty labels are
+        # reported.
         if not lines:
-            issues.append(f"{label.name}: empty label file")
             continue
         for lineno, line in enumerate(lines, start=1):
             parts = line.split()
