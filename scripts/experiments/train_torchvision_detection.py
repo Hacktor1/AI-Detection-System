@@ -406,6 +406,11 @@ def run(cfg_path: Path, limit_batches: int | None = None) -> dict:
 
         history: list[dict] = []
         stop = False
+        best_map = -1.0
+        checkpoint_dir = ROOT / project / name / "weights"
+        checkpoint_dir.mkdir(parents=True, exist_ok=True)
+        best_path = checkpoint_dir / "best.pt"
+        last_path = checkpoint_dir / "last.pt"
         for epoch in range(1, epochs + 1):
             model.train()
             running = 0.0
@@ -441,8 +446,15 @@ def run(cfg_path: Path, limit_batches: int | None = None) -> dict:
                 }
             )
             print(json.dumps(history[-1], ensure_ascii=False), flush=True)
+            if val.get("map", -1.0) > best_map:
+                best_map = float(val["map"])
+                torch.save(model.state_dict(), best_path)
             if stop:
                 break
+
+        torch.save(model.state_dict(), last_path)
+        result["checkpoint_best"] = str(best_path)
+        result["checkpoint_last"] = str(last_path)
 
         result["status"] = "ok"
         result["history"] = history
