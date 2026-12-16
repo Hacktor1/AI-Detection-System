@@ -168,3 +168,30 @@ def test_load_training_config_accepts_person_variant(tmp_path):
     cfg = load_training_config(config)
     assert cfg.epochs == 3
     assert cfg.data == "data/datasets/derived/person_combined/dataset.yaml"
+
+
+def _load_torchvision_runner():
+    import importlib.util
+
+    path = REPO / "scripts" / "experiments" / "train_torchvision_detection.py"
+    spec = importlib.util.spec_from_file_location("tv_runner", path)
+    assert spec is not None
+    module = importlib.util.module_from_spec(spec)
+    assert spec.loader is not None
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_torchvision_records_map_image_dir_to_label_dir():
+    """The derived dataset uses images/<split>/x.jpg + labels/<split>/x.txt."""
+    module = _load_torchvision_runner()
+    records = module._dataset_records("train", module.ROOT)
+    assert len(records) == 9494
+    for image, label in records[:100]:
+        assert label.suffix == ".txt"
+        assert label.exists()
+        assert "labels" in label.parts
+        assert "images" not in label.parts
+    image, label = records[2]
+    assert label.name == "flir_adas__FLIR_00004_PreviewData.txt"
+    assert label.stat().st_size > 0

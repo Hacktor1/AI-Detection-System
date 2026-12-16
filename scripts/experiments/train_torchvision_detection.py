@@ -43,9 +43,12 @@ def _dataset_records(split: str, root: Path) -> list[tuple[Path, Path]]:
         # Keep the symlink path: resolving it would point into the source
         # dataset, where the sibling labels/ directory does not exist.
         img = img.absolute()
-        # The derived dataset has images/ and labels/ siblings.
-        if img.parent.name == "images":
-            label = img.parent.parent / "labels" / f"{img.stem}.txt"
+        # Layout: <root>/images/<split>/<name> with <root>/labels/<split>/<name>.
+        # Do not assume the split directory is the image parent.
+        parts = list(img.parts)
+        if "images" in parts:
+            images_i = len(parts) - 1 - parts[::-1].index("images")
+            label = Path(*parts[:images_i], "labels", *parts[images_i + 1 :]).with_suffix(".txt")
         else:
             label = img.with_suffix(".txt")
         records.append((img, label))
@@ -137,13 +140,22 @@ def build_model(name: str, num_classes: int = 2):
 
     key = name.lower()
     if key.startswith("fasterrcnn"):
-        return det.fasterrcnn_resnet50_fpn_v2(weights="DEFAULT", num_classes=num_classes)
+        # weights_backbone keeps the COCO backbone while the detection head is
+        # rebuilt for the single foreground class; weights="DEFAULT" cannot be
+        # combined with num_classes != 91 in torchvision 0.29.
+        return det.fasterrcnn_resnet50_fpn_v2(
+            weights=None, weights_backbone="DEFAULT", num_classes=num_classes
+        )
     if key.startswith("retinanet"):
-        return det.retinanet_resnet50_fpn_v2(weights="DEFAULT", num_classes=num_classes)
+        return det.retinanet_resnet50_fpn_v2(
+            weights=None, weights_backbone="DEFAULT", num_classes=num_classes
+        )
     if key.startswith("ssdlite"):
-        return det.ssdlite320_mobilenet_v3_large(weights="DEFAULT", num_classes=num_classes)
+        return det.ssdlite320_mobilenet_v3_large(
+            weights=None, weights_backbone="DEFAULT", num_classes=num_classes
+        )
     if key.startswith("ssd300"):
-        return det.ssd300_vgg16(weights="DEFAULT", num_classes=num_classes)
+        return det.ssd300_vgg16(weights=None, num_classes=num_classes)
     raise ValueError(f"unsupported torchvision model: {name}")
 
 
@@ -276,7 +288,7 @@ def _evaluate(model, loader, device, use_amp: bool) -> dict:
     return _metrics_from_predictions(all_preds, all_targets)
 
 
-def run(cfg_path: Path) -> dict:
+def run(cfg_path: Path, limit_batches: int | None = None) -> dict:
     cfg = _load_config(cfg_path)
     name = cfg.get("name") or cfg_path.stem
     model_name = cfg.get("model", "fasterrcnn_resnet50_fpn_v2")
@@ -298,6 +310,7 @@ def run(cfg_path: Path) -> dict:
         "started_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
         "platform": platform.platform(),
         "status": "running",
+        "limit_batches": limit_batches,
     }
     started = time.time()
     try:
@@ -356,7 +369,9 @@ def run(cfg_path: Path) -> dict:
             running = 0.0
             n = 0
             t0 = time.time()
-            for images, targets in train_loader:
+            for step, (images, targets) in enumerate(train_loader):
+                if limit_batches is not None and step >= limit_batches:
+                    break
                 images = [image.to(device, non_blocking=True) for image in images]
                 targets = [
                     {k: v.to(device, non_blocking=True) for k, v in target.items()}
@@ -414,6 +429,7 @@ def main() -> int:
     parser.add_argument("--config", required=True, type=Path)
     parser.add_argument("--epochs", type=int, default=None)
     parser.add_argument("--batch", type=int, default=None)
+    parser.add_argument("--limit-batches", type=int, default=None)
     parser.add_argument("--name", default=None)
     args = parser.parse_args()
     cfg_path = args.config.resolve()
@@ -427,7 +443,7 @@ def main() -> int:
     tmp = cfg_path.with_name(f"{cfg_path.stem}_override.yaml")
     tmp.write_text(yaml.safe_dump(cfg, sort_keys=False, allow_unicode=True), encoding="utf-8")
     try:
-        run(tmp)
+        run(tmp, args.limit_batches)
     finally:
         tmp.unlink(missing_ok=True)
     return 0
