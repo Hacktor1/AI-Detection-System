@@ -22,7 +22,10 @@ velikost clusteru 306, **0 cross-split near-duplicate pairs**. Zdrojové seznamy
 `flir_adas` a `thermal_person_detector` jsou jen provenance, ne rozhodující
 split.
 
-Ověření: `aidet validate-data --dataset combined` → PASS; `pytest` → 46 passed.
+Ověření: `aidet validate-data --dataset combined` → PASS;
+`aidet validate-data --dataset data/datasets/derived/person_combined/dataset.yaml`
+→ PASS (prázdné labeli jsou validní background, ne chyba);
+`pytest` → 46 passed.
 
 ## 2. Prostředí
 
