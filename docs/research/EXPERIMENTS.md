@@ -42,13 +42,32 @@ Pokud data/licence/GPU podpora chybí, popsat překážku a pokračovat v nezáv
 | P000 | YOLOv8n (Ultralytics) | technický smoke | 1 | 8 | ověřit data/váhy/labelů, VRAM; není důkaz kvality |
 | P001 | YOLO26n | YOLO nový | 5 | 8 | pilot na reálném tréninku |
 | P002 | YOLO11n | YOLO reference | 5 | 8 | pilot |
-| P003 | RT-DETR-R18 (Ultralytics/RT-DETR) | DETR | 5 | 4 | nízký kvórum kvůli VRAM; ověřit váhy |
+| P003 | RT-DETR-L (Ultralytics/RT-DETR) | DETR | 5 | 2 | nízký kvórum kvůli VRAM; ověřit váhy |
 | P004 | Faster R-CNN R50-FPN (torchvision) | two-stage CNN | 5 | 2 | konverze labelů, custom loop; VRAM |
 | P005 | RetinaNet R50-FPN (torchvision) | one-stage CNN | 5 | 2 | jednoduchý one-stage protiklad |
 | P006 | SSDLite MobileNet-V3 (torchvision) | lehký one-stage | 5 | 4 | edge/nízké VRAM baseline |
 
 Podle výsledků rozhodnout: kdo dostane delší trénink/finalistu, kdo jen
 dokumentaci, kdo náhrada. Neprovádět desítky nekontrolovaných běhů.
+
+### 3a. Dosavadní pilotní výsledky
+
+P000 byl dokončen jako technický smoke na GPU (1 epoka, 9,494 train /
+1,596 val obrázků, 640×640, batch 8). Není důkazem kvality detekce:
+
+| Metrika (val) | Hodnota |
+|---|---:|
+| Precision | 0.3349 |
+| Recall | 0.1941 |
+| mAP@0.5 | 0.1781 |
+| mAP@0.5:0.95 | 0.0725 |
+| best epoch | 1 |
+| čas | 58.3 s |
+| VRAM peak | 0.97 GB |
+
+Výsledek je zapisán v `experiments/results/p000_smoke_yolov8n.json` a
+`runs/experiments/p000_smoke_yolov8n/results.csv`. Test data zůstaly nepoužité.
+P001–P003 byly spuštěny po P000; jejich JSON metriky doplní finální zápis.
 
 Po pilotách může být potřeba ablacia:
 
