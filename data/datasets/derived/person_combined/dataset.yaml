@@ -1,0 +1,9 @@
+# Unified single-class person dataset derived from FLIR + TPD.
+path: data/datasets/derived/person_combined
+train: ../../splits/lists/person_combined/train.txt
+val: ../../splits/lists/person_combined/val.txt
+test: ../../splits/lists/person_combined/test.txt
+
+nc: 1
+names:
+  0: person

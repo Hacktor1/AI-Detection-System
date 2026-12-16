@@ -1,4 +1,4 @@
-path: /home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/data/datasets/processed/combined_test
+path: data/datasets/non_thermal/combined_test
 train: images/train
 val: images/val
 names:
