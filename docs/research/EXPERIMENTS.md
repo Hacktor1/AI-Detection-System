@@ -105,9 +105,26 @@ byl dokončen:
 | VRAM peak | 2.13 GB |
 
 RT-DETR-L je tento režim ~5,6× pomalejší než P001/P002 a má nižší val mAP;
-proti P001/P002 nezvyšuje kvalitu při stejném rozpočtu epok. P004–P006
-(torchvision: Faster R-CNN/RetinaNet/SSDLite) ještě nebyly spuštěny; jejich
-výsledky doplní finální zápis.
+proti P001/P002 nezvyšuje kvalitu při stejném rozpočtu epok.
+
+P004 (Faster R-CNN R50-FPN-v2, batch 2 kvůli VRAM, 5 epok, 640×640) byl
+dokončen:
+
+| Metrika (val) | Hodnota |
+|---|---:|
+| mAP@0.5:0.95 | 0.1653 |
+| mAP@0.5 | 0.4115 |
+| mAP@0.75 | 0.0975 |
+| čas | 3380.7 s |
+| VRAM peak | 1.73 GB |
+
+P004 má vyšší mAP@0.5 než P003, ale nižší mAP@0.5:0.95 než P001/P002 a je
+přibližně 7× pomalejší než P001. Precision/recall pro P004 nejsou dostupné:
+ten běh používal starou verzi runneru, která P/R pocházela z torchmetrics
+1.9 (klíče tam nebyly) a neukládal checkpointy; mAP zůstává platné. Toto je
+explicitní omezení experimentu, ne nula. Od tohoto commitu se checkpointy
+ukládají a P/R se počítá vlastním greedy matchem; P005/P006 tento problém
+nebudou mít.
 
 Po pilotách může být potřeba ablacia:
 
