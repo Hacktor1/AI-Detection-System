@@ -1,0 +1,13 @@
+# Thermal-only combined dataset (person + car + bicycle + dog + other_vehicle)
+# Built from FLIR ADAS (thermal) and Thermal Person Detector (thermal).
+# LLVIP is visible-light (RGB) and lives in data/datasets/non_thermal/.
+path: /home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/data/datasets/processed  # Root directory containing all dataset folders
+
+train: combined/train.txt
+val:   combined/val.txt
+
+# Number of classes: person, car, bicycle, dog, other_vehicle
+nc: 5
+
+# Class names (unified across all datasets)
+names: ['person', 'car', 'bicycle', 'dog', 'other_vehicle']

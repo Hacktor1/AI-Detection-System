@@ -1,65 +1,50 @@
 # Python
 __pycache__/
 *.py[cod]
-*$py.class
-*.so
 *.egg-info/
-dist/
-build/
-.eggs/
-
-# Virtual environments
 .venv/
 venv/
-env/
 
-# Datasets (large binary)
-data/
-datasets/
-*.zip
-*.tar.gz
-*.tar
-*.bz2
+# Data: large archives and processed datasets are not committed.
+# Keep manifests/docs and small samples in git.
+data/datasets/raw/
+data/datasets/processed/
+data/datasets/non_thermal/
+data/**/*.zip
+data/**/*.tar.gz
+data/**/*.bin
+!data/DATASETS.md
+!data/samples/*.mp4
 
-# Model weights
+# Model weights (artifacts). Manifest + SHA-256: models/MODELS.md
 models/*.pt
-models/*.engine
 models/*.onnx
-models/*.bin
-models/*.weights
-*.pt
-*.engine
+models/*.engine
+models/archive/
+models/**/data.pkl
+models/**/data/*.npy
 
-# Optimized models
-optimized_models/
+# Training outputs
+runs/
+runs_*/
+wandb/
 
-# Training experiment outputs
-ai_ml_architect/runs/
-ai_ml_architect/experiments/
+# Results: keep historical JSON/TXT, ignore large media
+results/**/*.mp4
+results/**/*.jpg
+results/**/*.pdf
 
-# Sample data (videos)
-pipeline_engineer/sample_data/
-pipeline_engineer/results/
-
-# Pipeline benchmark results
-results/
-pipeline_engineer/results/
-
-# Logs
+# Logs / caches
 *.log
 logs/
+.pytest_cache/
+.ipynb_checkpoints/
 
-# OS
+# OS / IDE
 .DS_Store
 Thumbs.db
-
-# IDE
-.vscode/
 .idea/
+.vscode/
 
-# Scripts (local utility scripts starting with _ — but not __init__.py)
-_*
-!__init__.py
-
-# Jupyter
-.ipynb_checkpoints/
+# Environment / secrets
+.env

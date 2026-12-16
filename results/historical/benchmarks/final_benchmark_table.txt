@@ -1,0 +1,51 @@
+AI-DETECTION-SYSTEM - MULTI-MODEL YOLO BENCHMARK TABLE
+==================================================================================================================================
+Dataset: data_engineer/datasets/processed/combined_test
+  60 validation images | 192 total instances
+  CPU-only inference (no GPU)
+==================================================================================================================================
+
+№    Model                        Size     FPS      Det    Test       Status    
+----------------------------------------------------------------------------------------------------------------------------------
+1    yolov8n.pt                   6.25     132.39   2      0.076      Loaded    
+2    yolo11n.pt                   5.35     117.23   6      0.085      Loaded    
+3    yolo26n.pt                   5.29     110.19   4      0.091      Loaded    
+4    yolov8s.pt                   21.54    84.75    2      0.118      Loaded    
+5    yolo11s.pt                   18.42    79.52    2      0.126      Loaded    
+6    yolo26s.pt                   19.48    75.58    3      0.132      Loaded    
+7    yolov9t.pt                   4.74     66.53    3      0.150      Loaded    
+8    yolo12s.pt                   18.13    62.09    3      0.161      Loaded    
+9    yolov9s.pt                   14.68    52.03    1      0.192      Loaded    
+10   yolo12n.pt                   5.34     45.67    7      0.219      Loaded    
+11   yolo26m.pt                   42.21    43.10    2      0.232      Loaded    
+12   yolov8m.pt                   49.72    41.60    2      0.240      Loaded    
+13   yolov9m.pt                   39.09    37.54    2      0.266      Loaded    
+14   yolo11m.pt                   38.80    37.33    2      0.268      Loaded    
+15   yolo12m.pt                   39.01    34.08    4      0.293      Loaded    
+16   yolo26l.pt                   50.75    33.26    2      0.301      Loaded    
+17   yolov9c.pt                   49.40    30.23    2      0.331      Loaded    
+18   yolo12l.pt                   51.21    24.34    12     0.411      Loaded    
+19   yolov8l.pt                   83.73    24.10    3      0.415      Loaded    
+20   yolo26x.pt                   113.17   18.29    4      0.547      Loaded    
+21   yolov8x.pt                   130.55   16.99    2      0.589      Loaded    
+22   yolov9e.pt                   112.08   15.39    1      0.650      Loaded    
+23   yolo11x.pt                   109.33   14.96    6      0.668      Loaded    
+24   yolo12x.pt                   113.79   13.89    3      0.720      Loaded    
+25   yolo11l.pt                   49.01    4.63     0      2.161      Loaded    
+26   yolo_nas_l.pt                328.40   0.00     0      0.000      Error     
+27   yolo_nas_m.pt                248.51   0.00     0      0.000      Error     
+28   yolo_nas_s.pt                83.33    0.00     0      0.000      Error     
+----------------------------------------------------------------------------------------------------------------------------------
+
+Total models tested: 28
+Models with detections: 24
+Models without detections: 4
+Total detections: 80
+==================================================================================================================================
+
+Notes:
+  - FPS measured on CPU, single images (640x640)
+  - 'Det' = number of detections found
+  - Models with 0 FPS had import/requirements errors (yolo_nas requires super_gradients)
+  - FastSAM, RT-DETR excluded from this table (segmentation capabilities)
+  - Dataset: combined_test, 60 val images, 192 instances

@@ -1,0 +1,257 @@
+[
+  {
+    "model": "yolo11l.pt",
+    "size_mb": 49.01,
+    "load_time_s": 0,
+    "inference_time_s": 2.161,
+    "fps": 4.63,
+    "detections": 0,
+    "has_detections": false
+  },
+  {
+    "model": "yolo11m.pt",
+    "size_mb": 38.8,
+    "load_time_s": 0,
+    "inference_time_s": 0.268,
+    "fps": 37.33,
+    "detections": 2,
+    "has_detections": true
+  },
+  {
+    "model": "yolo11n.pt",
+    "size_mb": 5.35,
+    "load_time_s": 0,
+    "inference_time_s": 0.085,
+    "fps": 117.23,
+    "detections": 6,
+    "has_detections": true
+  },
+  {
+    "model": "yolo11s.pt",
+    "size_mb": 18.42,
+    "load_time_s": 0,
+    "inference_time_s": 0.126,
+    "fps": 79.52,
+    "detections": 2,
+    "has_detections": true
+  },
+  {
+    "model": "yolo11x.pt",
+    "size_mb": 109.33,
+    "load_time_s": 0,
+    "inference_time_s": 0.668,
+    "fps": 14.96,
+    "detections": 6,
+    "has_detections": true
+  },
+  {
+    "model": "yolo12l.pt",
+    "size_mb": 51.21,
+    "load_time_s": 0,
+    "inference_time_s": 0.411,
+    "fps": 24.34,
+    "detections": 12,
+    "has_detections": true
+  },
+  {
+    "model": "yolo12m.pt",
+    "size_mb": 39.01,
+    "load_time_s": 0,
+    "inference_time_s": 0.293,
+    "fps": 34.08,
+    "detections": 4,
+    "has_detections": true
+  },
+  {
+    "model": "yolo12n.pt",
+    "size_mb": 5.34,
+    "load_time_s": 0,
+    "inference_time_s": 0.219,
+    "fps": 45.67,
+    "detections": 7,
+    "has_detections": true
+  },
+  {
+    "model": "yolo12s.pt",
+    "size_mb": 18.13,
+    "load_time_s": 0,
+    "inference_time_s": 0.161,
+    "fps": 62.09,
+    "detections": 3,
+    "has_detections": true
+  },
+  {
+    "model": "yolo12x.pt",
+    "size_mb": 113.79,
+    "load_time_s": 0,
+    "inference_time_s": 0.72,
+    "fps": 13.89,
+    "detections": 3,
+    "has_detections": true
+  },
+  {
+    "model": "yolo26l.pt",
+    "size_mb": 50.75,
+    "load_time_s": 0,
+    "inference_time_s": 0.301,
+    "fps": 33.26,
+    "detections": 2,
+    "has_detections": true
+  },
+  {
+    "model": "yolo26m.pt",
+    "size_mb": 42.21,
+    "load_time_s": 0,
+    "inference_time_s": 0.232,
+    "fps": 43.1,
+    "detections": 2,
+    "has_detections": true
+  },
+  {
+    "model": "yolo26n.pt",
+    "size_mb": 5.29,
+    "load_time_s": 0,
+    "inference_time_s": 0.091,
+    "fps": 110.19,
+    "detections": 4,
+    "has_detections": true
+  },
+  {
+    "model": "yolo26s.pt",
+    "size_mb": 19.48,
+    "load_time_s": 0,
+    "inference_time_s": 0.132,
+    "fps": 75.58,
+    "detections": 3,
+    "has_detections": true
+  },
+  {
+    "model": "yolo26x.pt",
+    "size_mb": 113.17,
+    "load_time_s": 0,
+    "inference_time_s": 0.547,
+    "fps": 18.29,
+    "detections": 4,
+    "has_detections": true
+  },
+  {
+    "model": "yolo_nas_l.pt",
+    "size_mb": 328.4,
+    "load_time_s": 0,
+    "inference_time_s": 0,
+    "fps": 0,
+    "detections": 0,
+    "has_detections": false,
+    "error": "No module named 'super_gradients'"
+  },
+  {
+    "model": "yolo_nas_m.pt",
+    "size_mb": 248.51,
+    "load_time_s": 0,
+    "inference_time_s": 0,
+    "fps": 0,
+    "detections": 0,
+    "has_detections": false,
+    "error": "No module named 'super_gradients'"
+  },
+  {
+    "model": "yolo_nas_s.pt",
+    "size_mb": 83.33,
+    "load_time_s": 0,
+    "inference_time_s": 0,
+    "fps": 0,
+    "detections": 0,
+    "has_detections": false,
+    "error": "No module named 'super_gradients'"
+  },
+  {
+    "model": "yolov8l.pt",
+    "size_mb": 83.73,
+    "load_time_s": 0,
+    "inference_time_s": 0.415,
+    "fps": 24.1,
+    "detections": 3,
+    "has_detections": true
+  },
+  {
+    "model": "yolov8m.pt",
+    "size_mb": 49.72,
+    "load_time_s": 0,
+    "inference_time_s": 0.24,
+    "fps": 41.6,
+    "detections": 2,
+    "has_detections": true
+  },
+  {
+    "model": "yolov8n.pt",
+    "size_mb": 6.25,
+    "load_time_s": 0,
+    "inference_time_s": 0.076,
+    "fps": 132.39,
+    "detections": 2,
+    "has_detections": true
+  },
+  {
+    "model": "yolov8s.pt",
+    "size_mb": 21.54,
+    "load_time_s": 0,
+    "inference_time_s": 0.118,
+    "fps": 84.75,
+    "detections": 2,
+    "has_detections": true
+  },
+  {
+    "model": "yolov8x.pt",
+    "size_mb": 130.55,
+    "load_time_s": 0,
+    "inference_time_s": 0.589,
+    "fps": 16.99,
+    "detections": 2,
+    "has_detections": true
+  },
+  {
+    "model": "yolov9c.pt",
+    "size_mb": 49.4,
+    "load_time_s": 0,
+    "inference_time_s": 0.331,
+    "fps": 30.23,
+    "detections": 2,
+    "has_detections": true
+  },
+  {
+    "model": "yolov9e.pt",
+    "size_mb": 112.08,
+    "load_time_s": 0,
+    "inference_time_s": 0.65,
+    "fps": 15.39,
+    "detections": 1,
+    "has_detections": true
+  },
+  {
+    "model": "yolov9m.pt",
+    "size_mb": 39.09,
+    "load_time_s": 0,
+    "inference_time_s": 0.266,
+    "fps": 37.54,
+    "detections": 2,
+    "has_detections": true
+  },
+  {
+    "model": "yolov9s.pt",
+    "size_mb": 14.68,
+    "load_time_s": 0,
+    "inference_time_s": 0.192,
+    "fps": 52.03,
+    "detections": 1,
+    "has_detections": true
+  },
+  {
+    "model": "yolov9t.pt",
+    "size_mb": 4.74,
+    "load_time_s": 0,
+    "inference_time_s": 0.15,
+    "fps": 66.53,
+    "detections": 3,
+    "has_detections": true
+  }
+]

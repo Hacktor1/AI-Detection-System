@@ -1,0 +1,297 @@
+[
+  {
+    "model": "FastSAM-s.pt",
+    "size_mb": 22.75,
+    "inference_time_s": 1.3904,
+    "fps": 0.72,
+    "detections": 5,
+    "has_detections": true
+  },
+  {
+    "model": "FastSAM-x.pt",
+    "size_mb": 138.26,
+    "inference_time_s": 0.3235,
+    "fps": 3.09,
+    "detections": 3,
+    "has_detections": true
+  },
+  {
+    "model": "mobile_sam.pt",
+    "size_mb": 38.84,
+    "inference_time_s": 0,
+    "fps": 0,
+    "detections": 0,
+    "has_detections": false,
+    "error": "ERROR \u274c\ufe0f /tmp/yolonet_download/mobile_sam.pt references types outside the supported Ultralytics checkpoint format. Use an official Ultralytics model, i.e. 'yolo predict model=yolo26n.pt'"
+  },
+  {
+    "model": "rtdetr-l.pt",
+    "size_mb": 63.43,
+    "inference_time_s": 0.281,
+    "fps": 3.56,
+    "detections": 4,
+    "has_detections": true
+  },
+  {
+    "model": "rtdetr-x.pt",
+    "size_mb": 129.47,
+    "inference_time_s": 0.2905,
+    "fps": 3.44,
+    "detections": 4,
+    "has_detections": true
+  },
+  {
+    "model": "sam2.1_b.pt",
+    "size_mb": 154.43,
+    "inference_time_s": 0,
+    "fps": 0,
+    "detections": 0,
+    "has_detections": false,
+    "error": "ERROR \u274c\ufe0f /tmp/yolonet_download/sam2.1_b.pt references types outside the supported Ultralytics checkpoint format. Use an official Ultralytics model, i.e. 'yolo predict model=yolo26n.pt'"
+  },
+  {
+    "model": "sam2.1_l.pt",
+    "size_mb": 428.43,
+    "inference_time_s": 0,
+    "fps": 0,
+    "detections": 0,
+    "has_detections": false,
+    "error": "ERROR \u274c\ufe0f /tmp/yolonet_download/sam2.1_l.pt references types outside the supported Ultralytics checkpoint format. Use an official Ultralytics model, i.e. 'yolo predict model=yolo26n.pt'"
+  },
+  {
+    "model": "sam2.1_s.pt",
+    "size_mb": 88.04,
+    "inference_time_s": 0,
+    "fps": 0,
+    "detections": 0,
+    "has_detections": false,
+    "error": "ERROR \u274c\ufe0f /tmp/yolonet_download/sam2.1_s.pt references types outside the supported Ultralytics checkpoint format. Use an official Ultralytics model, i.e. 'yolo predict model=yolo26n.pt'"
+  },
+  {
+    "model": "yolo11l.pt",
+    "size_mb": 49.01,
+    "inference_time_s": 0.1264,
+    "fps": 7.91,
+    "detections": 0,
+    "has_detections": false
+  },
+  {
+    "model": "yolo11m.pt",
+    "size_mb": 38.8,
+    "inference_time_s": 0.0928,
+    "fps": 10.78,
+    "detections": 0,
+    "has_detections": false
+  },
+  {
+    "model": "yolo11n.pt",
+    "size_mb": 5.35,
+    "inference_time_s": 0.0486,
+    "fps": 20.58,
+    "detections": 0,
+    "has_detections": false
+  },
+  {
+    "model": "yolo11s.pt",
+    "size_mb": 18.42,
+    "inference_time_s": 0.0548,
+    "fps": 18.24,
+    "detections": 0,
+    "has_detections": false
+  },
+  {
+    "model": "yolo11x.pt",
+    "size_mb": 109.33,
+    "inference_time_s": 0.1837,
+    "fps": 5.44,
+    "detections": 2,
+    "has_detections": true
+  },
+  {
+    "model": "yolo12l.pt",
+    "size_mb": 51.21,
+    "inference_time_s": 0.2627,
+    "fps": 3.81,
+    "detections": 1,
+    "has_detections": true
+  },
+  {
+    "model": "yolo12m.pt",
+    "size_mb": 39.01,
+    "inference_time_s": 0.1011,
+    "fps": 9.89,
+    "detections": 0,
+    "has_detections": false
+  },
+  {
+    "model": "yolo12n.pt",
+    "size_mb": 5.34,
+    "inference_time_s": 0.0625,
+    "fps": 16.0,
+    "detections": 0,
+    "has_detections": false
+  },
+  {
+    "model": "yolo12s.pt",
+    "size_mb": 18.13,
+    "inference_time_s": 0.1826,
+    "fps": 5.48,
+    "detections": 0,
+    "has_detections": false
+  },
+  {
+    "model": "yolo12x.pt",
+    "size_mb": 113.79,
+    "inference_time_s": 0.2182,
+    "fps": 4.58,
+    "detections": 0,
+    "has_detections": false
+  },
+  {
+    "model": "yolo26l.pt",
+    "size_mb": 50.75,
+    "inference_time_s": 0.1235,
+    "fps": 8.1,
+    "detections": 0,
+    "has_detections": false
+  },
+  {
+    "model": "yolo26m.pt",
+    "size_mb": 42.21,
+    "inference_time_s": 0.0953,
+    "fps": 10.5,
+    "detections": 0,
+    "has_detections": false
+  },
+  {
+    "model": "yolo26n.pt",
+    "size_mb": 5.29,
+    "inference_time_s": 0.0555,
+    "fps": 18.02,
+    "detections": 0,
+    "has_detections": false
+  },
+  {
+    "model": "yolo26s.pt",
+    "size_mb": 19.48,
+    "inference_time_s": 0.0649,
+    "fps": 15.4,
+    "detections": 0,
+    "has_detections": false
+  },
+  {
+    "model": "yolo26x.pt",
+    "size_mb": 113.17,
+    "inference_time_s": 0.1841,
+    "fps": 5.43,
+    "detections": 0,
+    "has_detections": false
+  },
+  {
+    "model": "yolo_nas_l.pt",
+    "size_mb": 328.4,
+    "inference_time_s": 0,
+    "fps": 0,
+    "detections": 0,
+    "has_detections": false,
+    "error": "No module named 'super_gradients'"
+  },
+  {
+    "model": "yolo_nas_m.pt",
+    "size_mb": 248.51,
+    "inference_time_s": 0,
+    "fps": 0,
+    "detections": 0,
+    "has_detections": false,
+    "error": "No module named 'super_gradients'"
+  },
+  {
+    "model": "yolo_nas_s.pt",
+    "size_mb": 83.33,
+    "inference_time_s": 0,
+    "fps": 0,
+    "detections": 0,
+    "has_detections": false,
+    "error": "No module named 'super_gradients'"
+  },
+  {
+    "model": "yolov8l.pt",
+    "size_mb": 83.73,
+    "inference_time_s": 0.1458,
+    "fps": 6.86,
+    "detections": 0,
+    "has_detections": false
+  },
+  {
+    "model": "yolov8m.pt",
+    "size_mb": 49.72,
+    "inference_time_s": 0.0864,
+    "fps": 11.58,
+    "detections": 0,
+    "has_detections": false
+  },
+  {
+    "model": "yolov8n.pt",
+    "size_mb": 6.25,
+    "inference_time_s": 0.0363,
+    "fps": 27.55,
+    "detections": 0,
+    "has_detections": false
+  },
+  {
+    "model": "yolov8s.pt",
+    "size_mb": 21.54,
+    "inference_time_s": 0.0478,
+    "fps": 20.94,
+    "detections": 0,
+    "has_detections": false
+  },
+  {
+    "model": "yolov8x.pt",
+    "size_mb": 130.55,
+    "inference_time_s": 0.2214,
+    "fps": 4.52,
+    "detections": 0,
+    "has_detections": false
+  },
+  {
+    "model": "yolov9c.pt",
+    "size_mb": 49.4,
+    "inference_time_s": 0.2325,
+    "fps": 4.3,
+    "detections": 0,
+    "has_detections": false
+  },
+  {
+    "model": "yolov9e.pt",
+    "size_mb": 112.08,
+    "inference_time_s": 0.2701,
+    "fps": 3.7,
+    "detections": 0,
+    "has_detections": false
+  },
+  {
+    "model": "yolov9m.pt",
+    "size_mb": 39.09,
+    "inference_time_s": 0.1152,
+    "fps": 8.68,
+    "detections": 0,
+    "has_detections": false
+  },
+  {
+    "model": "yolov9s.pt",
+    "size_mb": 14.68,
+    "inference_time_s": 0.1217,
+    "fps": 8.21,
+    "detections": 0,
+    "has_detections": false
+  },
+  {
+    "model": "yolov9t.pt",
+    "size_mb": 4.74,
+    "inference_time_s": 0.1098,
+    "fps": 9.11,
+    "detections": 0,
+    "has_detections": false
+  }
+]

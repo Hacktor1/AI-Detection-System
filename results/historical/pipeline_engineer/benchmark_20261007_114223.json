@@ -1,0 +1,16 @@
+{
+  "total_frames": 4,
+  "total_time_s": 2.428,
+  "avg_fps": 1.65,
+  "avg_inference_ms": 345.46,
+  "avg_capture_ms": 0.0,
+  "avg_render_ms": 6.35,
+  "p95_latency_ms": 1154.25,
+  "p50_inference_ms": 8.72,
+  "p99_inference_ms": 1315.91,
+  "model": "../yolov8n.pt",
+  "thermal_source": "sample_data/test_thermal.mp4",
+  "visible_source": "sample_data/test_visible.mp4",
+  "sim_jetson": true,
+  "jetson_profile": "Jetson Orin Nano (simulated)"
+}

@@ -1,0 +1,30 @@
+{
+  "timestamp": "2026-12-16T20:02:02",
+  "input_kind": "real",
+  "source": "data/samples/test_thermal.mp4",
+  "frames": 10,
+  "imgsz": 640,
+  "conf": 0.25,
+  "iou": 0.5,
+  "note": "Speed measurement on real thermal frames. Does not measure accuracy.",
+  "results": [
+    {
+      "model": "models/yolov8s.pt",
+      "backend": "PyTorch/ONNX (Ultralytics)",
+      "frames": 8,
+      "avg_inference_ms": 56.79,
+      "fps": 17.61,
+      "detections": 1,
+      "load_s": 0.949
+    },
+    {
+      "model": "models/yolov8s.onnx",
+      "backend": "PyTorch/ONNX (Ultralytics)",
+      "frames": 8,
+      "avg_inference_ms": 56.31,
+      "fps": 17.76,
+      "detections": 1,
+      "load_s": 0.001
+    }
+  ]
+}

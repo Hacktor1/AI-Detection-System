@@ -1,0 +1,35 @@
+{
+  "timestamp": "2026-10-07T11:49:01",
+  "video": "../pipeline_engineer/sample_data/test_thermal.mp4",
+  "frames": 30,
+  "imgsz": 640,
+  "sim_jetson": true,
+  "conf_thres": 0.01,
+  "results": [
+    {
+      "backend": "PyTorch (.pt)",
+      "model_path": "../yolov8n.pt",
+      "model_size_mb": 6.25,
+      "total_inference_ms": 124.3,
+      "avg_inference_ms": 4.14,
+      "p50_inference_ms": 4.1,
+      "p95_inference_ms": 4.3,
+      "p99_inference_ms": 4.88,
+      "fps": 241.3,
+      "total_detections": 646
+    },
+    {
+      "backend": "ONNX Runtime",
+      "execution_provider": "CPU (sim Jetson 4 threads)",
+      "model_path": "../optimized_models/best_fp16_dynamic.onnx",
+      "model_size_mb": 6.34,
+      "total_inference_ms": 634.3,
+      "avg_inference_ms": 21.14,
+      "p50_inference_ms": 21.01,
+      "p95_inference_ms": 21.95,
+      "p99_inference_ms": 24.14,
+      "fps": 47.3,
+      "total_detections": 252000
+    }
+  ]
+}

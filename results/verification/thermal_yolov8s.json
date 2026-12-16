@@ -1,0 +1,12 @@
+{
+  "source": "data/samples/test_thermal.mp4",
+  "output": "results/verification/thermal_yolov8s.mp4",
+  "frames_processed": 30,
+  "frames_written": 30,
+  "detections": 0,
+  "detections_per_class": {},
+  "elapsed_s": 1.821,
+  "avg_fps": 16.47,
+  "avg_inference_ms": 56.59,
+  "error": null
+}

@@ -1,0 +1,16 @@
+{
+  "total_frames": 30,
+  "total_time_s": 2.191,
+  "avg_fps": 13.69,
+  "avg_inference_ms": 67.01,
+  "avg_capture_ms": 0.0,
+  "avg_render_ms": 0.85,
+  "p95_latency_ms": 9.05,
+  "p50_inference_ms": 7.7,
+  "p99_inference_ms": 1269.0,
+  "model": "optimized_models/best_fp16_dynamic.onnx",
+  "thermal_source": "pipeline_engineer/sample_data/test_thermal.mp4",
+  "visible_source": "pipeline_engineer/sample_data/test_visible.mp4",
+  "sim_jetson": true,
+  "jetson_profile": "Jetson Orin Nano (simulated)"
+}
