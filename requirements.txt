@@ -1,6 +1,10 @@
 # Runtime dependencies (Python 3.10+)
+# Verified pair (PyTorch CPU index): torch 2.14.0+cpu + torchvision 0.29.0+cpu.
+# torchvision 0.29.2+cpu is broken here (torchvision::nms missing), so the
+# compatible pair is pinned.
 ultralytics>=8.2.0
-torch>=2.4.0
+torch==2.14.0
+torchvision==0.29.0
 opencv-python>=4.10.0
 numpy>=1.26.0
 PyYAML>=6.0

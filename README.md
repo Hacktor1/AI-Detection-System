@@ -88,6 +88,10 @@ pip install -e .          # nebo: pip install -r requirements.txt
 
 Pro vývoj/testy: `pip install -r requirements-dev.txt`.
 
+Pozn.: `requirements.txt` pinuje torch 2.14.0 + torchvision 0.29.0 (ověřeno s
+CPU indexem). torchvision 0.29.2 v tomto prostředí nemá `torchvision::nms`,
+takže párek je záměrně uzamčen.
+
 Projekt nevyžaduje GPU ani specifický hardware; bez CUDA běží na CPU
 (pomalé, ale funkční).
 
@@ -154,9 +158,14 @@ Příkaz `aidet` vzniká instalací balíčku (`pip install -e .`); případně
 Podrobnosti, licence, formáty, známé problémy (5 zero-width boxů v LLVIP)
 a důvod oddělení viditelných dat jsou v [data/DATASETS.md](data/DATASETS.md).
 
-Poznámka: `combined/train.txt` má 10,498 cest a `val.txt` 2,754
-(1,013 FLIR val + 1,741 TPD test). `aidet validate-data` hlásí
-`{'train': 10498, 'val': 1013, 'test': 1741}` podle názvů adresářů.
+Kanonické rozdělení je v `data/datasets/processed/*/dataset.yaml` (cesta k
+seznamům `data/datasets/splits/lists/...`). `combined` má 9,494/1,596/2,154
+(FLIR 3,716/1,013/413 + TPD 5,778/583/1,741). TPD měl 8 přesně duplicitních
+snímků v tréninku — byly odstraněny (zdrojové soubory zůstaly nedotčené),
+proto má 8,110 obrázků a 8,102 přiřazených; viz `SPLIT_REPORT.json`.
+`person_combined` je derivovaná jednoklasová varianta (13,244 obrázků, jen
+třída person). Manifest ne-Git assetů: [data/ASSET_MANIFEST.json](data/ASSET_MANIFEST.json),
+regenerace přes `scripts/prepare/make_asset_manifest.py`.
 
 ## Modely
 
@@ -189,12 +198,16 @@ Po tréninku na našem datasu (PHASE 2) bude model používat 5 tříd.
 python -m pytest -q
 ```
 
-17 testů pokryvuje: konfigurace, scan/validaci datasetů (včetně známých
-5 neplatných boxů v LLVIP), label validaci, thermal normalizaci, načtení
-modelu, inference na obrázku, export videu + CSV, benchmark (syntetický
-vs. skutečný vstup), CLI a odmítnutí nepodporovaného formátu.
+35 testů pokryvuje: konfigurace, scan/validaci datasetů včetně kanonických
+třísplitů (bez přeshluhování a bez duplicit), single-class person dataset
+(jen třída 0), chybějící absolutní cesty, sestavení a předání trénovacích
+argumentů (bez duplicit), skutečný 1-epoch smoke trénink na malém vzorku,
+validaci datasetů, načtení YAML přes Ultralytics, label validaci, thermal
+normalizaci, načtení modelu, inference na obrázku, export videu + CSV,
+benchmark (syntetický vs. skutečný vstup), CLI a odmítnutí nepodporovaného
+formátu.
 
-Výsledek: **17 passed**.
+Výsledek: **35 passed** (torch 2.14.0+cpu, torchvision 0.29.0+cpu).
 
 ## Poznámky k historickým výsledkům
 
@@ -209,8 +222,12 @@ záznamy s výhradou — viz [docs/HISTORICAL_RESULTS.md](docs/HISTORICAL_RESULT
 - `yolov8s.onnx` je export COCO modelu, ne termálního modelu.
 - LLVIP je viditelné RGB a je mimo termální trénink; 5 anotací v něm má
   nulovou šířku boxu (data záměrně nezměněna).
-- `combined` obsahuje i TPD test split ve `val.txt` (nutné při tréninku
-  rozdělit podle zdroje, ne jen podle názvu adresáře).
+- `combined` test obsahuje FLIR test + TPD test; žádný snímek se vyskytuje
+  ve dvou splitech (ověřeno testy). TPD měl 8 přesných duplicit v tréninku,
+  byly odstraněny; zdrojové soubory zůstaly nedotčené.
+- Velké datasety a váhy nejsou v Gitu (jen YAML/listy/metadata). Manifest
+  `data/ASSET_MANIFEST.json` obsahuje cestu, velikost, SHA-256, původ, licenci
+  a stav ověření; obnova je popsána v `data/DATASETS.md` a v manifeste.
 - Benchmark měří rychlost, ne přesnost; syntetické snímky nejsou termální.
 - Žádná integrace s kamerou/hardwarem v této fázi (zadání ji vyloučilo).
 
