@@ -5,8 +5,10 @@ termálních (LWIR) snímkách a videu** pomocí modelů YOLO. Toto je základ p
 další vývoj (výzkum, trénink, porovnání architektur) — není to finální
 aplikace ani deploy na hardwaru.
 
-> **Stav fáze 1:** audit, úklid, restrukturalizace a technické ověření hotové.
-> Žádný trénink nebyl spuštěn a žádný web/prezentace nebyla vytvořena.
+> **Stav fáze 1.1:** audit, opravy, restrukturalizace a technické ověření hotové.
+> Žádný trénink na plných datech ani termální trénink nebyl spuštěn; proběhl
+> 1-epoch smoke trénink na malém syntetickém vzorku. Žádný web/prezentace
+> nebyla vytvořena.
 
 ## Co systém dělá
 
@@ -151,7 +153,8 @@ Příkaz `aidet` vzniká instalací balíčku (`pip install -e .`); případně
 |---|---|---|---|---|---|
 | FLIR ADAS (thermal) | `data/datasets/processed/flir_adas` | skutečné termální (grayscale) | 5,142 | 5 | trénink/validace |
 | Thermal Person Detector | `data/datasets/processed/thermal_person_detector` | termální (barevně zalámeme) | 8,110 | 1 (person) | trénink/validace |
-| **combined (termální)** | `data/datasets/processed/combined` | srozumitelná sloučenina | **13,252** | 5 | trénink/validace |
+| **combined (termální)** | `data/datasets/processed/combined` | srozumitelná sloučenina | **13,244** | 5 | trénink/validace |
+| **person_combined (derived)** | `data/datasets/derived/person_combined` | **jednoklasová deriváta** | 13,244 | 1 (person) | **výchozí trénink** |
 | LLVIP | `data/datasets/non_thermal/llvip` | **viditelné RGB** | 15,486 | 1 (person) | jen pro referenci, NENÍ termální |
 | combined_test | `data/datasets/non_thermal/combined_test` | **viditelné RGB** (podmnožina LLVIP) | 160 | 5 | jen pro referenci |
 
@@ -164,8 +167,16 @@ seznamům `data/datasets/splits/lists/...`). `combined` má 9,494/1,596/2,154
 snímků v tréninku — byly odstraněny (zdrojové soubory zůstaly nedotčené),
 proto má 8,110 obrázků a 8,102 přiřazených; viz `SPLIT_REPORT.json`.
 `person_combined` je derivovaná jednoklasová varianta (13,244 obrázků, jen
-třída person). Manifest ne-Git assetů: [data/ASSET_MANIFEST.json](data/ASSET_MANIFEST.json),
-regenerace přes `scripts/prepare/make_asset_manifest.py`.
+třída person, 29,582 person boxů) a je **výchozí dataset pro trénink**
+(`configs/model.yaml`).
+
+Manifest ne-Git assetů: [data/ASSET_MANIFEST.json](data/ASSET_MANIFEST.json),
+regenerace přes `scripts/prepare/make_asset_manifest.py`. V Gitu jsou jen
+YAML/listy a metadata datasetů — ne obrázky ani labely. `in_git` znamená skutečný
+obsah (obrázky/labely/váhy/media), ne jakože je uložený i metadata; dva
+YOLOv8s exporty (`yolov8s.pt`, `yolov8s.onnx`) a výchozí sample video jsou v
+Gitu. Licence: TPD CC-BY-4.0 a LLVIP oficiální nekomerční podmínky jsou ověřené;
+FLIR a legacy indexy jsou výslovně označené jako neověřené.
 
 ## Modely
 
@@ -198,16 +209,26 @@ Po tréninku na našem datasu (PHASE 2) bude model používat 5 tříd.
 python -m pytest -q
 ```
 
-35 testů pokryvuje: konfigurace, scan/validaci datasetů včetně kanonických
-třísplitů (bez přeshluhování a bez duplicit), single-class person dataset
-(jen třída 0), chybějící absolutní cesty, sestavení a předání trénovacích
-argumentů (bez duplicit), skutečný 1-epoch smoke trénink na malém vzorku,
-validaci datasetů, načtení YAML přes Ultralytics, label validaci, thermal
-normalizaci, načtení modelu, inference na obrázku, export videu + CSV,
-benchmark (syntetický vs. skutečný vstup), CLI a odmítnutí nepodporovaného
-formátu.
+42 testů pokryvuje: konfigurace (včetně výchozího tréninku na
+`person_combined`), scan/validaci datasetů včetně kanonických třísplitů
+(bez přeshluhování a bez duplicit), single-class person dataset (jen třída 0),
+chybějící absolutní cesty, sestavení a předání trénovacích argumentů (bez
+duplicit), skutečný 1-epoch smoke trénink na malém vzorku, validaci datasetů,
+načtení YAML přes Ultralytics, label validaci, thermal normalizaci, načtení
+modelu, inference na obrázku, export videu + CSV, benchmark (syntetický vs.
+skutečný vstup), CLI a odmítnutí nepodporovaného formátu. Zvlášť jsou pokryté
+Git/licence stav manifestu (datasety jen metadata v Gitu).
 
-Výsledek: **35 passed** (torch 2.14.0+cpu, torchvision 0.29.0+cpu).
+Výsledek: **42 passed** (torch 2.14.0+cpu, torchvision 0.29.0+cpu).
+
+### CI (bez velkých assetů)
+
+`.github/workflows/tests.yml` běží na push/PR a nepřitáhne datasety ani váhy:
+- `static` — konfigurace a manifest (jen `pytest` + `pyyaml`),
+- `train-args` — trénovací argumenty a 1-epoch smoke na malém syntetickém
+  vzorku (torch CPU; žádné datasety, žádné váhy).
+
+Plný suite potřebuje lokální datasety a váhy, takže do CI se nezahrnuje.
 
 ## Poznámky k historickým výsledkům
 
@@ -225,9 +246,12 @@ záznamy s výhradou — viz [docs/HISTORICAL_RESULTS.md](docs/HISTORICAL_RESULT
 - `combined` test obsahuje FLIR test + TPD test; žádný snímek se vyskytuje
   ve dvou splitech (ověřeno testy). TPD měl 8 přesných duplicit v tréninku,
   byly odstraněny; zdrojové soubory zůstaly nedotčené.
-- Velké datasety a váhy nejsou v Gitu (jen YAML/listy/metadata). Manifest
-  `data/ASSET_MANIFEST.json` obsahuje cestu, velikost, SHA-256, původ, licenci
-  a stav ověření; obnova je popsána v `data/DATASETS.md` a v manifeste.
+- Datasety nejsou v Gitu (jen YAML/listy/metadata); dva YOLOv8s exporty
+  (`yolov8s.pt`, `yolov8s.onnx`) a výchozí sample video jsou v Gitu.
+  Manifest `data/ASSET_MANIFEST.json` rozlišuje `in_git`/`content_in_git`
+  (skutečný obsah) od `metadata_in_git` (jen YAML/listy), obsahuje velikost,
+  SHA-256, původ, licenci a status/warning; obnova je popsána v
+  `data/DATASETS.md` a v manifeste.
 - Benchmark měří rychlost, ne přesnost; syntetické snímky nejsou termální.
 - Žádná integrace s kamerou/hardwarem v této fázi (zadání ji vyloučilo).
 

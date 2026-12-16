@@ -21,16 +21,23 @@ přesunuty do `non_thermal/`.
 
 | Dataset | Cesta | Typ | Třídy | Obrázků | Splity (train/val/test) | Licence / zdroj |
 |---|---|---|---|---|---|---|
-| FLIR ADAS | `processed/flir_adas` | skutečné termální (stíněné grayscale) | 5 | 5,142 | 4,129 / 1,013 / – | FLIR ADAS, free for research |
-| Thermal Person Detector | `processed/thermal_person_detector` | termální (barevně zalámané) | 1 (person) | 8,110 | 6,369 / – / 1,741 | CC-BY-4.0, Hugging Face Voxel51 |
-| **combined (termální)** | `processed/combined` | sloučenina termálních | 5 | **13,252** | 10,498 / 1,013 / 1,741 | odvozeno z výše uvedených |
-| LLVIP | `non_thermal/llvip` | **viditelné RGB** (low-light) | 1 (person) | 15,486 | 12,023 / – / 3,463 | Apache-2.0, GitHub bupt-ai-cz/LLVIP |
-| combined_test | `non_thermal/combined_test` | **viditelné RGB** (podmnožina LLVIP) | 5 | 160 | 100 / 60 / – | odvozeno z LLVIP |
+| FLIR ADAS | `processed/flir_adas` | skutečné termální (stíněné grayscale) | 5 | 5,142 | 3,716 / 1,013 / 413 | Research use only — **neověřeno** |
+| Thermal Person Detector | `processed/thermal_person_detector` | termální (barevně zalámané) | 1 (person) | 8,110 | 5,778 / 583 / 1,741 | CC-BY-4.0 (HF card/Voxel51; ověřeno) |
+| **combined (termální)** | `processed/combined` | sloučenina termálních | 5 | **13,244** | 9,494 / 1,596 / 2,154 | odvozeno; redistribuce neověřena |
+| **person_combined (derived)** | `derived/person_combined` | jednoklasová deriváta | 1 (person) | 13,244 | 9,494 / 1,596 / 2,154 | odvozeno z TPD + FLIR; redistribuce neověřena |
+| LLVIP | `non_thermal/llvip` | **viditelné RGB** (low-light) | 1 (person) | 15,486 | 12,023 / – / 3,463 | nekomerční akademický/výzkumný režim (oficiální podmínky); **není Apache-2.0** |
+| combined_test | `non_thermal/combined_test` | **viditelné RGB** (podmnožina LLVIP) | 5 | 160 | 100 / 60 / – | odvozeno z LLVIP; redistribuce neověřena |
 
-`combined` obsahuje FLIR train + TPD train v `train.txt` (10,498) a FLIR val +
-TPD test v `val.txt` (2,754). `aidet validate-data` proto hlásí
-`{'train': 10498, 'val': 1013, 'test': 1741}` — podle názvů adresářů, ne podle
-toho, který soubor cest je zapsal.
+`processed/combined` je metadata-only kontejner: obrázky žijí v
+`processed/flir_adas` a `processed/thermal_person_detector`; v Gitu jsou jen
+`dataset.yaml` a seznamy. Kanonické seznamy jsou v
+`data/datasets/splits/lists/<name>/{train,val,test}.txt`.
+
+`combined` má 9,494/1,596/2,154 = FLIR 3,716/1,013/413 + TPD 5,778/583/1,741.
+TPD měl 8 přesně duplicitních snímků v tréninku — byly odstraněny (zdrojové
+soubory zůstaly nedotčené), proto má 8,110 obrázků a 8,102 přiřazených; viz
+`SPLIT_REPORT.json`. `person_combined` je stejné rozdělení po odhlučnění
+ne-osobních boxů (29,582 person boxů).
 
 ## Ověření obsahu (skutečné měření)
 
@@ -38,7 +45,8 @@ toho, který soubor cest je zapsal.
 |---|---|---|---|---|---|
 | flir_adas | 5,142 | JPEG 640×512 | 1 (grayscale) | YOLO txt, 5 tříd | chybějící/orphan label: 0 |
 | thermal_person_detector | 8,110 | JPG 640×640 | 3 (barevné termální) | YOLO txt, 1 třída | chybějící/orphan label: 0 |
-| combined | 13,252 | děleno podle zdrojů | děleno podle zdrojů | 5 tříd | cesty existují; 0 chybějících |
+| combined | 13,244 | děleno podle zdrojů | děleno podle zdrojů | 5 tříd | cesty existují; 0 chybějících |
+| person_combined | 13,244 | děleno podle zdrojů | děleno podle zdrojů | 1 (person) | YOLO txt, jen třída 0 | 29,582 person boxů; 0 ne-osobních boxů |
 | llvip | 15,486 | JPG 1280×1024 | 3 (R=G=B, viditelné) | YOLO txt, 1 třída | **5 boxů s w=0** (jinak 0) |
 | combined_test | 160 | JPG 1280×1024 | 3 (R=G=B) | YOLO txt, 5 tříd | 0 |
 
@@ -91,5 +99,11 @@ aidet validate-data                 # všechno v processed/
 aidet validate-data --dataset combined
 ```
 
-Výsledek dnes: `combined`, `flir_adas`, `thermal_person_detector` = PASS;
-`llvip` (v `non_thermal/`) = FAIL pouze kvůli 5 degenerovaným boxům.
+Výsledek dnes: `combined`, `flir_adas`, `thermal_person_detector` a
+`person_combined` = PASS; `llvip` (v `non_thermal/`) = FAIL pouze kvůli 5
+degenerovaným boxům. `processed/combined` je metadata-only kontejner a počítá
+obrázky z podadresářů.
+
+Licence: TPD (CC-BY-4.0) a LLVIP (oficiální nekomerční akademický/výzkumný
+režim, není Apache-2.0) jsou ověřené u zdrojů. FLIR a oba legacy indexy jsou
+označeny jako neověřené — viz `data/ASSET_MANIFEST.json` a `license_warning`.
