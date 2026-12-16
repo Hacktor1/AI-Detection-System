@@ -1,0 +1,13 @@
+# Defaults for `aidet predict`. Every value can be overridden on the CLI.
+pipeline:
+  source: ""                 # image, directory, video file or camera index
+  model: models/yolov8s.pt   # fallback if --model is not given
+  output: ""                 # .mp4/.avi, image file, or output directory
+  conf: 0.25
+  iou: 0.5
+  imgsz: 640
+  max_frames: 0              # 0 = all frames
+  save_txt: false
+  save_csv: false
+  display: false
+  classes: []                # [] = all classes

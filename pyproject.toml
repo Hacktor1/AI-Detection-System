@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aidet"
+version = "1.0.0"
+description = "Thermal person detection with YOLO (Phase 1 base)"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "ultralytics>=8.2.0",
+    "torch>=2.4.0",
+    "opencv-python>=4.10.0",
+    "numpy>=1.26.0",
+    "PyYAML>=6.0",
+    "pillow>=10.4.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "onnx>=1.16.0",
+    "onnxruntime>=1.19.0",
+]
+
+[project.scripts]
+aidet = "aidet.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-ra"
