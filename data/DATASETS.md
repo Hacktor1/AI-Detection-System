@@ -33,11 +33,16 @@ přesunuty do `non_thermal/`.
 `dataset.yaml` a seznamy. Kanonické seznamy jsou v
 `data/datasets/splits/lists/<name>/{train,val,test}.txt`.
 
-`combined` má 9,494/1,596/2,154 = FLIR 3,716/1,013/413 + TPD 5,778/583/1,741.
-TPD měl 8 přesně duplicitních snímků v tréninku — byly odstraněny (zdrojové
-soubory zůstaly nedotčené), proto má 8,110 obrázků a 8,102 přiřazených; viz
+`combined` má 9,494/1,596/2,154. Samostatné seznamy `flir_adas`
+(3,716/1,013/413) a `thermal_person_detector` (5,778/583/1,741) jsou splits
+podle zdroje a slouží jako provenance; hlavní `combined` a `person_combined`
+používají obsahové clustery (sousední FLIR id, TPD video/scene id a
+cross-source pHash <= 4), které jsou celé přiřazeny do jednoho splitu
+(`scripts/prepare/make_person_combined_split.py`, seed 42). TPD měl 8 přesně
+duplicitních snímků v tréninku — byly odstraněny (zdrojové soubory zůstaly
+nedotčené), proto má 8,110 obrázků a 8,102 přiřazených; viz
 `SPLIT_REPORT.json`. `person_combined` je stejné rozdělení po odhlučnění
-ne-osobních boxů (29,582 person boxů).
+ne-osobních boxů (31,759 person boxů).
 
 ## Ověření obsahu (skutečné měření)
 
@@ -46,7 +51,7 @@ ne-osobních boxů (29,582 person boxů).
 | flir_adas | 5,142 | JPEG 640×512 | 1 (grayscale) | YOLO txt, 5 tříd | chybějící/orphan label: 0 |
 | thermal_person_detector | 8,110 | JPG 640×640 | 3 (barevné termální) | YOLO txt, 1 třída | chybějící/orphan label: 0 |
 | combined | 13,244 | děleno podle zdrojů | děleno podle zdrojů | 5 tříd | cesty existují; 0 chybějících |
-| person_combined | 13,244 | děleno podle zdrojů | děleno podle zdrojů | 1 (person) | YOLO txt, jen třída 0 | 29,582 person boxů; 0 ne-osobních boxů |
+| person_combined | 13,244 | content-clustered | content-clustered | 1 (person) | YOLO txt, jen třída 0 | 31,759 person boxů; 0 ne-osobních boxů |
 | llvip | 15,486 | JPG 1280×1024 | 3 (R=G=B, viditelné) | YOLO txt, 1 třída | **5 boxů s w=0** (jinak 0) |
 | combined_test | 160 | JPG 1280×1024 | 3 (R=G=B) | YOLO txt, 5 tříd | 0 |
 

@@ -125,3 +125,26 @@ def test_person_combined_has_one_class():
     names = list(cfg["names"].values()) if isinstance(cfg["names"], dict) else cfg["names"]
     assert names == ["person"]
     assert cfg["nc"] == 1
+
+
+def test_person_combined_content_clusters_do_not_span_splits():
+    """Whole content clusters (FLIR ids, TPD videos, pHash <= 4) stay together."""
+    import importlib.util
+
+    script = REPO / "scripts/prepare/make_person_combined_split.py"
+    spec = importlib.util.spec_from_file_location("make_person_combined_split", script)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+
+    clusters = module.build_clusters(module.load_entries())
+    assignment = module.assign_clusters(clusters)
+
+    for cluster in clusters:
+        splits = {assignment[path] for path in cluster}
+        assert len(splits) == 1, f"content cluster spans splits: {cluster[0].name} {splits}"
+
+    counts = {
+        split: sum(1 for value in assignment.values() if value == split)
+        for split in module.TARGETS
+    }
+    assert counts == module.TARGETS

@@ -9,3 +9,4 @@ opencv-python>=4.10.0
 numpy>=1.26.0
 PyYAML>=6.0
 pillow>=10.4.0
+imagehash>=4.3.1

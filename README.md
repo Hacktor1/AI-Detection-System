@@ -162,13 +162,17 @@ Podrobnosti, licence, formáty, známé problémy (5 zero-width boxů v LLVIP)
 a důvod oddělení viditelných dat jsou v [data/DATASETS.md](data/DATASETS.md).
 
 Kanonické rozdělení je v `data/datasets/processed/*/dataset.yaml` (cesta k
-seznamům `data/datasets/splits/lists/...`). `combined` má 9,494/1,596/2,154
-(FLIR 3,716/1,013/413 + TPD 5,778/583/1,741). TPD měl 8 přesně duplicitních
-snímků v tréninku — byly odstraněny (zdrojové soubory zůstaly nedotčené),
-proto má 8,110 obrázků a 8,102 přiřazených; viz `SPLIT_REPORT.json`.
-`person_combined` je derivovaná jednoklasová varianta (13,244 obrázků, jen
-třída person, 29,582 person boxů) a je **výchozí dataset pro trénink**
-(`configs/model.yaml`).
+seznamům `data/datasets/splits/lists/...`). `combined` má 9,494/1,596/2,154.
+Samostatné seznamy `flir_adas` (3,716/1,013/413) a `thermal_person_detector`
+(5,778/583/1,741) jsou splits podle zdroje a slouží jako provenance; hlavní
+`combined` a `person_combined` používají obsahové clustery (sousední FLIR id,
+TPD video/scene id a cross-source pHash <= 4), které jsou celé přiřazeny do
+jednoho splitu (skript `scripts/prepare/make_person_combined_split.py`, seed 42).
+TPD měl 8 přesně duplicitních snímků v tréninku — byly odstraněny (zdrojové
+soubory zůstaly nedotčené), proto má 8,110 obrázků a 8,102 přiřazených; viz
+`SPLIT_REPORT.json`. `person_combined` je derivovaná jednoklasová varianta
+(13,244 obrázků, jen třída person, 31,759 person boxů) a je **výchozí dataset
+pro trénink** (`configs/model.yaml`).
 
 Manifest ne-Git assetů: [data/ASSET_MANIFEST.json](data/ASSET_MANIFEST.json),
 regenerace přes `scripts/prepare/make_asset_manifest.py`. V Gitu jsou jen

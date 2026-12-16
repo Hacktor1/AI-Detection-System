@@ -6,14 +6,19 @@ writes text lists and derived person-only labels under ``data/datasets/``.
 
 Rules
 -----
-* FLIR ADAS: the original train/val directories are kept; a deterministic test
-  split (10 %) is carved out of the original train. The processed FLIR set has
-  one unique FLIR_<number> per image and no sequence metadata, so the split is
-  random with a fixed seed (see SPLITS.md for the limitation).
+* FLIR ADAS: frames are grouped by consecutive FLIR_<n> ids (899 groups) and
+  whole groups are assigned deterministically to the canonical counts
+  3,716/1,013/413, so no contiguous frame run spans splits. FLIR ids are frame
+  indices, not original sequence ids; gaps can separate frames from one
+  sequence, so this is a temporal-adjacency proxy (see SPLITS.md).
 * Thermal Person Detector: the original test is kept. Validation is carved out
   of train, grouping video frames by their video id so no video spans splits.
   Exact duplicate images (same SHA-256) are removed from the split and recorded.
 * Combined: concatenation of the two per-dataset splits, checked for duplicates.
+* person_combined/combined: rebuilt by ``scripts/prepare/make_person_combined_split.py``,
+  which clusters FLIR/TPD content (consecutive ids, video/scene ids, pHash <= 4)
+  and assigns whole clusters to the exact 9,494/1,596/2,154 counts. This is the
+  canonical leakage-safe split; the source-wise lists are provenance only.
 
 Usage: python scripts/prepare/make_splits.py
 """
@@ -26,6 +31,8 @@ import os
 import random
 import re
 import shutil
+import subprocess
+import sys
 from collections import defaultdict
 from pathlib import Path
 
@@ -38,6 +45,9 @@ DERIVED = REPO / "data" / "datasets" / "derived" / "person_combined"
 SEED = 42
 TEST_FRACTION = 0.10
 VAL_FRACTION = 0.10
+# Canonical Phase 1/2 FLIR counts. Frames are assigned as whole contiguous-id
+# groups, so the exact totals are preserved while adjacent frames stay together.
+FLIR_SPLIT_TARGETS = {"train": 3716, "val": 1013, "test": 413}
 IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".bmp", ".tif", ".tiff", ".webp"}
 FLIR_NAMES = {0: "person", 1: "car", 2: "bicycle", 3: "dog", 4: "other_vehicle"}
 TPD_NAMES = {0: "person"}
@@ -67,6 +77,89 @@ def video_id(stem: str) -> str | None:
     return match.group(1) if match else None
 
 
+def flir_frame_id(path: Path) -> int:
+    match = re.search(r"FLIR_(\d+)_", path.name)
+    if not match:
+        raise SystemExit(f"FLIR: cannot parse frame id from {path.name}")
+    return int(match.group(1))
+
+
+def consecutive_frame_groups(paths: list[Path]) -> list[tuple[int, int]]:
+    """Group FLIR frames whose numeric ids are consecutive (temporal adjacency)."""
+    ids = sorted(flir_frame_id(path) for path in paths)
+    if not ids:
+        return []
+    groups: list[tuple[int, int]] = []
+    start = previous = ids[0]
+    for frame_id in ids[1:]:
+        if frame_id == previous + 1:
+            previous = frame_id
+        else:
+            groups.append((start, previous))
+            start = previous = frame_id
+    groups.append((start, previous))
+    return groups
+
+
+def _subset_sum(items: list[tuple[int, int]], target: int) -> set[int] | None:
+    """Return indices of items summing to target, or None if impossible."""
+    reachable = [False] * (target + 1)
+    previous = [-1] * (target + 1)
+    chosen = [-1] * (target + 1)
+    reachable[0] = True
+    for index, (start, end) in enumerate(items):
+        size = end - start + 1
+        if size > target:
+            continue
+        for total in range(target, size - 1, -1):
+            if not reachable[total] and reachable[total - size]:
+                reachable[total] = True
+                previous[total] = total - size
+                chosen[total] = index
+    if not reachable[target]:
+        return None
+    indices: set[int] = set()
+    total = target
+    while total > 0:
+        index = chosen[total]
+        indices.add(index)
+        total = previous[total]
+    return indices
+
+
+def assign_flir_groups(
+    groups: list[tuple[int, int]],
+    targets: dict[str, int],
+    seed: int = SEED,
+) -> tuple[list[tuple[int, int]], list[tuple[int, int]], list[tuple[int, int]]]:
+    """Assign whole frame groups to splits, preserving exact target counts."""
+    rng = random.Random(seed)
+    order = list(range(len(groups)))
+    rng.shuffle(order)
+    items = [groups[index] for index in order]
+
+    test_indices = _subset_sum(items, targets["test"])
+    if test_indices is None:
+        raise SystemExit("FLIR: no subset of contiguous frame groups sums to the test target")
+    remaining = [item for index, item in enumerate(items) if index not in test_indices]
+    val_indices = _subset_sum(remaining, targets["val"])
+    if val_indices is None:
+        raise SystemExit("FLIR: no subset of remaining groups sums to the val target")
+
+    test_groups = {items[index] for index in test_indices}
+    val_groups = {remaining[index] for index in val_indices}
+    train_groups = [item for item in items if item not in test_groups and item not in val_groups]
+
+    counts = {
+        "train": sum(end - start + 1 for start, end in train_groups),
+        "val": sum(end - start + 1 for start, end in val_groups),
+        "test": sum(end - start + 1 for start, end in test_groups),
+    }
+    if counts != targets:
+        raise SystemExit(f"FLIR: group assignment counts {counts} != targets {targets}")
+    return train_groups, sorted(val_groups), sorted(test_groups)
+
+
 def write_list(path: Path, entries: list[str]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(entries) + ("\n" if entries else ""), encoding="utf-8")
@@ -74,14 +167,34 @@ def write_list(path: Path, entries: list[str]) -> None:
 
 def split_flir() -> tuple[list[Path], list[Path], list[Path]]:
     train_source = images(PROCESSED / "flir_adas" / "images" / "train")
-    val = images(PROCESSED / "flir_adas" / "images" / "val")
-    if not train_source or not val:
+    val_source = images(PROCESSED / "flir_adas" / "images" / "val")
+    if not train_source or not val_source:
         raise SystemExit("FLIR ADAS: missing images/train or images/val")
-    rng = random.Random(SEED)
-    test_count = max(1, round(len(train_source) * TEST_FRACTION))
-    test = sorted(rng.sample(train_source, test_count))
-    test_names = {p.name for p in test}
-    train = sorted(p for p in train_source if p.name not in test_names)
+
+    all_images = sorted(train_source + val_source)
+    id_to_path: dict[int, Path] = {}
+    for path in all_images:
+        frame_id = flir_frame_id(path)
+        if frame_id in id_to_path:
+            raise SystemExit(
+                f"FLIR: duplicate frame id {frame_id} "
+                f"({id_to_path[frame_id].name}, {path.name})"
+            )
+        id_to_path[frame_id] = path
+
+    groups = consecutive_frame_groups(all_images)
+    train_groups, val_groups, test_groups = assign_flir_groups(groups, FLIR_SPLIT_TARGETS)
+
+    def expand(group_list: list[tuple[int, int]]) -> list[Path]:
+        return sorted(
+            id_to_path[frame_id]
+            for start, end in group_list
+            for frame_id in range(start, end + 1)
+        )
+
+    train, val, test = expand(train_groups), expand(val_groups), expand(test_groups)
+    if len(train) + len(val) + len(test) != len(all_images):
+        raise SystemExit("FLIR: group assignment did not cover every image exactly once")
     return train, val, test
 
 
@@ -182,6 +295,15 @@ def write_canonical_yaml(
     return target
 
 
+def find_label(root: Path, image: Path) -> Path | None:
+    """Find an image label in any source split (splits may be regrouped)."""
+    for split in ("train", "val", "test"):
+        candidate = root / "labels" / split / f"{image.stem}.txt"
+        if candidate.is_file():
+            return candidate
+    return None
+
+
 def build_person(combined: dict[str, list[str]], flir, tpd) -> dict:
     """Create a derived single-class (person) dataset with symlinks + filtered labels."""
     if DERIVED.exists():
@@ -200,8 +322,8 @@ def build_person(combined: dict[str, list[str]], flir, tpd) -> dict:
     for dataset_name, (root, splits) in sources.items():
         for split in ("train", "val", "test"):
             for image in splits[split]:
-                label = root / "labels" / split / f"{image.stem}.txt"
-                lines = label.read_text(encoding="utf-8").splitlines() if label.is_file() else []
+                label = find_label(root, image)
+                lines = label.read_text(encoding="utf-8").splitlines() if label is not None else []
                 person_lines = []
                 for line in lines:
                     parts = line.split()
@@ -304,32 +426,21 @@ def main() -> int:
         "Unified single-class person dataset derived from FLIR + TPD.",
     )
 
-    report = {
-        "seed": SEED,
-        "fractions": {"test": TEST_FRACTION, "val": VAL_FRACTION},
+    # person_combined/combined use content clusters, not source-wise concatenation.
+    # The helper rebuilds DERIVED, the lists and the report from the lists above.
+    subprocess.run(
+        [sys.executable, str(REPO / "scripts/prepare/make_person_combined_split.py")],
+        check=True,
+    )
+
+    print(json.dumps({
         "flir_adas": {"train": len(flir[0]), "val": len(flir[1]), "test": len(flir[2])},
         "thermal_person_detector": {
             "train": len(tpd[0]),
             "val": len(tpd[1]),
             "test": len(tpd[2]),
-            "duplicates_removed_from_train": len(tpd[3]),
-            "duplicates": tpd[3],
         },
-        "combined": {split: len(items) for split, items in combined.items()},
-        "person_combined": person,
-        "notes": [
-            "FLIR processed images have no sequence metadata (unique FLIR_<n> per image); "
-            "the test split is a deterministic random carve-out of the original train.",
-            "TPD validation groups video frames by video id; original test is kept as test.",
-            "Original images, labels and metadata are not modified.",
-        ],
-    }
-    SPLITS_DIR.mkdir(parents=True, exist_ok=True)
-    (SPLITS_DIR / "SPLIT_REPORT.json").write_text(
-        json.dumps(report, indent=2) + "\n", encoding="utf-8"
-    )
-
-    print(json.dumps({k: report[k] for k in ("flir_adas", "combined", "person_combined")}, indent=2))
+    }, indent=2))
     print(f"\nLists: {LISTS}")
     print(f"Yamls: {SPLITS_DIR / '*.yaml'}")
     print(f"Report: {SPLITS_DIR / 'SPLIT_REPORT.json'}")

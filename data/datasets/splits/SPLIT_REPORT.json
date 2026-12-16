@@ -57,29 +57,36 @@
   "person_combined": {
     "root": "data/datasets/derived/person_combined",
     "images": 13244,
-    "boxes": 54863,
-    "person_boxes": 29582,
-    "dropped_non_person_boxes": 25281,
-    "empty_labels": 2331,
+    "boxes": 59525,
+    "person_boxes": 31759,
+    "dropped_non_person_boxes": 27766,
+    "empty_labels": 1484,
     "per_split": {
       "train": {
         "images": 9494,
-        "person_boxes": 20970
+        "person_boxes": 22576
       },
       "val": {
         "images": 1596,
-        "person_boxes": 4107
+        "person_boxes": 3710
       },
       "test": {
         "images": 2154,
-        "person_boxes": 4505
+        "person_boxes": 5473
       }
     },
-    "non_person_classes_leak": []
+    "non_person_classes_leak": [],
+    "clusters": 6902,
+    "max_cluster_size": 306,
+    "phash_hash_size": 8,
+    "phash_threshold_hamming": 4,
+    "cross_split_near_duplicate_pairs": 0,
+    "assignment": "whole content clusters; subset-sum to exact counts; seed 42"
   },
   "notes": [
-    "FLIR processed images have no sequence metadata (unique FLIR_<n> per image); the test split is a deterministic random carve-out of the original train.",
-    "TPD validation groups video frames by video id; original test is kept as test.",
-    "Original images, labels and metadata are not modified."
+    "person_combined uses content clusters: consecutive FLIR ids, TPD video/scene ids, and cross-source pHash <= 4. Whole clusters are assigned to train/val/test by subset sum to 9,494/1,596/2,154 (seed 42).",
+    "No content cluster or cross-source near-duplicate pair spans splits.",
+    "The separate flir_adas/thermal_person_detector lists are legacy provenance splits and are not used for the main person_combined experiment.",
+    "Original processed images, labels and metadata are not modified."
   ]
 }
