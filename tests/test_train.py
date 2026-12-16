@@ -12,6 +12,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 import pytest
+import torch
 
 from aidet.train import TrainingConfig, load_training_config, train_model
 
