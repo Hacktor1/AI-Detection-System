@@ -62,12 +62,13 @@ def test_configs_load():
 def test_combined_dataset_is_valid():
     info = scan_dataset("combined")
     assert info.ok, info.issues
-    assert info.total_images == 13252
-    assert info.split_images["train"] == 10498
-    # val.txt holds the FLIR val split plus the TPD test split; the heuristic
-    # reports them by their directory names.
-    assert info.split_images["val"] == 1013
-    assert info.split_images["test"] == 1741
+    # 13,244 images are assigned to the canonical splits; 8 exact duplicates
+    # from the source are intentionally not in any split.
+    assert info.total_images == 13244
+    # Canonical 3-way split: FLIR 3,716/1,013/413 + TPD 5,778/583/1,741.
+    assert info.split_images["train"] == 9494
+    assert info.split_images["val"] == 1596
+    assert info.split_images["test"] == 2154
     assert info.num_classes == 5
     assert info.class_names[:3] == ["person", "car", "bicycle"]
 

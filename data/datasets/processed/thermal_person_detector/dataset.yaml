@@ -1,10 +1,9 @@
-# Thermal Person Detector dataset (YOLO format)
-path: .
-train: images/train
-val: images/test
+# Thermal Person Detector - derived 3-way split (see SPLITS.md).
+path: data/datasets/processed/thermal_person_detector
+train: ../../splits/lists/thermal_person_detector/train.txt
+val: ../../splits/lists/thermal_person_detector/val.txt
+test: ../../splits/lists/thermal_person_detector/test.txt
 
-# Number of classes
 nc: 1
-
-# Class names
-names: ['person']
+names:
+  0: person

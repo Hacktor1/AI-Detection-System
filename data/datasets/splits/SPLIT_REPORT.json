@@ -1,0 +1,85 @@
+{
+  "seed": 42,
+  "fractions": {
+    "test": 0.1,
+    "val": 0.1
+  },
+  "flir_adas": {
+    "train": 3716,
+    "val": 1013,
+    "test": 413
+  },
+  "thermal_person_detector": {
+    "train": 5778,
+    "val": 583,
+    "test": 1741,
+    "duplicates_removed_from_train": 8,
+    "duplicates": [
+      {
+        "kept": "3624_jpg.rf.856732db1f2acb4f820dc97ab3c640e1.jpg",
+        "duplicate": "5125_jpg.rf.0b480ddfbd44ced6dfbaa1c77cda63fc.jpg"
+      },
+      {
+        "kept": "video-5An82wT7iBmfZSwx7-frame-000270-ZmrBkcQfS3cQCxRRa_jpg.rf.05c7bd20b60036c3f809d8c97b5b2fa1.jpg",
+        "duplicate": "video-5An82wT7iBmfZSwx7-frame-000270-ZmrBkcQfS3cQCxRRa_jpg.rf.4e88251dca130b002d775145c5f2d974.jpg"
+      },
+      {
+        "kept": "video-5An82wT7iBmfZSwx7-frame-000375-2PYoquyQ2zdqKbeMQ_jpg.rf.3c8d368f74fbaf002006af74874cbcd6.jpg",
+        "duplicate": "video-5An82wT7iBmfZSwx7-frame-000375-2PYoquyQ2zdqKbeMQ_jpg.rf.58d32f1650ea7ba673510d6ded375174.jpg"
+      },
+      {
+        "kept": "video-5HPT2goT53ceRpvRm-frame-000930-evviTx4CgF9SJqefZ_jpg.rf.27a2f5c8ef102aea09cd52adc74c51eb.jpg",
+        "duplicate": "video-5HPT2goT53ceRpvRm-frame-000930-evviTx4CgF9SJqefZ_jpg.rf.3949eb0b5d88a46cfcee2f4f7a302002.jpg"
+      },
+      {
+        "kept": "video-AEZAaF8epmvQv5Nfj-frame-008690-AGayxpEisRWX2Be9s_jpg.rf.4567f1c050bc335b52d1abe8b93d657c.jpg",
+        "duplicate": "video-AEZAaF8epmvQv5Nfj-frame-008690-AGayxpEisRWX2Be9s_jpg.rf.b43c8d4826cb08fe9c58f3ed8f6f6163.jpg"
+      },
+      {
+        "kept": "video-AEZAaF8epmvQv5Nfj-frame-008760-f7ADSJHz9J62rzJrB_jpg.rf.773569ce6774f6f6849d86b91499d5a7.jpg",
+        "duplicate": "video-AEZAaF8epmvQv5Nfj-frame-008760-f7ADSJHz9J62rzJrB_jpg.rf.94cb4cad175cec16af1967757b2e9918.jpg"
+      },
+      {
+        "kept": "video-AEZAaF8epmvQv5Nfj-frame-008840-7xku9unFr39B8vATa_jpg.rf.2fac7259316b9053ce7f0a23c4f801dd.jpg",
+        "duplicate": "video-AEZAaF8epmvQv5Nfj-frame-008840-7xku9unFr39B8vATa_jpg.rf.3cc4c48f4d9685a726477dd42c09fdcb.jpg"
+      },
+      {
+        "kept": "video-MoCHppHsM4bnncPmS-frame-002697-usAoemNK4negiSkbs_jpg.rf.5251f8286b6ab9770c173ae296bfa1f6.jpg",
+        "duplicate": "video-MoCHppHsM4bnncPmS-frame-002697-usAoemNK4negiSkbs_jpg.rf.a719afec482160ee2a4c5c7b133e2979.jpg"
+      }
+    ]
+  },
+  "combined": {
+    "train": 9494,
+    "val": 1596,
+    "test": 2154
+  },
+  "person_combined": {
+    "root": "data/datasets/derived/person_combined",
+    "images": 13244,
+    "boxes": 54863,
+    "person_boxes": 29582,
+    "dropped_non_person_boxes": 25281,
+    "empty_labels": 2331,
+    "per_split": {
+      "train": {
+        "images": 9494,
+        "person_boxes": 20970
+      },
+      "val": {
+        "images": 1596,
+        "person_boxes": 4107
+      },
+      "test": {
+        "images": 2154,
+        "person_boxes": 4505
+      }
+    },
+    "non_person_classes_leak": []
+  },
+  "notes": [
+    "FLIR processed images have no sequence metadata (unique FLIR_<n> per image); the test split is a deterministic random carve-out of the original train.",
+    "TPD validation groups video frames by video id; original test is kept as test.",
+    "Original images, labels and metadata are not modified."
+  ]
+}

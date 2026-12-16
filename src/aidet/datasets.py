@@ -157,13 +157,52 @@ def _dataset_from_yolo_dir(name: str, root: Path) -> DatasetInfo:
                       num_classes=num_classes, class_names=names, issues=issues)
 
 
-def _dataset_from_pathlist(name: str, root: Path) -> DatasetInfo:
-    """Inspect a dataset described by ``train.txt`` / ``val.txt`` path lists."""
-    cfg_path = root / "dataset.yaml"
-    if not cfg_path.is_file():
-        return DatasetInfo(name=name, root=root, issues=["missing dataset.yaml"])
+REPO_ROOT = Path(__file__).resolve().parents[2]
 
-    cfg = yaml.safe_load(cfg_path.read_text(encoding="utf-8")) or {}
+
+def _base_for(root: Path, cfg: dict) -> Path:
+    raw = Path(cfg.get("path", "."))
+    if raw.is_absolute():
+        return raw
+    for candidate in (root / raw, REPO_ROOT / raw):
+        if candidate.exists():
+            return candidate
+    return root
+
+
+def _is_list_config(cfg: dict, root: Path) -> bool:
+    """True when train/val/test are .txt path lists rather than image dirs."""
+    base = _base_for(root, cfg)
+    found_list = False
+    for key in ("train", "val", "test"):
+        value = cfg.get(key)
+        if not value:
+            continue
+        target = base / value
+        if target.is_file() and target.suffix == ".txt":
+            found_list = True
+        elif (base / "images" / value).is_dir():
+            return False
+    return found_list
+
+
+def _label_path(image: Path) -> Path:
+    parts = list(image.parts)
+    for index in range(len(parts) - 1, -1, -1):
+        if parts[index] == "images":
+            parts[index] = "labels"
+            return Path(*parts).with_suffix(".txt")
+    return image.with_suffix(".txt")
+
+
+def _dataset_from_pathlist(name: str, root: Path, cfg: dict | None = None) -> DatasetInfo:
+    """Inspect a dataset described by ``train.txt`` / ``val.txt`` / ``test.txt`` lists."""
+    cfg_path = root / "dataset.yaml"
+    if cfg_path.is_file():
+        cfg = cfg or (yaml.safe_load(cfg_path.read_text(encoding="utf-8")) or {})
+    else:
+        cfg = cfg or {}
+
     num_classes = int(cfg.get("nc", 0) or 0)
     raw_names = cfg.get("names", [])
     if isinstance(raw_names, dict):
@@ -173,24 +212,35 @@ def _dataset_from_pathlist(name: str, root: Path) -> DatasetInfo:
     if not num_classes and names:
         num_classes = len(names)
 
-    base = Path(cfg.get("path", root))
-    train_list = base / cfg.get("train", "train.txt")
-    val_list = base / cfg.get("val", "val.txt")
-    train_paths = _read_text_list(train_list)
-    val_paths = _read_text_list(val_list)
+    base = _base_for(root, cfg)
+    entries: dict[str, list[Path]] = {}
+    for key in ("train", "val", "test"):
+        value = cfg.get(key)
+        if value:
+            list_path = base / value
+            entries[key] = _read_text_list(list_path) if list_path.is_file() else []
 
+    all_entries = [entry for values in entries.values() for entry in values]
     issues: list[str] = []
-    missing = [p for p in train_paths + val_paths if not p.is_file()]
+    missing = [entry for entry in all_entries if not (base / entry).is_file()]
     if missing:
-        issues.append(f"{len(missing)} referenced images do not exist "
-                      f"(first: {missing[0]})")
-
-    counts = _split_from_list(train_paths + val_paths)
-    if counts["train"] == 0 and counts["val"] == 0:
+        issues.append(f"{len(missing)} referenced images do not exist (first: {missing[0]})")
+    counts = {key: len(values) for key, values in entries.items()}
+    if not any(counts.values()):
         issues.append("path lists are empty")
 
-    # Label files for path-list datasets live inside the source datasets, not
-    # next to the images, so label validation is delegated to them.
+    missing_labels = []
+    for entry in all_entries:
+        if not _label_path(base / entry).is_file():
+            missing_labels.append(entry)
+    if missing_labels:
+        issues.append(f"{len(missing_labels)} images without labels (first: {missing_labels[0]})")
+
+    # Content-check a sample of labels; every label's existence is checked above.
+    if num_classes:
+        sample = [_label_path(base / entry) for entry in all_entries[:500]]
+        issues.extend(_label_issues(sample, num_classes))
+
     return DatasetInfo(name=name, root=root, split_images=counts,
                       num_classes=num_classes, class_names=names, issues=issues)
 
@@ -200,6 +250,12 @@ def scan_dataset(name: str, root: Path | None = None) -> DatasetInfo:
     root = Path(root) if root else PROCESSED_DIR / name
     if not root.is_dir():
         return DatasetInfo(name=name, root=root, issues=[f"dataset directory not found: {root}"])
+
+    cfg_path = root / "dataset.yaml"
+    if cfg_path.is_file():
+        cfg = yaml.safe_load(cfg_path.read_text(encoding="utf-8")) or {}
+        if _is_list_config(cfg, root):
+            return _dataset_from_pathlist(name, root, cfg)
 
     has_lists = (root / "train.txt").is_file() or (root / "val.txt").is_file()
     if has_lists and (root / "images").is_dir() is False:

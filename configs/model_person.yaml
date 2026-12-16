@@ -1,0 +1,30 @@
+# Training settings for the unified single-class person dataset.
+#
+# Data: data/datasets/derived/person_combined (FLIR + TPD, class 0 = person).
+# Original datasets and their multi-class annotations are not modified.
+training:
+  model: yolov8s.pt
+  data: data/datasets/derived/person_combined/dataset.yaml
+  epochs: 100
+  imgsz: 640
+  batch: 16
+  patience: 20
+  project: runs
+  name: thermal_person_v1
+  device: ""          # "" = auto, "cpu", "0"
+  optimizer: auto
+  seed: 0
+  augmentation:
+    mosaic: 1.0
+    close_mosaic: 10
+    mixup: 0.0
+    degrees: 0.0
+    scale: 0.5
+    translate: 0.1
+    shear: 0.0
+    perspective: 0.0
+    flipud: 0.0
+    fliplr: 0.5
+    hsv_h: 0.0
+    hsv_s: 0.0
+    hsv_v: 0.4
