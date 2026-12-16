@@ -24,28 +24,38 @@ DATA_DIR = REPO / "data"
 OUTPUT_JSON = DATA_DIR / "ASSET_MANIFEST.json"
 OUTPUT_MD = DATA_DIR / "ASSET_MANIFEST.md"
 
-# directory, display name, kind, origin, license
+# directory, display name, kind, origin, license, license status,
+# license source, license warning
 DATASETS = [
     (
         REPO / "data/datasets/processed/flir_adas",
         "FLIR ADAS",
         "thermal",
         "FLIR ADAS (research use; check the original source for the exact terms)",
-        "Research use (verify with source)",
+        "Research use only; exact terms not verified",
+        "unverified",
+        None,
+        "Not confirmed: check the original FLIR terms before publication or commercial use.",
     ),
     (
         REPO / "data/datasets/processed/thermal_person_detector",
         "Thermal Person Detector",
         "thermal",
         "Roboflow Universe dataset; original source not archived locally",
-        "Not verified - check the source",
+        "CC-BY-4.0 (Hugging Face dataset card; Voxel51 docs)",
+        "verified",
+        "https://huggingface.co/datasets/Voxel51/Thermal-Person-Detector",
+        None,
     ),
     (
         REPO / "data/datasets/processed/combined",
         "Combined thermal (FLIR + TPD)",
         "derived",
         "Derived by combining FLIR ADAS and Thermal Person Detector",
-        "Inherits the sources above",
+        "Derived; inherits FLIR research-use + TPD CC-BY-4.0; redistribution not verified",
+        "derived",
+        None,
+        "Derived asset: redistribution terms depend on the sources; not independently verified.",
     ),
     (
         REPO / "data/datasets/processed/combined_test",
@@ -53,13 +63,19 @@ DATASETS = [
         "mixed",
         "Legacy combined index",
         "Not verified",
+        "unverified",
+        None,
+        "License not verified; do not redistribute until confirmed.",
     ),
     (
         REPO / "data/datasets/non_thermal/llvip",
         "LLVIP",
         "rgb",
         "LLVIP (RGB, not thermal)",
-        "Not verified - check the source",
+        "Non-commercial academic/research use (official LLVIP terms); NOT Apache-2.0",
+        "verified",
+        "https://github.com/bupt-ai-cz/LLVIP",
+        None,
     ),
     (
         REPO / "data/datasets/non_thermal/combined_test",
@@ -67,17 +83,29 @@ DATASETS = [
         "rgb",
         "Legacy non-thermal test index",
         "Not verified",
+        "unverified",
+        None,
+        "License not verified; do not redistribute until confirmed.",
     ),
     (
         REPO / "data/datasets/derived/person_combined",
         "Person-only combined (derived)",
         "derived",
         "Derived single-class person dataset from FLIR + TPD",
-        "Inherits the sources above",
+        "Derived; inherits TPD CC-BY-4.0 + FLIR research use; redistribution not verified",
+        "derived",
+        None,
+        "Derived asset: redistribution terms depend on the sources; not independently verified.",
     ),
 ]
 
 MODEL_SUFFIXES = {".pt", ".onnx", ".engine", ".torchscript", ".tflite", ".pb"}
+
+IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".bmp", ".tif", ".tiff", ".webp"}
+LABEL_SUFFIXES = {".txt"}
+WEIGHT_SUFFIXES = MODEL_SUFFIXES
+MEDIA_SUFFIXES = {".mp4", ".avi", ".mov", ".mkv", ".webm"}
+CONFIG_SUFFIXES = {".yaml", ".yml"}
 
 
 def sha256(path: Path) -> str:
@@ -89,12 +117,16 @@ def sha256(path: Path) -> str:
 
 
 def git_tracked(repo: Path, rel_path: str) -> bool:
+    return bool(git_tracked_paths(repo, rel_path))
+
+
+def git_tracked_paths(repo: Path, rel_path: str) -> list[str]:
     result = subprocess.run(
         ["git", "-C", str(repo), "ls-files", "--", rel_path],
         capture_output=True,
         text=True,
     )
-    return bool(result.stdout.strip())
+    return [line for line in result.stdout.splitlines() if line.strip()]
 
 
 def git_head(repo: Path) -> str:
@@ -133,7 +165,14 @@ def split_counts(repo: Path, dataset_dir: Path) -> dict:
         else:
             candidate = repo / base
             base = candidate if candidate.exists() else dataset_dir / base
-    counts = {"yaml": str(yaml_path.relative_to(repo)), "train": 0, "val": 0, "test": 0, "yaml_ok": True}
+    counts = {
+        "yaml": str(yaml_path.relative_to(repo)),
+        "train": 0,
+        "val": 0,
+        "test": 0,
+        "yaml_ok": True,
+        "lists": {},
+    }
     for key in ("train", "val", "test"):
         raw = cfg.get(key)
         if not raw:
@@ -142,18 +181,35 @@ def split_counts(repo: Path, dataset_dir: Path) -> dict:
         if target.is_dir():
             entries = [p for p in target.iterdir() if p.suffix.lower() in {".jpg", ".jpeg", ".png", ".bmp", ".tif", ".tiff", ".webp"}]
             counts[key] = len(entries)
+            counts["lists"][key] = {"path": target.relative_to(repo).as_posix(), "type": "directory", "tracked": False}
         elif target.is_file():
             entries = [line for line in target.read_text(encoding="utf-8").splitlines() if line.strip()]
             counts[key] = len(entries)
             counts["yaml_ok"] = counts["yaml_ok"] and all((base / entry).is_file() for entry in entries)
+            counts["lists"][key] = {
+                "path": target.relative_to(repo).as_posix(),
+                "type": "list",
+                "tracked": bool(git_tracked(repo, target.relative_to(repo).as_posix())),
+            }
         else:
             counts["yaml_ok"] = False
+            counts["lists"][key] = {"path": target.as_posix(), "type": "missing", "tracked": False}
     return counts
 
 
-def dataset_entry(repo: Path, directory: Path, name: str, kind: str, origin: str, license_: str) -> dict:
+def dataset_entry(
+    repo: Path,
+    directory: Path,
+    name: str,
+    kind: str,
+    origin: str,
+    license_: str,
+    license_status: str,
+    license_source: str | None,
+    license_warning: str | None,
+) -> dict:
     files = [p for p in directory.rglob("*") if p.is_file()]
-    image_suffixes = {".jpg", ".jpeg", ".png", ".bmp", ".tif", ".tiff", ".webp"}
+    image_suffixes = IMAGE_SUFFIXES
     images = sum(1 for p in files if p.suffix.lower() in image_suffixes)
     labels = sum(1 for p in files if p.suffix == ".txt")
     if images == 0:
@@ -175,6 +231,29 @@ def dataset_entry(repo: Path, directory: Path, name: str, kind: str, origin: str
         images = labels = assigned
         metadata_only = True
     unassigned = images - assigned
+
+    tracked = git_tracked_paths(repo, rel)
+    images_in_git = any(Path(p).suffix.lower() in IMAGE_SUFFIXES for p in tracked)
+    labels_in_git = any(Path(p).suffix.lower() in LABEL_SUFFIXES and "/labels/" in p for p in tracked)
+    weights_in_git = any(Path(p).suffix.lower() in WEIGHT_SUFFIXES for p in tracked)
+    media_in_git = any(Path(p).suffix.lower() in MEDIA_SUFFIXES for p in tracked)
+    yaml_in_git = any(Path(p).suffix.lower() in CONFIG_SUFFIXES for p in tracked)
+    lists_tracked = any(info.get("tracked") for info in counts.get("lists", {}).values())
+    content_in_git = images_in_git or labels_in_git or weights_in_git or media_in_git
+    metadata_in_git = bool(tracked) and not content_in_git
+
+    if content_in_git:
+        content_note = "Images/labels/weights are tracked by Git."
+    elif metadata_in_git:
+        content_note = "Only YAML/metadata (and split lists) are tracked by Git; images/labels are not committed."
+    else:
+        content_note = "Not tracked by Git."
+
+    if metadata_only:
+        content_note += " Metadata-only container; images live in sub-datasets."
+    elif unassigned > 0:
+        content_note += f" {unassigned} image(s) are not referenced by the YAML (legacy layout or duplicates removed by make_splits.py)."
+
     return {
         "path": rel,
         "name": name,
@@ -187,8 +266,27 @@ def dataset_entry(repo: Path, directory: Path, name: str, kind: str, origin: str
         "sha256": aggregate_digest(directory),
         "origin": origin,
         "license": license_,
-        "in_git": git_tracked(repo, rel),
-        "images_in_git": git_tracked(repo, rel + "/images") or git_tracked(repo, rel + "/labels"),
+        "license_status": license_status,
+        "license_source": license_source,
+        "license_warning": license_warning,
+        "in_git": content_in_git,
+        "content_in_git": content_in_git,
+        "metadata_in_git": metadata_in_git,
+        "images_in_git": images_in_git,
+        "labels_in_git": labels_in_git,
+        "weights_in_git": weights_in_git,
+        "media_in_git": media_in_git,
+        "split_lists_in_git": lists_tracked,
+        "git": {
+            "tracked_content": content_in_git,
+            "tracked_metadata": metadata_in_git,
+            "images": images_in_git,
+            "labels": labels_in_git,
+            "weights": weights_in_git,
+            "media": media_in_git,
+            "yaml": yaml_in_git,
+            "split_lists": lists_tracked,
+        },
         "verification": {
             "yaml": counts["yaml"],
             "yaml_ok": counts["yaml_ok"],
@@ -200,30 +298,43 @@ def dataset_entry(repo: Path, directory: Path, name: str, kind: str, origin: str
             "unassigned_images": unassigned,
             "metadata_only": metadata_only,
             "trained_on_thermal": False,
+            "lists": counts.get("lists", {}),
         },
-        "note": (
-            "Metadata-only container; images live in sub-datasets."
-            if metadata_only
-            else (
-                "Generated/derived artifact or local dataset; images and labels are not committed."
-                if unassigned == 0
-                else f"{unassigned} image(s) are not referenced by the YAML (legacy layout or duplicates removed by make_splits.py)."
-            )
-        ),
+        "note": content_note,
     }
 
 
 def model_entry(repo: Path, path: Path) -> dict:
     rel = path.relative_to(repo).as_posix()
+    weights_in_git = git_tracked(repo, rel)
     entry = {
         "path": rel,
         "name": path.name,
         "type": "model",
         "size_bytes": path.stat().st_size,
         "sha256": sha256(path),
-        "in_git": git_tracked(repo, rel),
+        "in_git": weights_in_git,
+        "content_in_git": weights_in_git,
+        "metadata_in_git": False,
+        "weights_in_git": weights_in_git,
+        "images_in_git": False,
+        "labels_in_git": False,
+        "media_in_git": False,
+        "git": {
+            "tracked_content": weights_in_git,
+            "tracked_metadata": False,
+            "images": False,
+            "labels": False,
+            "weights": weights_in_git,
+            "media": False,
+            "yaml": False,
+            "split_lists": False,
+        },
         "origin": "Ultralytics pretrained weights (COCO) or local archive variant",
         "license": "AGPL-3.0 (Ultralytics) - verify for the specific checkpoint",
+        "license_status": "unverified",
+        "license_source": "https://www.ultralytics.com/license",
+        "license_warning": "Checkpoint-specific verification required; AGPL-3.0 applies to the Ultralytics model family.",
         "verification": {
             "loaded": False,
             "trained_on_thermal": False,
@@ -245,9 +356,21 @@ def model_entry(repo: Path, path: Path) -> dict:
 
 def build_manifest(repo: Path) -> dict:
     assets = []
-    for directory, name, kind, origin, license_ in DATASETS:
+    for directory, name, kind, origin, license_, license_status, license_source, license_warning in DATASETS:
         if directory.is_dir():
-            assets.append(dataset_entry(repo, directory, name, kind, origin, license_))
+            assets.append(
+                dataset_entry(
+                    repo,
+                    directory,
+                    name,
+                    kind,
+                    origin,
+                    license_,
+                    license_status,
+                    license_source,
+                    license_warning,
+                )
+            )
 
     models_root = repo / "models"
     if models_root.is_dir():
@@ -257,6 +380,7 @@ def build_manifest(repo: Path) -> dict:
 
     sample = repo / "data/samples/test_thermal.mp4"
     if sample.is_file():
+        media_in_git = git_tracked(repo, sample.relative_to(repo).as_posix())
         assets.append(
             {
                 "path": sample.relative_to(repo).as_posix(),
@@ -264,9 +388,28 @@ def build_manifest(repo: Path) -> dict:
                 "type": "sample",
                 "size_bytes": sample.stat().st_size,
                 "sha256": sha256(sample),
-                "in_git": git_tracked(repo, sample.relative_to(repo).as_posix()),
+                "in_git": media_in_git,
+                "content_in_git": media_in_git,
+                "metadata_in_git": False,
+                "weights_in_git": False,
+                "images_in_git": False,
+                "labels_in_git": False,
+                "media_in_git": media_in_git,
+                "git": {
+                    "tracked_content": media_in_git,
+                    "tracked_metadata": False,
+                    "images": False,
+                    "labels": False,
+                    "weights": False,
+                    "media": media_in_git,
+                    "yaml": False,
+                    "split_lists": False,
+                },
                 "origin": "Local sample clip",
                 "license": "Unknown - local sample",
+                "license_status": "unknown",
+                "license_source": None,
+                "license_warning": "Sample clip; no dataset license applies.",
                 "verification": {"loaded": False, "note": "Sample clip; not a dataset."},
             }
         )
@@ -281,14 +424,35 @@ def build_manifest(repo: Path) -> dict:
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "repo": repo.name,
         "git_head": git_head(repo),
-        "note": "Local assets not fully tracked by Git. Datasets/weights are intentionally not committed.",
+        "note": (
+            "Local assets. `in_git`/`content_in_git` means actual content (images, labels, "
+            "weights or media) is tracked by Git; `metadata_in_git` means only YAML/lists "
+            "are tracked. Datasets are intentionally not committed as images/labels."
+        ),
         "assets": assets,
         "summary": {
             "dataset_count": sum(1 for a in assets if a["type"] == "dataset"),
             "model_count": sum(1 for a in assets if a["type"] == "model"),
             "sample_count": sum(1 for a in assets if a["type"] == "sample"),
             "total_size_bytes": total,
+            "datasets_content_in_git": sum(
+                1 for a in assets if a["type"] == "dataset" and a.get("content_in_git")
+            ),
+            "datasets_metadata_in_git": sum(
+                1 for a in assets if a["type"] == "dataset" and a.get("metadata_in_git")
+            ),
+            "datasets_metadata_only_in_git": sum(
+                1
+                for a in assets
+                if a["type"] == "dataset" and a.get("metadata_in_git") and not a.get("content_in_git")
+            ),
+            "models_weights_in_git": sum(
+                1 for a in assets if a["type"] == "model" and a.get("weights_in_git")
+            ),
             "model_bytes_in_git": tracked,
+            "sample_media_in_git": sum(
+                1 for a in assets if a["type"] == "sample" and a.get("media_in_git")
+            ),
         },
         "restore": {
             "checkpoint": "/home/hacktor/checkpoints/AIDetection_Phase1_1_pre_20261216",
@@ -299,6 +463,19 @@ def build_manifest(repo: Path) -> dict:
     }
 
 
+def git_state(asset: dict) -> str:
+    """Human-readable description of what Git tracks for this asset."""
+    if asset["type"] == "dataset":
+        if asset.get("content_in_git"):
+            return "images/labels"
+        if asset.get("metadata_in_git"):
+            return "YAML/lists only"
+        return "no"
+    if asset["type"] == "model":
+        return "weights" if asset.get("weights_in_git") else "no"
+    return "media" if asset.get("media_in_git") else "no"
+
+
 def to_markdown(manifest: dict) -> str:
     lines = [
         "# Asset manifest",
@@ -306,6 +483,9 @@ def to_markdown(manifest: dict) -> str:
         f"Generated: {manifest['generated_at']}  ",
         f"Git HEAD: `{manifest['git_head']}`  ",
         f"Total size: {manifest['summary']['total_size_bytes'] / 1024 / 1024:.1f} MB",
+        "",
+        "`in_git` / `content_in_git` means actual content (images, labels, weights or media) is tracked. "
+        "`metadata_in_git` means only YAML/metadata (and split lists) is tracked.",
         "",
         "| Path | Type | Size (MB) | SHA-256 (first 16) | In Git | Verification |",
         "|---|---|---|---|---|---|",
@@ -323,7 +503,7 @@ def to_markdown(manifest: dict) -> str:
             status = verification.get("note", "")
         lines.append(
             f"| `{asset['path']}` | {asset['type']} | {asset['size_bytes'] / 1024 / 1024:.2f} "
-            f"| `{asset['sha256'][:16]}` | {asset.get('in_git')} | {status} |"
+            f"| `{asset['sha256'][:16]}` | {git_state(asset)} | {status} |"
         )
     lines += [
         "",

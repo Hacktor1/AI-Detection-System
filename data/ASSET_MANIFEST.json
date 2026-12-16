@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-16T19:36:05.099312+00:00",
+  "generated_at": "2026-12-16T19:47:09.048999+00:00",
   "repo": "AI-Detection-System",
-  "git_head": "24a32b972297449f83170dfd073518d88fc71142",
-  "note": "Local assets not fully tracked by Git. Datasets/weights are intentionally not committed.",
+  "git_head": "33eb7b5d4a6df5aa4d29b577b381571460233da6",
+  "note": "Local assets. `in_git`/`content_in_git` means actual content (images, labels, weights or media) is tracked by Git; `metadata_in_git` means only YAML/lists are tracked. Datasets are intentionally not committed as images/labels.",
   "assets": [
     {
       "path": "data/datasets/processed/flir_adas",
@@ -15,9 +15,28 @@
       "label_count": 5142,
       "sha256": "c702fc24830dfe5cc37fbc8ffa1ac65fcf31f6eb70583ff94331abdd6e2128ea",
       "origin": "FLIR ADAS (research use; check the original source for the exact terms)",
-      "license": "Research use (verify with source)",
-      "in_git": true,
+      "license": "Research use only; exact terms not verified",
+      "license_status": "unverified",
+      "license_source": null,
+      "license_warning": "Not confirmed: check the original FLIR terms before publication or commercial use.",
+      "in_git": false,
+      "content_in_git": false,
+      "metadata_in_git": true,
       "images_in_git": false,
+      "labels_in_git": false,
+      "weights_in_git": false,
+      "media_in_git": false,
+      "split_lists_in_git": true,
+      "git": {
+        "tracked_content": false,
+        "tracked_metadata": true,
+        "images": false,
+        "labels": false,
+        "weights": false,
+        "media": false,
+        "yaml": true,
+        "split_lists": true
+      },
       "verification": {
         "yaml": "data/datasets/processed/flir_adas/dataset.yaml",
         "yaml_ok": true,
@@ -28,9 +47,26 @@
         "images_match_splits": true,
         "unassigned_images": 0,
         "metadata_only": false,
-        "trained_on_thermal": false
+        "trained_on_thermal": false,
+        "lists": {
+          "train": {
+            "path": "data/datasets/processed/flir_adas/../../splits/lists/flir_adas/train.txt",
+            "type": "list",
+            "tracked": true
+          },
+          "val": {
+            "path": "data/datasets/processed/flir_adas/../../splits/lists/flir_adas/val.txt",
+            "type": "list",
+            "tracked": true
+          },
+          "test": {
+            "path": "data/datasets/processed/flir_adas/../../splits/lists/flir_adas/test.txt",
+            "type": "list",
+            "tracked": true
+          }
+        }
       },
-      "note": "Generated/derived artifact or local dataset; images and labels are not committed."
+      "note": "Only YAML/metadata (and split lists) are tracked by Git; images/labels are not committed."
     },
     {
       "path": "data/datasets/processed/thermal_person_detector",
@@ -43,9 +79,28 @@
       "label_count": 8110,
       "sha256": "306435cac8a51de053817ec10c032a85e15b3629cc249545a484960238f91c40",
       "origin": "Roboflow Universe dataset; original source not archived locally",
-      "license": "Not verified - check the source",
-      "in_git": true,
+      "license": "CC-BY-4.0 (Hugging Face dataset card; Voxel51 docs)",
+      "license_status": "verified",
+      "license_source": "https://huggingface.co/datasets/Voxel51/Thermal-Person-Detector",
+      "license_warning": null,
+      "in_git": false,
+      "content_in_git": false,
+      "metadata_in_git": true,
       "images_in_git": false,
+      "labels_in_git": false,
+      "weights_in_git": false,
+      "media_in_git": false,
+      "split_lists_in_git": true,
+      "git": {
+        "tracked_content": false,
+        "tracked_metadata": true,
+        "images": false,
+        "labels": false,
+        "weights": false,
+        "media": false,
+        "yaml": true,
+        "split_lists": true
+      },
       "verification": {
         "yaml": "data/datasets/processed/thermal_person_detector/dataset.yaml",
         "yaml_ok": true,
@@ -56,9 +111,26 @@
         "images_match_splits": false,
         "unassigned_images": 8,
         "metadata_only": false,
-        "trained_on_thermal": false
+        "trained_on_thermal": false,
+        "lists": {
+          "train": {
+            "path": "data/datasets/processed/thermal_person_detector/../../splits/lists/thermal_person_detector/train.txt",
+            "type": "list",
+            "tracked": true
+          },
+          "val": {
+            "path": "data/datasets/processed/thermal_person_detector/../../splits/lists/thermal_person_detector/val.txt",
+            "type": "list",
+            "tracked": true
+          },
+          "test": {
+            "path": "data/datasets/processed/thermal_person_detector/../../splits/lists/thermal_person_detector/test.txt",
+            "type": "list",
+            "tracked": true
+          }
+        }
       },
-      "note": "8 image(s) are not referenced by the YAML (legacy layout or duplicates removed by make_splits.py)."
+      "note": "Only YAML/metadata (and split lists) are tracked by Git; images/labels are not committed. 8 image(s) are not referenced by the YAML (legacy layout or duplicates removed by make_splits.py)."
     },
     {
       "path": "data/datasets/processed/combined",
@@ -71,9 +143,28 @@
       "label_count": 13244,
       "sha256": "a61db5a7b4826abefe87206e623450520e4a409a8591894bb4a277a0059b9ad1",
       "origin": "Derived by combining FLIR ADAS and Thermal Person Detector",
-      "license": "Inherits the sources above",
-      "in_git": true,
+      "license": "Derived; inherits FLIR research-use + TPD CC-BY-4.0; redistribution not verified",
+      "license_status": "derived",
+      "license_source": null,
+      "license_warning": "Derived asset: redistribution terms depend on the sources; not independently verified.",
+      "in_git": false,
+      "content_in_git": false,
+      "metadata_in_git": true,
       "images_in_git": false,
+      "labels_in_git": false,
+      "weights_in_git": false,
+      "media_in_git": false,
+      "split_lists_in_git": true,
+      "git": {
+        "tracked_content": false,
+        "tracked_metadata": true,
+        "images": false,
+        "labels": false,
+        "weights": false,
+        "media": false,
+        "yaml": true,
+        "split_lists": true
+      },
       "verification": {
         "yaml": "data/datasets/processed/combined/dataset.yaml",
         "yaml_ok": true,
@@ -84,9 +175,26 @@
         "images_match_splits": true,
         "unassigned_images": 0,
         "metadata_only": true,
-        "trained_on_thermal": false
+        "trained_on_thermal": false,
+        "lists": {
+          "train": {
+            "path": "data/datasets/processed/../splits/lists/combined/train.txt",
+            "type": "list",
+            "tracked": true
+          },
+          "val": {
+            "path": "data/datasets/processed/../splits/lists/combined/val.txt",
+            "type": "list",
+            "tracked": true
+          },
+          "test": {
+            "path": "data/datasets/processed/../splits/lists/combined/test.txt",
+            "type": "list",
+            "tracked": true
+          }
+        }
       },
-      "note": "Metadata-only container; images live in sub-datasets."
+      "note": "Only YAML/metadata (and split lists) are tracked by Git; images/labels are not committed. Metadata-only container; images live in sub-datasets."
     },
     {
       "path": "data/datasets/non_thermal/llvip",
@@ -99,9 +207,28 @@
       "label_count": 15486,
       "sha256": "44411e7b6322d3356b3ded309096750c661fc0e9012acc63c144a4f496d35ed6",
       "origin": "LLVIP (RGB, not thermal)",
-      "license": "Not verified - check the source",
-      "in_git": true,
+      "license": "Non-commercial academic/research use (official LLVIP terms); NOT Apache-2.0",
+      "license_status": "verified",
+      "license_source": "https://github.com/bupt-ai-cz/LLVIP",
+      "license_warning": null,
+      "in_git": false,
+      "content_in_git": false,
+      "metadata_in_git": true,
       "images_in_git": false,
+      "labels_in_git": false,
+      "weights_in_git": false,
+      "media_in_git": false,
+      "split_lists_in_git": false,
+      "git": {
+        "tracked_content": false,
+        "tracked_metadata": true,
+        "images": false,
+        "labels": false,
+        "weights": false,
+        "media": false,
+        "yaml": true,
+        "split_lists": false
+      },
       "verification": {
         "yaml": "data/datasets/non_thermal/llvip/dataset.yaml",
         "yaml_ok": true,
@@ -112,9 +239,21 @@
         "images_match_splits": true,
         "unassigned_images": 0,
         "metadata_only": false,
-        "trained_on_thermal": false
+        "trained_on_thermal": false,
+        "lists": {
+          "train": {
+            "path": "data/datasets/non_thermal/llvip/images/train",
+            "type": "directory",
+            "tracked": false
+          },
+          "val": {
+            "path": "data/datasets/non_thermal/llvip/images/test",
+            "type": "directory",
+            "tracked": false
+          }
+        }
       },
-      "note": "Generated/derived artifact or local dataset; images and labels are not committed."
+      "note": "Only YAML/metadata (and split lists) are tracked by Git; images/labels are not committed."
     },
     {
       "path": "data/datasets/non_thermal/combined_test",
@@ -128,8 +267,27 @@
       "sha256": "96757d29703c621644abedfa04805e4fd8f56a9589ec7a719ffa99dc39edf08c",
       "origin": "Legacy non-thermal test index",
       "license": "Not verified",
-      "in_git": true,
+      "license_status": "unverified",
+      "license_source": null,
+      "license_warning": "License not verified; do not redistribute until confirmed.",
+      "in_git": false,
+      "content_in_git": false,
+      "metadata_in_git": true,
       "images_in_git": false,
+      "labels_in_git": false,
+      "weights_in_git": false,
+      "media_in_git": false,
+      "split_lists_in_git": false,
+      "git": {
+        "tracked_content": false,
+        "tracked_metadata": true,
+        "images": false,
+        "labels": false,
+        "weights": false,
+        "media": false,
+        "yaml": true,
+        "split_lists": false
+      },
       "verification": {
         "yaml": "data/datasets/non_thermal/combined_test/dataset.yaml",
         "yaml_ok": true,
@@ -140,9 +298,21 @@
         "images_match_splits": true,
         "unassigned_images": 0,
         "metadata_only": false,
-        "trained_on_thermal": false
+        "trained_on_thermal": false,
+        "lists": {
+          "train": {
+            "path": "data/datasets/non_thermal/combined_test/images/train",
+            "type": "directory",
+            "tracked": false
+          },
+          "val": {
+            "path": "data/datasets/non_thermal/combined_test/images/val",
+            "type": "directory",
+            "tracked": false
+          }
+        }
       },
-      "note": "Generated/derived artifact or local dataset; images and labels are not committed."
+      "note": "Only YAML/metadata (and split lists) are tracked by Git; images/labels are not committed."
     },
     {
       "path": "data/datasets/derived/person_combined",
@@ -155,9 +325,28 @@
       "label_count": 13244,
       "sha256": "45859e90821337cb31d514990de3ee73fe5e108951f13d7314dc28c5f76be35c",
       "origin": "Derived single-class person dataset from FLIR + TPD",
-      "license": "Inherits the sources above",
+      "license": "Derived; inherits TPD CC-BY-4.0 + FLIR research use; redistribution not verified",
+      "license_status": "derived",
+      "license_source": null,
+      "license_warning": "Derived asset: redistribution terms depend on the sources; not independently verified.",
       "in_git": false,
+      "content_in_git": false,
+      "metadata_in_git": true,
       "images_in_git": false,
+      "labels_in_git": false,
+      "weights_in_git": false,
+      "media_in_git": false,
+      "split_lists_in_git": true,
+      "git": {
+        "tracked_content": false,
+        "tracked_metadata": true,
+        "images": false,
+        "labels": false,
+        "weights": false,
+        "media": false,
+        "yaml": true,
+        "split_lists": true
+      },
       "verification": {
         "yaml": "data/datasets/derived/person_combined/dataset.yaml",
         "yaml_ok": true,
@@ -168,9 +357,26 @@
         "images_match_splits": true,
         "unassigned_images": 0,
         "metadata_only": false,
-        "trained_on_thermal": false
+        "trained_on_thermal": false,
+        "lists": {
+          "train": {
+            "path": "data/datasets/derived/person_combined/../../splits/lists/person_combined/train.txt",
+            "type": "list",
+            "tracked": true
+          },
+          "val": {
+            "path": "data/datasets/derived/person_combined/../../splits/lists/person_combined/val.txt",
+            "type": "list",
+            "tracked": true
+          },
+          "test": {
+            "path": "data/datasets/derived/person_combined/../../splits/lists/person_combined/test.txt",
+            "type": "list",
+            "tracked": true
+          }
+        }
       },
-      "note": "Generated/derived artifact or local dataset; images and labels are not committed."
+      "note": "Only YAML/metadata (and split lists) are tracked by Git; images/labels are not committed."
     },
     {
       "path": "models/rtdetr-x.pt",
@@ -179,8 +385,27 @@
       "size_bytes": 135755662,
       "sha256": "81071ffee0986edff2dd2d790da364843b66717cdc61d9491edb50790fd3345b",
       "in_git": false,
+      "content_in_git": false,
+      "metadata_in_git": false,
+      "weights_in_git": false,
+      "images_in_git": false,
+      "labels_in_git": false,
+      "media_in_git": false,
+      "git": {
+        "tracked_content": false,
+        "tracked_metadata": false,
+        "images": false,
+        "labels": false,
+        "weights": false,
+        "media": false,
+        "yaml": false,
+        "split_lists": false
+      },
       "origin": "Ultralytics pretrained weights (COCO) or local archive variant",
       "license": "AGPL-3.0 (Ultralytics) - verify for the specific checkpoint",
+      "license_status": "unverified",
+      "license_source": "https://www.ultralytics.com/license",
+      "license_warning": "Checkpoint-specific verification required; AGPL-3.0 applies to the Ultralytics model family.",
       "verification": {
         "loaded": true,
         "trained_on_thermal": false,
@@ -194,8 +419,27 @@
       "size_bytes": 118667365,
       "sha256": "9fdd44a31c504547ffb81d2c6d9e6dac3493c8eaa8b0398d3f43bae6c7003e92",
       "in_git": false,
+      "content_in_git": false,
+      "metadata_in_git": false,
+      "weights_in_git": false,
+      "images_in_git": false,
+      "labels_in_git": false,
+      "media_in_git": false,
+      "git": {
+        "tracked_content": false,
+        "tracked_metadata": false,
+        "images": false,
+        "labels": false,
+        "weights": false,
+        "media": false,
+        "yaml": false,
+        "split_lists": false
+      },
       "origin": "Ultralytics pretrained weights (COCO) or local archive variant",
       "license": "AGPL-3.0 (Ultralytics) - verify for the specific checkpoint",
+      "license_status": "unverified",
+      "license_source": "https://www.ultralytics.com/license",
+      "license_warning": "Checkpoint-specific verification required; AGPL-3.0 applies to the Ultralytics model family.",
       "verification": {
         "loaded": true,
         "trained_on_thermal": false,
@@ -209,8 +453,27 @@
       "size_bytes": 52136884,
       "sha256": "5d4a90cdc7a21786cc59cd19778e9eafff836df9e2da32524737c7ee6efe4fe5",
       "in_git": false,
+      "content_in_git": false,
+      "metadata_in_git": false,
+      "weights_in_git": false,
+      "images_in_git": false,
+      "labels_in_git": false,
+      "media_in_git": false,
+      "git": {
+        "tracked_content": false,
+        "tracked_metadata": false,
+        "images": false,
+        "labels": false,
+        "weights": false,
+        "media": false,
+        "yaml": false,
+        "split_lists": false
+      },
       "origin": "Ultralytics pretrained weights (COCO) or local archive variant",
       "license": "AGPL-3.0 (Ultralytics) - verify for the specific checkpoint",
+      "license_status": "unverified",
+      "license_source": "https://www.ultralytics.com/license",
+      "license_warning": "Checkpoint-specific verification required; AGPL-3.0 applies to the Ultralytics model family.",
       "verification": {
         "loaded": true,
         "trained_on_thermal": false,
@@ -224,8 +487,27 @@
       "size_bytes": 6549796,
       "sha256": "f59b3d833e2ff32e194b5bb8e08d211dc7c5bdf144b90d2c8412c47ccfc83b36",
       "in_git": false,
+      "content_in_git": false,
+      "metadata_in_git": false,
+      "weights_in_git": false,
+      "images_in_git": false,
+      "labels_in_git": false,
+      "media_in_git": false,
+      "git": {
+        "tracked_content": false,
+        "tracked_metadata": false,
+        "images": false,
+        "labels": false,
+        "weights": false,
+        "media": false,
+        "yaml": false,
+        "split_lists": false
+      },
       "origin": "Ultralytics pretrained weights (COCO) or local archive variant",
       "license": "AGPL-3.0 (Ultralytics) - verify for the specific checkpoint",
+      "license_status": "unverified",
+      "license_source": "https://www.ultralytics.com/license",
+      "license_warning": "Checkpoint-specific verification required; AGPL-3.0 applies to the Ultralytics model family.",
       "verification": {
         "loaded": true,
         "trained_on_thermal": false,
@@ -239,8 +521,27 @@
       "size_bytes": 22473021,
       "sha256": "d1ba0c333d5e80ddebd24dbb3c7710139af56f573df17cf6fa03629cf1cd6757",
       "in_git": true,
+      "content_in_git": true,
+      "metadata_in_git": false,
+      "weights_in_git": true,
+      "images_in_git": false,
+      "labels_in_git": false,
+      "media_in_git": false,
+      "git": {
+        "tracked_content": true,
+        "tracked_metadata": false,
+        "images": false,
+        "labels": false,
+        "weights": true,
+        "media": false,
+        "yaml": false,
+        "split_lists": false
+      },
       "origin": "Ultralytics pretrained weights (COCO) or local archive variant",
       "license": "AGPL-3.0 (Ultralytics) - verify for the specific checkpoint",
+      "license_status": "unverified",
+      "license_source": "https://www.ultralytics.com/license",
+      "license_warning": "Checkpoint-specific verification required; AGPL-3.0 applies to the Ultralytics model family.",
       "verification": {
         "loaded": false,
         "trained_on_thermal": false,
@@ -254,8 +555,27 @@
       "size_bytes": 22588772,
       "sha256": "1f47a78bf100391c2a140b7ac73a1caae18c32779be7d310658112f7ac9aa78a",
       "in_git": true,
+      "content_in_git": true,
+      "metadata_in_git": false,
+      "weights_in_git": true,
+      "images_in_git": false,
+      "labels_in_git": false,
+      "media_in_git": false,
+      "git": {
+        "tracked_content": true,
+        "tracked_metadata": false,
+        "images": false,
+        "labels": false,
+        "weights": true,
+        "media": false,
+        "yaml": false,
+        "split_lists": false
+      },
       "origin": "Ultralytics pretrained weights (COCO) or local archive variant",
       "license": "AGPL-3.0 (Ultralytics) - verify for the specific checkpoint",
+      "license_status": "unverified",
+      "license_source": "https://www.ultralytics.com/license",
+      "license_warning": "Checkpoint-specific verification required; AGPL-3.0 applies to the Ultralytics model family.",
       "verification": {
         "loaded": true,
         "trained_on_thermal": false,
@@ -269,8 +589,27 @@
       "size_bytes": 136890692,
       "sha256": "3df4ada6b4dad6d657868f2fdf7faecfb34dcfccf3a25c4b82079064718524c8",
       "in_git": false,
+      "content_in_git": false,
+      "metadata_in_git": false,
+      "weights_in_git": false,
+      "images_in_git": false,
+      "labels_in_git": false,
+      "media_in_git": false,
+      "git": {
+        "tracked_content": false,
+        "tracked_metadata": false,
+        "images": false,
+        "labels": false,
+        "weights": false,
+        "media": false,
+        "yaml": false,
+        "split_lists": false
+      },
       "origin": "Ultralytics pretrained weights (COCO) or local archive variant",
       "license": "AGPL-3.0 (Ultralytics) - verify for the specific checkpoint",
+      "license_status": "unverified",
+      "license_source": "https://www.ultralytics.com/license",
+      "license_warning": "Checkpoint-specific verification required; AGPL-3.0 applies to the Ultralytics model family.",
       "verification": {
         "loaded": true,
         "trained_on_thermal": false,
@@ -284,8 +623,27 @@
       "size_bytes": 596255,
       "sha256": "11e53d050b6644ae50b343d9f5c00286ec379cefb04f5e92f2a797e8ec6a4e86",
       "in_git": true,
+      "content_in_git": true,
+      "metadata_in_git": false,
+      "weights_in_git": false,
+      "images_in_git": false,
+      "labels_in_git": false,
+      "media_in_git": true,
+      "git": {
+        "tracked_content": true,
+        "tracked_metadata": false,
+        "images": false,
+        "labels": false,
+        "weights": false,
+        "media": true,
+        "yaml": false,
+        "split_lists": false
+      },
       "origin": "Local sample clip",
       "license": "Unknown - local sample",
+      "license_status": "unknown",
+      "license_source": null,
+      "license_warning": "Sample clip; no dataset license applies.",
       "verification": {
         "loaded": false,
         "note": "Sample clip; not a dataset."
@@ -297,7 +655,12 @@
     "model_count": 7,
     "sample_count": 1,
     "total_size_bytes": 3327781591,
-    "model_bytes_in_git": 45061793
+    "datasets_content_in_git": 0,
+    "datasets_metadata_in_git": 6,
+    "datasets_metadata_only_in_git": 6,
+    "models_weights_in_git": 2,
+    "model_bytes_in_git": 45061793,
+    "sample_media_in_git": 1
   },
   "restore": {
     "checkpoint": "/home/hacktor/checkpoints/AIDetection_Phase1_1_pre_20261216",

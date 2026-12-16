@@ -24,10 +24,61 @@ def test_manifest_structure_and_hashes():
     assert data["summary"]["dataset_count"] == 6
     assert data["summary"]["model_count"] == 7
     for asset in data["assets"]:
-        for key in ("path", "name", "size_bytes", "sha256", "origin", "license", "in_git", "verification"):
+        for key in (
+            "path",
+            "name",
+            "size_bytes",
+            "sha256",
+            "origin",
+            "license",
+            "license_status",
+            "in_git",
+            "content_in_git",
+            "metadata_in_git",
+            "verification",
+        ):
             assert key in asset, asset["path"]
         assert len(asset["sha256"]) == 64, asset["path"]
         assert asset["size_bytes"] >= 0
+
+
+def test_datasets_are_metadata_only_in_git():
+    data = load_manifest()
+    datasets = [asset for asset in data["assets"] if asset["type"] == "dataset"]
+    assert data["summary"]["datasets_content_in_git"] == 0
+    assert data["summary"]["datasets_metadata_only_in_git"] == len(datasets)
+    for asset in datasets:
+        # YAML/lists may be committed, but never images/labels as dataset content.
+        assert asset["in_git"] is False, asset["path"]
+        assert asset["content_in_git"] is False, asset["path"]
+        assert asset["metadata_in_git"] is True, asset["path"]
+        assert asset["images_in_git"] is False, asset["path"]
+        assert asset["labels_in_git"] is False, asset["path"]
+        assert isinstance(asset["split_lists_in_git"], bool), asset["path"]
+
+
+def test_model_and_sample_tracking_is_explicit():
+    data = load_manifest()
+    models = {asset["path"]: asset for asset in data["assets"] if asset["type"] == "model"}
+    tracked = {path for path, asset in models.items() if asset["weights_in_git"]}
+    assert tracked == {"models/yolov8s.pt", "models/yolov8s.onnx"}
+    assert data["summary"]["models_weights_in_git"] == 2
+    sample = next(a for a in data["assets"] if a["type"] == "sample")
+    assert sample["media_in_git"] is True
+    assert sample["in_git"] is True
+
+
+def test_license_status_and_warnings_are_explicit():
+    data = load_manifest()
+    for asset in data["assets"]:
+        status = asset["license_status"]
+        assert status in {"verified", "unverified", "derived", "unknown"}, asset["path"]
+        if status == "unverified":
+            assert asset["license_warning"], asset["path"]
+        if status == "verified":
+            assert asset["license_source"], asset["path"]
+        if status in {"derived", "unknown"}:
+            assert asset["license_warning"] or status == "unknown", asset["path"]
 
 
 def test_canonical_datasets_have_verified_three_way_splits():
