@@ -266,12 +266,28 @@ def _dataset_from_pathlist(name: str, root: Path, cfg: dict | None = None) -> Da
 
 
 def scan_dataset(name: str, root: Path | None = None) -> DatasetInfo:
-    """Scan one dataset by name (looks in ``data/datasets/processed``)."""
-    root = Path(root) if root else PROCESSED_DIR / name
+    """Scan one dataset by name or by dataset directory/YAML path.
+
+    A bare name is looked up under ``data/datasets/processed``; an existing
+    directory or ``dataset.yaml`` path is used directly (useful for derived
+    datasets that live outside the processed tree).
+    """
+    explicit_cfg: Path | None = None
+    if root is None:
+        candidate = Path(name)
+        if candidate.is_dir():
+            root = candidate
+        elif candidate.is_file() and candidate.suffix == ".yaml":
+            root = candidate.parent
+            explicit_cfg = candidate
+        else:
+            root = PROCESSED_DIR / name
+    else:
+        root = Path(root)
     if not root.is_dir():
         return DatasetInfo(name=name, root=root, issues=[f"dataset directory not found: {root}"])
 
-    cfg_path = root / "dataset.yaml"
+    cfg_path = explicit_cfg or root / "dataset.yaml"
     if cfg_path.is_file():
         cfg = yaml.safe_load(cfg_path.read_text(encoding="utf-8")) or {}
         if _is_list_config(cfg, root):

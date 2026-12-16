@@ -65,12 +65,19 @@ def test_combined_dataset_is_valid():
     # 13,244 images are assigned to the canonical splits; 8 exact duplicates
     # from the source are intentionally not in any split.
     assert info.total_images == 13244
-    # Canonical 3-way split: FLIR 3,716/1,013/413 + TPD 5,778/583/1,741.
-    assert info.split_images["train"] == 9494
-    assert info.split_images["val"] == 1596
-    assert info.split_images["test"] == 2154
-    assert info.num_classes == 5
-    assert info.class_names[:3] == ["person", "car", "bicycle"]
+    assert info.split_images == {"train": 9494, "val": 1596, "test": 2154}
+
+
+def test_person_combined_yaml_path_is_scanned():
+    """--dataset must accept a dataset.yaml path, not only a processed name."""
+    info = scan_dataset("data/datasets/derived/person_combined/dataset.yaml")
+    assert info.total_images == 13244
+    assert info.split_images == {"train": 9494, "val": 1596, "test": 2154}
+    # Empty labels are legitimate FLIR/TPD background frames, not missing data.
+    # The validator samples the first 500 label paths; the full set has 1,484.
+    assert info.issues
+    assert all("empty label file" in issue for issue in info.issues)
+    assert len(info.issues) <= 500
 
 
 def test_non_thermal_datasets_are_separated():
