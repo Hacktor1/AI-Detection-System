@@ -364,6 +364,7 @@ def run(cfg_path: Path, limit_batches: int | None = None) -> dict:
         scaler = torch.amp.GradScaler(device.type, enabled=use_amp)
 
         history: list[dict] = []
+        stop = False
         for epoch in range(1, epochs + 1):
             model.train()
             running = 0.0
@@ -371,6 +372,7 @@ def run(cfg_path: Path, limit_batches: int | None = None) -> dict:
             t0 = time.time()
             for step, (images, targets) in enumerate(train_loader):
                 if limit_batches is not None and step >= limit_batches:
+                    stop = True
                     break
                 images = [image.to(device, non_blocking=True) for image in images]
                 targets = [
@@ -398,6 +400,8 @@ def run(cfg_path: Path, limit_batches: int | None = None) -> dict:
                 }
             )
             print(json.dumps(history[-1], ensure_ascii=False), flush=True)
+            if stop:
+                break
 
         result["status"] = "ok"
         result["history"] = history

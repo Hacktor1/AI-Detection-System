@@ -1,0 +1,61 @@
+{
+  "experiment": "p004_smoke_tv3",
+  "impl": "torchvision",
+  "config_file": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/experiments/configs/p004_faster_rcnn_r50_fpn_override.yaml",
+  "config": {
+    "name": "p004_smoke_tv3",
+    "impl": "torchvision",
+    "model": "fasterrcnn_resnet50_fpn_v2",
+    "num_classes": 2,
+    "data": "data/datasets/derived/person_combined/dataset.yaml",
+    "epochs": 5,
+    "batch": 2,
+    "imgsz": 640,
+    "device": 0,
+    "seed": 42,
+    "optimizer": "sgd",
+    "lr0": 0.001,
+    "weight_decay": 0.0005,
+    "pretrained": true,
+    "amp": true,
+    "project": "runs/experiments",
+    "workers": 4,
+    "exist_ok": true
+  },
+  "started_at": "2026-12-16T22:28:44+0100",
+  "platform": "Linux-7.3.6-17-omarchy-x86_64-with-glibc2.44",
+  "status": "ok",
+  "limit_batches": 1,
+  "env": {
+    "torch": "2.14.0+cu126",
+    "torchvision": "0.29.0+cu126",
+    "cuda_available": true,
+    "cuda_device": "NVIDIA GeForce RTX 3070 Ti",
+    "device": "cuda"
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 1.4536396265029907,
+      "iterations": 1,
+      "seconds": 81.6,
+      "val": {
+        "map": 4.523508778220275e-06,
+        "map_50": 2.5385172193637118e-05,
+        "map_75": 1.1715761729647056e-06,
+        "precision": NaN,
+        "recall": NaN
+      }
+    }
+  ],
+  "final_metrics": {
+    "map": 4.523508778220275e-06,
+    "map_50": 2.5385172193637118e-05,
+    "map_75": 1.1715761729647056e-06,
+    "precision": NaN,
+    "recall": NaN
+  },
+  "wall_time_s": 84.5,
+  "vram_peak_gb": 1.45,
+  "save_dir": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/runs/experiments/p004_smoke_tv3"
+}

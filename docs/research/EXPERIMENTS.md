@@ -92,8 +92,22 @@ nepoužitá. P002 (YOLO11n, stejné 5 epok/640/batch 8) byl dokončen:
 | VRAM peak | 1.13 GB |
 
 P002 je ~30 % rychlejší než P001 s mírně nižší kvalitou; oba běhy mají stejný
-split/config mimo architekturu. P003 (RT-DETR-L, batch 2, kvůli VRAM) běží;
-jeho JSON metriky doplní finální zápis.
+split/config mimo architekturu. P003 (RT-DETR-L, batch 2 kvůli VRAM, 5 epok)
+byl dokončen:
+
+| Metrika (val) | Hodnota |
+|---|---:|
+| Precision | 0.4288 |
+| Recall | 0.4779 |
+| mAP@0.5 | 0.3734 |
+| mAP@0.5:0.95 | 0.1726 |
+| čas | 2669.6 s |
+| VRAM peak | 2.13 GB |
+
+RT-DETR-L je tento režim ~5,6× pomalejší než P001/P002 a má nižší val mAP;
+proti P001/P002 nezvyšuje kvalitu při stejném rozpočtu epok. P004–P006
+(torchvision: Faster R-CNN/RetinaNet/SSDLite) ještě nebyly spuštěny; jejich
+výsledky doplní finální zápis.
 
 Po pilotách může být potřeba ablacia:
 
