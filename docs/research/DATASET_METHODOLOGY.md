@@ -18,6 +18,9 @@
 | Zdroje | FLIR ADAS (5,142) + Thermal Person Detector (8,110) |
 | TPD přesné duplicity odstraněny z tréninku | 8 (zdrojové soubory nedotčené) |
 
+Prázdné labelů jsou validní negativy (FLIR rámce bez osoby), ne chyba; validátor
+je hlásí, ale na seznam přidávání třídy je neovlivňují.
+
 Rozdělení (kanonické, obsahově clustrované):
 
 | Split | Obrázky | Person boxů |
