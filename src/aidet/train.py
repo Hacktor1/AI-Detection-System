@@ -8,6 +8,7 @@ otherwise training falls back to CPU (slow).
 from __future__ import annotations
 
 import json
+import os
 import time
 from dataclasses import asdict, dataclass
 from pathlib import Path
@@ -39,10 +40,24 @@ class TrainingConfig:
     }
 
     def to_train_kwargs(self) -> dict[str, Any]:
-        """Build keyword arguments for ``YOLO.train``."""
+        """Build keyword arguments for ``YOLO.train``.
+
+        The augmentation block is merged last, but any key that is also a
+        training argument raises ``ValueError`` instead of silently shadowing
+        the explicit value (the previous implementation passed those twice and
+        Python raised ``TypeError: got multiple values for keyword argument``).
+        """
         kwargs = {k: getattr(self, k) for k in self.TRAIN_KEYS}
         kwargs["device"] = self.device or None
-        kwargs.update(self.augmentation or {})
+        augmentation = dict(self.augmentation or {})
+        duplicates = sorted(set(augmentation) & set(kwargs))
+        if duplicates:
+            raise ValueError(
+                "Duplicate training arguments: "
+                + ", ".join(duplicates)
+                + " - remove them from the `augmentation` section"
+            )
+        kwargs.update(augmentation)
         return kwargs
 
 
@@ -71,26 +86,25 @@ def train_model(cfg: TrainingConfig, *, project_root: Path | None = None) -> dic
         raise FileNotFoundError(f"Dataset config not found: {data_path}")
 
     kwargs = cfg.to_train_kwargs()
+    # Resolve paths at runtime so configs stay repo-relative and work from any CWD.
+    kwargs["data"] = str(data_path)
+    if not Path(cfg.project).is_absolute():
+        kwargs["project"] = str((root / cfg.project).resolve())
 
     print(f"Training {cfg.model} for {cfg.epochs} epochs on {data_path}")
     started = time.perf_counter()
-    model = YOLO(cfg.model)
-    model.train(
-        data=str(data_path),
-        epochs=cfg.epochs,
-        imgsz=cfg.imgsz,
-        batch=cfg.batch,
-        patience=cfg.patience,
-        project=cfg.project,
-        name=cfg.name,
-        device=cfg.device or None,
-        optimizer=cfg.optimizer,
-        seed=cfg.seed,
-        **kwargs,
-    )
+    # Dataset YAMLs use paths relative to the repo root; run Ultralytics there
+    # so the config works from any working directory (and after a fresh clone).
+    previous_cwd = Path.cwd()
+    os.chdir(root)
+    try:
+        model = YOLO(cfg.model)
+        model.train(**kwargs)
+    finally:
+        os.chdir(previous_cwd)
     elapsed = round(time.perf_counter() - started, 2)
 
-    best = Path(cfg.project) / cfg.name / "weights" / "best.pt"
+    best = Path(kwargs["project"]) / cfg.name / "weights" / "best.pt"
     summary = {
         "model": cfg.model,
         "data": str(data_path),
