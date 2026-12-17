@@ -359,10 +359,11 @@ def evaluate(
 
         model = YOLO(str(weights))
         model.model.eval()
+        args = model.args if isinstance(model.args, dict) else vars(model.args)
         detection_defaults = {
-            "max_det": int(getattr(model.args, "max_det", 300)),
-            "agnostic_nms": bool(getattr(model.args, "agnostic_nms", False)),
-            "classes": getattr(model.args, "classes", None),
+            "max_det": args.get("max_det"),
+            "agnostic_nms": args.get("agnostic_nms"),
+            "classes": args.get("classes"),
         }
         paths = [str(p) for p, _ in records]
         # Warmup, then timed inference in bounded batches. A generator/list stream
