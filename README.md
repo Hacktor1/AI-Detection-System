@@ -1,14 +1,10 @@
 # AI Detection System — termální detekce osob
 
-Modulární Python projekt pro **detekci osob a dalších objektů výhradně na
+Modulární Python projekt pro
+**detekci osob výhradně na
 termálních (LWIR) snímkách a videu** pomocí modelů YOLO. Toto je základ pro
 další vývoj (výzkum, trénink, porovnání architektur) — není to finální
 aplikace ani deploy na hardwaru.
-
-> **Stav fáze 1.1:** audit, opravy, restrukturalizace a technické ověření hotové.
-> Žádný trénink na plných datech ani termální trénink nebyl spuštěn; proběhl
-> 1-epoch smoke trénink na malém syntetickém vzorku. Žádný web/prezentace
-> nebyla vytvořena.
 
 ## Co systém dělá
 
@@ -22,8 +18,6 @@ aplikace ani deploy na hardwaru.
 
 ## Co systém nedělá (a do budoucna nebude)
 
-- Nepoužívá Jetson, TensorRT, MAVLink, drony, mobilní stream ani Flask/MJPEG
-  integraci — tyto části byly v této fázi úplně odstraněny.
 - Není to natrénovaný termální model. V repozitáři jsou pouze **předtrénované
   COCO váhy** (a neověřené archivní checkpointy); žádná váha nebyla trénována
   na termálním datasetu.
@@ -70,11 +64,6 @@ AI-Detection-System/
 ├── requirements.txt      # runtime závislosti
 └── README.md             # tento soubor
 ```
-
-Neexistují prázdné adresáře ani duplicitní implementace téže funkce.
-Staré adresáře (`pipeline_engineer/`, `edge_specialist/`, `ai_ml_architect/`,
-`jetson_sim/`, `runs/`, prezentace, backup kopie) byly úplně odstraněny;
-původní stav je zálohován mimo Git (viz „Checkpoint“ níže).
 
 ## Instalace
 
