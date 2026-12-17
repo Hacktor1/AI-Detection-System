@@ -1,0 +1,237 @@
+{
+  "generated_at_utc": "2026-12-17T13:21:02.310496+00:00",
+  "note": "Every contact sheet is built from validation images only. cf003_last_check is not used for selection.",
+  "visualizations": [
+    {
+      "run": "cf001_yolo26n",
+      "category_counts": {
+        "difficult_thermal_background": 2,
+        "edge_occluded_proxy": 2,
+        "fn": 2,
+        "fp": 2,
+        "small_distant": 2,
+        "tp": 2
+      },
+      "images_in_contact_sheets": 12,
+      "contact_sheet": "experiments/visualizations/cf001_yolo26n/contact_sheet.jpg",
+      "missing": false,
+      "model": "cf001_yolo26n",
+      "experiment": "cf001_yolo26n",
+      "eval_json": "cf001_yolo26n_eval.json",
+      "split": "validation",
+      "score_threshold": 0.25,
+      "iou_threshold": 0.5,
+      "official": true,
+      "note": "Validation-only contact sheet; test split not used."
+    },
+    {
+      "run": "cf002_yolo11n",
+      "category_counts": {
+        "difficult_thermal_background": 2,
+        "edge_occluded_proxy": 2,
+        "fn": 2,
+        "fp": 2,
+        "small_distant": 2,
+        "tp": 2
+      },
+      "images_in_contact_sheets": 12,
+      "contact_sheet": "experiments/visualizations/cf002_yolo11n/contact_sheet.jpg",
+      "missing": false,
+      "model": "cf002_yolo11n",
+      "experiment": "cf002_yolo11n",
+      "eval_json": "cf002_yolo11n_eval.json",
+      "split": "validation",
+      "score_threshold": 0.25,
+      "iou_threshold": 0.5,
+      "official": true,
+      "note": "Validation-only contact sheet; test split not used."
+    },
+    {
+      "run": "cf003_last_check",
+      "category_counts": {
+        "difficult_thermal_background": 2,
+        "edge_occluded_proxy": 2,
+        "fn": 2,
+        "fp": 2,
+        "small_distant": 2,
+        "tp": 2
+      },
+      "images_in_contact_sheets": 12,
+      "contact_sheet": "experiments/visualizations/cf003_last_check/contact_sheet.jpg",
+      "missing": false,
+      "model": "cf003_last_check",
+      "experiment": "cf003_last_check",
+      "eval_json": "cf003_retinanet_r50_fpn_eval.json",
+      "split": "validation",
+      "score_threshold": 0.25,
+      "iou_threshold": 0.5,
+      "official": false,
+      "note": "Non-official sanity check; superseded by cf003_retinanet_r50_fpn_eval.json."
+    },
+    {
+      "run": "cf003_retinanet_r50_fpn",
+      "category_counts": {
+        "difficult_thermal_background": 2,
+        "edge_occluded_proxy": 2,
+        "fn": 2,
+        "fp": 2,
+        "small_distant": 2,
+        "tp": 2
+      },
+      "images_in_contact_sheets": 12,
+      "contact_sheet": "experiments/visualizations/cf003_retinanet_r50_fpn/contact_sheet.jpg",
+      "missing": false,
+      "model": "cf003_retinanet_r50_fpn",
+      "experiment": "cf003_retinanet_r50_fpn",
+      "eval_json": "cf003_retinanet_r50_fpn_eval.json",
+      "split": "validation",
+      "score_threshold": 0.25,
+      "iou_threshold": 0.5,
+      "official": true,
+      "note": "Validation-only contact sheet; test split not used."
+    },
+    {
+      "run": "p001_yolo26n",
+      "category_counts": {
+        "difficult_thermal_background": 2,
+        "edge_occluded_proxy": 2,
+        "fn": 2,
+        "fp": 2,
+        "small_distant": 2,
+        "tp": 2
+      },
+      "images_in_contact_sheets": 12,
+      "contact_sheet": "experiments/visualizations/p001_yolo26n/contact_sheet.jpg",
+      "missing": false,
+      "model": "p001_yolo26n",
+      "experiment": "p001_yolo26n",
+      "eval_json": "p001_yolo26n_override_eval.json",
+      "split": "validation",
+      "score_threshold": 0.25,
+      "iou_threshold": 0.5,
+      "official": true,
+      "note": "Validation-only contact sheet; test split not used."
+    },
+    {
+      "run": "p002_yolo11n",
+      "category_counts": {
+        "difficult_thermal_background": 2,
+        "edge_occluded_proxy": 2,
+        "fn": 2,
+        "fp": 2,
+        "small_distant": 2,
+        "tp": 2
+      },
+      "images_in_contact_sheets": 12,
+      "contact_sheet": "experiments/visualizations/p002_yolo11n/contact_sheet.jpg",
+      "missing": false,
+      "model": "p002_yolo11n",
+      "experiment": "p002_yolo11n",
+      "eval_json": "p002_yolo11n_override_eval.json",
+      "split": "validation",
+      "score_threshold": 0.25,
+      "iou_threshold": 0.5,
+      "official": true,
+      "note": "Validation-only contact sheet; test split not used."
+    },
+    {
+      "run": "p003_rtdetr_l",
+      "category_counts": {
+        "difficult_thermal_background": 2,
+        "edge_occluded_proxy": 2,
+        "fn": 2,
+        "fp": 2,
+        "small_distant": 2,
+        "tp": 2
+      },
+      "images_in_contact_sheets": 12,
+      "contact_sheet": "experiments/visualizations/p003_rtdetr_l/contact_sheet.jpg",
+      "missing": false,
+      "model": "p003_rtdetr_l",
+      "experiment": "p003_rtdetr_l",
+      "eval_json": "p003_rtdetr_l_override_eval.json",
+      "split": "validation",
+      "score_threshold": 0.25,
+      "iou_threshold": 0.5,
+      "official": true,
+      "note": "Validation-only contact sheet; test split not used."
+    },
+    {
+      "run": "p004_rerun",
+      "category_counts": {
+        "difficult_thermal_background": 2,
+        "edge_occluded_proxy": 2,
+        "fn": 2,
+        "fp": 2,
+        "small_distant": 2,
+        "tp": 2
+      },
+      "images_in_contact_sheets": 12,
+      "contact_sheet": "experiments/visualizations/p004_rerun/contact_sheet.jpg",
+      "missing": false,
+      "model": "p004_rerun",
+      "experiment": "p004_rerun",
+      "eval_json": "p004_rerun_eval.json",
+      "split": "validation",
+      "score_threshold": 0.25,
+      "iou_threshold": 0.5,
+      "official": true,
+      "note": "Validation-only contact sheet; test split not used."
+    },
+    {
+      "run": "p005_rerun",
+      "category_counts": {
+        "difficult_thermal_background": 2,
+        "edge_occluded_proxy": 2,
+        "fn": 2,
+        "fp": 2,
+        "small_distant": 2,
+        "tp": 2
+      },
+      "images_in_contact_sheets": 12,
+      "contact_sheet": "experiments/visualizations/p005_rerun/contact_sheet.jpg",
+      "missing": false,
+      "model": "p005_rerun",
+      "experiment": "p005_rerun",
+      "eval_json": "p005_rerun_eval.json",
+      "split": "validation",
+      "score_threshold": 0.25,
+      "iou_threshold": 0.5,
+      "official": true,
+      "note": "Validation-only contact sheet; test split not used."
+    },
+    {
+      "run": "p006_ssdlite_mobilenet_v3",
+      "category_counts": {
+        "difficult_thermal_background": 2,
+        "edge_occluded_proxy": 2,
+        "fn": 2,
+        "fp": 2,
+        "small_distant": 2,
+        "tp": 2
+      },
+      "images_in_contact_sheets": 12,
+      "contact_sheet": "experiments/visualizations/p006_ssdlite_mobilenet_v3/contact_sheet.jpg",
+      "missing": false,
+      "model": "p006_ssdlite_mobilenet_v3",
+      "experiment": "p006_ssdlite_mobilenet_v3",
+      "eval_json": "p006_ssdlite_mobilenet_v3_override_eval.json",
+      "split": "validation",
+      "score_threshold": 0.25,
+      "iou_threshold": 0.5,
+      "official": true,
+      "note": "Validation-only contact sheet; test split not used."
+    }
+  ],
+  "official_models": [
+    "P001",
+    "P002",
+    "P003",
+    "P004",
+    "P005",
+    "P006",
+    "CF001",
+    "CF002",
+    "CF003"
+  ]
+}

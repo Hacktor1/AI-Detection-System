@@ -1,0 +1,1600 @@
+{
+  "project": "AI-Detection-System",
+  "phase": "PHASE 2.3 final audit",
+  "generated_at_utc": "2026-12-17T13:16:46.360285+00:00",
+  "git": {
+    "pre_audit_head": "c1a95caa2e745b358fb86a0a591b80c6a8bb1ed3",
+    "merge_commit": "b37fc518e636035326e19f0bcfc01af3a726e3fd",
+    "origin_main_at_audit": "51a5c7064d8d66b8732511e26bc85a883c130666",
+    "policy": "no force push, no history rewrite, no reset --hard, no clean -fd"
+  },
+  "dataset": {
+    "images": 13244,
+    "person_boxes": 31759,
+    "empty_valid_negative_labels": 1484,
+    "splits": {
+      "train": 9494,
+      "val": 1596,
+      "test": 2154
+    },
+    "person_combined_validation": "PASS",
+    "combined_validation": "PASS",
+    "test_split_used": false,
+    "note": "person_combined is the single-class thermal training/evaluation dataset; combined is the 5-class reference container, not the main person-only dataset. LLVIP/RGB are not used."
+  },
+  "methodology": {
+    "split": "validation only (1596 images); test split untouched",
+    "score_threshold": 0.25,
+    "iou_threshold": 0.5,
+    "map_score_threshold": 0.001,
+    "pr_score_threshold": 0.25,
+    "note": "P/R/F1 are at score 0.25 / IoU 0.5; mAP uses the low-score sweep. Training JSON internal metrics are not mixed with independent eval JSONs."
+  },
+  "models": [
+    {
+      "id": "P001",
+      "name": "YOLO26n",
+      "implementation": "ultralytics",
+      "role": "5-epoch pilot",
+      "selection_role": "pilot_not_finalist",
+      "training": {
+        "json": "experiments/results/p001_yolo26n.json",
+        "status": "ok",
+        "epochs": 5,
+        "best_epoch": null,
+        "best_metrics": null,
+        "final_metrics": null,
+        "wall_time_s": 476.9,
+        "vram_peak_gb": 1.27,
+        "history_epochs": 0,
+        "checkpoints": [
+          {
+            "path": "runs/experiments/p001_yolo26n/weights/best.pt",
+            "exists": true,
+            "bytes": 5453189,
+            "sha256": "355c916a2efb235bfa8e8e4b428cd7b785d79b7c97c2633cb93e8ad12a5d970b",
+            "expected_sha256": "355c916a2efb235bfa8e8e4b428cd7b785d79b7c97c2633cb93e8ad12a5d970b",
+            "expected_bytes": null,
+            "verified": true
+          },
+          {
+            "path": "runs/experiments/p001_yolo26n/weights/last.pt",
+            "exists": true,
+            "bytes": 5453189,
+            "sha256": "907c05e53226d21ff51a53f50d9e0a255ab3213c0505dcb906e845850f255c3f",
+            "expected_sha256": "907c05e53226d21ff51a53f50d9e0a255ab3213c0505dcb906e845850f255c3f",
+            "expected_bytes": null,
+            "verified": true
+          }
+        ],
+        "checkpoint_count": 2,
+        "config_file": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/experiments/configs/p001_yolo26n_override.yaml",
+        "config_sha256": null,
+        "git_commit": null,
+        "dataset_lists_sha256": null,
+        "independent_validation": null
+      },
+      "evaluation": {
+        "experiment": "p001_yolo26n",
+        "config_file": "experiments/configs/p001_yolo26n_override.yaml",
+        "config_sha256": "37a8d842f6ab2d0e2bb0f67bf55238da24b1186977bc15fa4984305c417ae707",
+        "weights": "runs/experiments/p001_yolo26n/weights/best.pt",
+        "weights_sha256": "355c916a2efb235bfa8e8e4b428cd7b785d79b7c97c2633cb93e8ad12a5d970b",
+        "weights_bytes": 5453189,
+        "split": "val",
+        "images_evaluated": 1596,
+        "imgsz": 640,
+        "batch": 8,
+        "score_threshold": 0.25,
+        "iou_threshold": 0.5,
+        "metrics": {
+          "mAP": 0.24976220726966858,
+          "mAP50": 0.5534402132034302,
+          "mAP75": 0.18083877861499786,
+          "precision": 0.599319306930693,
+          "recall": 0.5221024258760107,
+          "f1": 0.5580524344569288,
+          "tp": 1937,
+          "fp": 1295,
+          "fn": 1773,
+          "map_score_threshold": 0.001,
+          "pr_score_threshold": 0.25
+        },
+        "latency_mean_ms": 4.93,
+        "latency_p95_ms": 5.71,
+        "fps": 61.42,
+        "vram_peak_gb": 0.22,
+        "ram_maxrss_mb": 1817.2,
+        "wall_time_s": 26.0,
+        "status": "ok"
+      },
+      "notes": "Training JSON has legacy schema (no per-epoch metrics/checkpoints); canonical evaluation is p001_yolo26n_override_eval.json. Training log is experiments/logs/p001_yolo26n.log.",
+      "checkpoint_integrity": [
+        {
+          "path": "runs/experiments/p001_yolo26n/weights/best.pt",
+          "exists": true,
+          "bytes": 5453189,
+          "sha256": "355c916a2efb235bfa8e8e4b428cd7b785d79b7c97c2633cb93e8ad12a5d970b",
+          "expected_sha256": "355c916a2efb235bfa8e8e4b428cd7b785d79b7c97c2633cb93e8ad12a5d970b",
+          "expected_bytes": null,
+          "verified": true
+        },
+        {
+          "path": "runs/experiments/p001_yolo26n/weights/last.pt",
+          "exists": true,
+          "bytes": 5453189,
+          "sha256": "907c05e53226d21ff51a53f50d9e0a255ab3213c0505dcb906e845850f255c3f",
+          "expected_sha256": "907c05e53226d21ff51a53f50d9e0a255ab3213c0505dcb906e845850f255c3f",
+          "expected_bytes": null,
+          "verified": true
+        }
+      ],
+      "checkpoint_integrity_verified": true
+    },
+    {
+      "id": "P002",
+      "name": "YOLO11n",
+      "implementation": "ultralytics",
+      "role": "5-epoch pilot",
+      "selection_role": "pilot_not_finalist",
+      "training": {
+        "json": "experiments/results/p002_yolo11n.json",
+        "status": "ok",
+        "epochs": 5,
+        "best_epoch": null,
+        "best_metrics": null,
+        "final_metrics": null,
+        "wall_time_s": 333.9,
+        "vram_peak_gb": 1.13,
+        "history_epochs": 0,
+        "checkpoints": [
+          {
+            "path": "runs/experiments/p002_yolo11n/weights/best.pt",
+            "exists": true,
+            "bytes": 5503130,
+            "sha256": "cfdad4baaeb359452339c0b8e042d18fc565a6e28f279ccca57995b99b1fa5d6",
+            "expected_sha256": "cfdad4baaeb359452339c0b8e042d18fc565a6e28f279ccca57995b99b1fa5d6",
+            "expected_bytes": null,
+            "verified": true
+          },
+          {
+            "path": "runs/experiments/p002_yolo11n/weights/last.pt",
+            "exists": true,
+            "bytes": 5503130,
+            "sha256": "a23e9a792e6884d8d0e0d094b5cc0b4ce4c04fa800fca9ba3203611d8495b087",
+            "expected_sha256": "a23e9a792e6884d8d0e0d094b5cc0b4ce4c04fa800fca9ba3203611d8495b087",
+            "expected_bytes": null,
+            "verified": true
+          }
+        ],
+        "checkpoint_count": 2,
+        "config_file": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/experiments/configs/p002_yolo11n_override.yaml",
+        "config_sha256": null,
+        "git_commit": null,
+        "dataset_lists_sha256": null,
+        "independent_validation": null
+      },
+      "evaluation": {
+        "experiment": "p002_yolo11n",
+        "config_file": "experiments/configs/p002_yolo11n_override.yaml",
+        "config_sha256": "a093db3cd0f9ddbeae35b31b76d5febc137db7eb0e2fd52fda48d24fe73354b7",
+        "weights": "runs/experiments/p002_yolo11n/weights/best.pt",
+        "weights_sha256": "cfdad4baaeb359452339c0b8e042d18fc565a6e28f279ccca57995b99b1fa5d6",
+        "weights_bytes": 5503130,
+        "split": "val",
+        "images_evaluated": 1596,
+        "imgsz": 640,
+        "batch": 8,
+        "score_threshold": 0.25,
+        "iou_threshold": 0.5,
+        "metrics": {
+          "mAP": 0.23393166065216064,
+          "mAP50": 0.5262294411659241,
+          "mAP75": 0.17285963892936707,
+          "precision": 0.6147098515519568,
+          "recall": 0.4911051212938005,
+          "f1": 0.5459994006592748,
+          "tp": 1822,
+          "fp": 1142,
+          "fn": 1888,
+          "map_score_threshold": 0.001,
+          "pr_score_threshold": 0.25
+        },
+        "latency_mean_ms": 5.18,
+        "latency_p95_ms": 6.61,
+        "fps": 69.22,
+        "vram_peak_gb": 0.25,
+        "ram_maxrss_mb": 1843.9,
+        "wall_time_s": 23.1,
+        "status": "ok"
+      },
+      "notes": "Training JSON has legacy schema; canonical evaluation is p002_yolo11n_override_eval.json. Training log: experiments/logs/p002_yolo11n.log.",
+      "checkpoint_integrity": [
+        {
+          "path": "runs/experiments/p002_yolo11n/weights/best.pt",
+          "exists": true,
+          "bytes": 5503130,
+          "sha256": "cfdad4baaeb359452339c0b8e042d18fc565a6e28f279ccca57995b99b1fa5d6",
+          "expected_sha256": "cfdad4baaeb359452339c0b8e042d18fc565a6e28f279ccca57995b99b1fa5d6",
+          "expected_bytes": null,
+          "verified": true
+        },
+        {
+          "path": "runs/experiments/p002_yolo11n/weights/last.pt",
+          "exists": true,
+          "bytes": 5503130,
+          "sha256": "a23e9a792e6884d8d0e0d094b5cc0b4ce4c04fa800fca9ba3203611d8495b087",
+          "expected_sha256": "a23e9a792e6884d8d0e0d094b5cc0b4ce4c04fa800fca9ba3203611d8495b087",
+          "expected_bytes": null,
+          "verified": true
+        }
+      ],
+      "checkpoint_integrity_verified": true
+    },
+    {
+      "id": "P003",
+      "name": "RT-DETR-L",
+      "implementation": "ultralytics",
+      "role": "5-epoch pilot",
+      "selection_role": "pilot_not_finalist",
+      "training": {
+        "json": "experiments/results/p003_rtdetr_l.json",
+        "status": "ok",
+        "epochs": 5,
+        "best_epoch": null,
+        "best_metrics": null,
+        "final_metrics": null,
+        "wall_time_s": 2669.6,
+        "vram_peak_gb": 2.13,
+        "history_epochs": 0,
+        "checkpoints": [
+          {
+            "path": "runs/experiments/p003_rtdetr_l/weights/best.pt",
+            "exists": true,
+            "bytes": 66212157,
+            "sha256": "4cb25a1d2c9aa5de5bd5acdc9c1a5737c34c289b6c23dc4cc2c2ee8ba86175ff",
+            "expected_sha256": "4cb25a1d2c9aa5de5bd5acdc9c1a5737c34c289b6c23dc4cc2c2ee8ba86175ff",
+            "expected_bytes": null,
+            "verified": true
+          },
+          {
+            "path": "runs/experiments/p003_rtdetr_l/weights/last.pt",
+            "exists": true,
+            "bytes": 66212157,
+            "sha256": "a68769a7bee9a93e789dda4c3b97360e5312d3bf8716a12e51ced13789301dce",
+            "expected_sha256": "a68769a7bee9a93e789dda4c3b97360e5312d3bf8716a12e51ced13789301dce",
+            "expected_bytes": null,
+            "verified": true
+          }
+        ],
+        "checkpoint_count": 2,
+        "config_file": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/experiments/configs/p003_rtdetr_l_override.yaml",
+        "config_sha256": null,
+        "git_commit": null,
+        "dataset_lists_sha256": null,
+        "independent_validation": null
+      },
+      "evaluation": {
+        "experiment": "p003_rtdetr_l",
+        "config_file": "experiments/configs/p003_rtdetr_l_override.yaml",
+        "config_sha256": "0d2ba90f42be1468d8d06b90ef85221355eec667cf67d93685429dff84f74ec7",
+        "weights": "runs/experiments/p003_rtdetr_l/weights/best.pt",
+        "weights_sha256": "4cb25a1d2c9aa5de5bd5acdc9c1a5737c34c289b6c23dc4cc2c2ee8ba86175ff",
+        "weights_bytes": 66212157,
+        "split": "val",
+        "images_evaluated": 1596,
+        "imgsz": 640,
+        "batch": 8,
+        "score_threshold": 0.25,
+        "iou_threshold": 0.5,
+        "metrics": {
+          "mAP": 0.1885644495487213,
+          "mAP50": 0.4052433669567108,
+          "mAP75": 0.14533841609954834,
+          "precision": 0.27319922128487995,
+          "recall": 0.6808625336927224,
+          "f1": 0.38993516517443655,
+          "tp": 2526,
+          "fp": 6720,
+          "fn": 1184,
+          "map_score_threshold": 0.001,
+          "pr_score_threshold": 0.25
+        },
+        "latency_mean_ms": 19.87,
+        "latency_p95_ms": 24.84,
+        "fps": 23.52,
+        "vram_peak_gb": 0.78,
+        "ram_maxrss_mb": 2422.1,
+        "wall_time_s": 67.9,
+        "status": "ok"
+      },
+      "notes": "Training JSON has legacy schema; canonical evaluation is p003_rtdetr_l_override_eval.json. Training log: experiments/logs/p003_rtdetr_l.log.",
+      "checkpoint_integrity": [
+        {
+          "path": "runs/experiments/p003_rtdetr_l/weights/best.pt",
+          "exists": true,
+          "bytes": 66212157,
+          "sha256": "4cb25a1d2c9aa5de5bd5acdc9c1a5737c34c289b6c23dc4cc2c2ee8ba86175ff",
+          "expected_sha256": "4cb25a1d2c9aa5de5bd5acdc9c1a5737c34c289b6c23dc4cc2c2ee8ba86175ff",
+          "expected_bytes": null,
+          "verified": true
+        },
+        {
+          "path": "runs/experiments/p003_rtdetr_l/weights/last.pt",
+          "exists": true,
+          "bytes": 66212157,
+          "sha256": "a68769a7bee9a93e789dda4c3b97360e5312d3bf8716a12e51ced13789301dce",
+          "expected_sha256": "a68769a7bee9a93e789dda4c3b97360e5312d3bf8716a12e51ced13789301dce",
+          "expected_bytes": null,
+          "verified": true
+        }
+      ],
+      "checkpoint_integrity_verified": true
+    },
+    {
+      "id": "P004",
+      "name": "Faster R-CNN R50-FPN-v2",
+      "implementation": "torchvision",
+      "role": "5-epoch re-run",
+      "selection_role": "valid_not_finalist",
+      "training": {
+        "json": "experiments/results/p004_rerun.json",
+        "status": "ok",
+        "epochs": 5,
+        "best_epoch": 4,
+        "best_metrics": {
+          "map": 0.17111369967460632,
+          "map_50": 0.4284164011478424,
+          "map_75": 0.10074830800294876,
+          "precision": 0.2020770229337949,
+          "recall": 0.6293800539083558,
+          "f1": 0.3059285948247625,
+          "tp": 2335,
+          "fp": 9220,
+          "fn": 1375,
+          "score_threshold": 0.25,
+          "iou_threshold": 0.5
+        },
+        "final_metrics": {
+          "map": 0.16748976707458496,
+          "map_50": 0.42128416895866394,
+          "map_75": 0.0980309396982193,
+          "precision": 0.20029429585389077,
+          "recall": 0.6237196765498653,
+          "f1": 0.3032169298303086,
+          "tp": 2314,
+          "fp": 9239,
+          "fn": 1396,
+          "score_threshold": 0.25,
+          "iou_threshold": 0.5
+        },
+        "wall_time_s": 3396.5,
+        "vram_peak_gb": 1.73,
+        "history_epochs": 5,
+        "checkpoints": [
+          {
+            "path": "runs/experiments/p004_rerun/weights/best.pt",
+            "exists": true,
+            "bytes": 173381385,
+            "sha256": "17db34072731a8e53ef409589d8d796bd91f9a0d2d9f61e8747ef326a362b78d",
+            "expected_sha256": "17db34072731a8e53ef409589d8d796bd91f9a0d2d9f61e8747ef326a362b78d",
+            "expected_bytes": 173381385,
+            "verified": true
+          },
+          {
+            "path": "runs/experiments/p004_rerun/weights/last.pt",
+            "exists": true,
+            "bytes": 173381385,
+            "sha256": "59aa186df06808347eea04df257e9a23096d8218259a3103eca792217240b78a",
+            "expected_sha256": "59aa186df06808347eea04df257e9a23096d8218259a3103eca792217240b78a",
+            "expected_bytes": 173381385,
+            "verified": true
+          }
+        ],
+        "checkpoint_count": 2,
+        "config_file": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/experiments/configs/p004_rerun.yaml",
+        "config_sha256": "ecb138970c250e492e959ec03f98fdcedeccb5084a9082aed5cca21b12783d63",
+        "git_commit": "c1a95caa2e745b358fb86a0a591b80c6a8bb1ed3",
+        "dataset_lists_sha256": "af213ecfa329e638a0d8ac4ce4279459cf8579c840980c6e2ab40f4e45a2e855",
+        "independent_validation": {
+          "experiment": "p004_rerun",
+          "impl": "torchvision",
+          "config_file": "experiments/configs/p004_rerun.yaml",
+          "config_sha256": "ecb138970c250e492e959ec03f98fdcedeccb5084a9082aed5cca21b12783d63",
+          "weights": "runs/experiments/p004_rerun/weights/best.pt",
+          "weights_sha256": "17db34072731a8e53ef409589d8d796bd91f9a0d2d9f61e8747ef326a362b78d",
+          "weights_bytes": 173381385,
+          "split": "val",
+          "images_evaluated": 1596,
+          "imgsz": 640,
+          "batch": 2,
+          "score_threshold": 0.25,
+          "iou_threshold": 0.5,
+          "metrics": {
+            "map": 0.1793551743030548,
+            "map_50": 0.447221040725708,
+            "map_75": 0.10582365095615387,
+            "precision": 0.21064474253569884,
+            "recall": 0.6560646900269542,
+            "f1": 0.31889944317065183,
+            "tp": 2434,
+            "fp": 9121,
+            "fn": 1276,
+            "score_threshold": 0.25,
+            "iou_threshold": 0.5,
+            "map_score_threshold": 0.001,
+            "pr_score_threshold": 0.25
+          },
+          "latency": {
+            "mean_ms": 112.59,
+            "p95_ms": 145.86,
+            "min_ms": 70.14
+          },
+          "fps": 17.54,
+          "vram_peak_gb": 0.68,
+          "ram_maxrss_mb": 2213.7,
+          "wall_time_s": 91.0,
+          "visualizations": "experiments/visualizations/p004_rerun",
+          "status": "ok"
+        }
+      },
+      "evaluation": {
+        "experiment": "p004_rerun",
+        "config_file": "experiments/configs/p004_rerun.yaml",
+        "config_sha256": "ecb138970c250e492e959ec03f98fdcedeccb5084a9082aed5cca21b12783d63",
+        "weights": "runs/experiments/p004_rerun/weights/best.pt",
+        "weights_sha256": "17db34072731a8e53ef409589d8d796bd91f9a0d2d9f61e8747ef326a362b78d",
+        "weights_bytes": 173381385,
+        "split": "val",
+        "images_evaluated": 1596,
+        "imgsz": 640,
+        "batch": 2,
+        "score_threshold": 0.25,
+        "iou_threshold": 0.5,
+        "metrics": {
+          "mAP": 0.1793551743030548,
+          "mAP50": 0.447221040725708,
+          "mAP75": 0.10582365095615387,
+          "precision": 0.21064474253569884,
+          "recall": 0.6560646900269542,
+          "f1": 0.31889944317065183,
+          "tp": 2434,
+          "fp": 9121,
+          "fn": 1276,
+          "map_score_threshold": 0.001,
+          "pr_score_threshold": 0.25
+        },
+        "latency_mean_ms": 112.59,
+        "latency_p95_ms": 145.86,
+        "fps": 17.54,
+        "vram_peak_gb": 0.68,
+        "ram_maxrss_mb": 2213.7,
+        "wall_time_s": 91.0,
+        "status": "ok"
+      },
+      "notes": "Safe re-run with checkpointing and fixed P/R matching; best epoch 4, 5 epochs completed, best/last checkpoints and SHA256 present. Canonical eval is p004_rerun_eval.json; training log is not saved but JSON history is complete.",
+      "checkpoint_integrity": [
+        {
+          "path": "runs/experiments/p004_rerun/weights/best.pt",
+          "exists": true,
+          "bytes": 173381385,
+          "sha256": "17db34072731a8e53ef409589d8d796bd91f9a0d2d9f61e8747ef326a362b78d",
+          "expected_sha256": "17db34072731a8e53ef409589d8d796bd91f9a0d2d9f61e8747ef326a362b78d",
+          "expected_bytes": null,
+          "verified": true
+        },
+        {
+          "path": "runs/experiments/p004_rerun/weights/last.pt",
+          "exists": true,
+          "bytes": 173381385,
+          "sha256": "59aa186df06808347eea04df257e9a23096d8218259a3103eca792217240b78a",
+          "expected_sha256": "59aa186df06808347eea04df257e9a23096d8218259a3103eca792217240b78a",
+          "expected_bytes": null,
+          "verified": true
+        }
+      ],
+      "checkpoint_integrity_verified": true
+    },
+    {
+      "id": "P005",
+      "name": "RetinaNet R50-FPN-v2",
+      "implementation": "torchvision",
+      "role": "5-epoch re-run",
+      "selection_role": "valid_not_finalist",
+      "training": {
+        "json": "experiments/results/p005_rerun.json",
+        "status": "ok",
+        "epochs": 5,
+        "best_epoch": 5,
+        "best_metrics": {
+          "map": 0.1812795251607895,
+          "map_50": 0.45355290174484253,
+          "map_75": 0.10902242362499237,
+          "precision": 0.3686398403724642,
+          "recall": 0.5975741239892183,
+          "f1": 0.45598519127930887,
+          "tp": 2217,
+          "fp": 3797,
+          "fn": 1493,
+          "score_threshold": 0.25,
+          "iou_threshold": 0.5
+        },
+        "final_metrics": {
+          "map": 0.1812795251607895,
+          "map_50": 0.45355290174484253,
+          "map_75": 0.10902242362499237,
+          "precision": 0.3686398403724642,
+          "recall": 0.5975741239892183,
+          "f1": 0.45598519127930887,
+          "tp": 2217,
+          "fp": 3797,
+          "fn": 1493,
+          "score_threshold": 0.25,
+          "iou_threshold": 0.5
+        },
+        "wall_time_s": 2391.8,
+        "vram_peak_gb": 1.8,
+        "history_epochs": 5,
+        "checkpoints": [
+          {
+            "path": "runs/experiments/p005_rerun/weights/best.pt",
+            "exists": true,
+            "bytes": 145731355,
+            "sha256": "2ac0ef76e734903e7ef2475fc9d9da4b352b4f997034a2065fbf4f27b33c4997",
+            "expected_sha256": "2ac0ef76e734903e7ef2475fc9d9da4b352b4f997034a2065fbf4f27b33c4997",
+            "expected_bytes": 145731355,
+            "verified": true
+          },
+          {
+            "path": "runs/experiments/p005_rerun/weights/last.pt",
+            "exists": true,
+            "bytes": 145731355,
+            "sha256": "d785f0d02aa4f7104f66c8ce32297f48f3443507171fa80a191a2dbae7c6bf55",
+            "expected_sha256": "d785f0d02aa4f7104f66c8ce32297f48f3443507171fa80a191a2dbae7c6bf55",
+            "expected_bytes": 145731355,
+            "verified": true
+          }
+        ],
+        "checkpoint_count": 2,
+        "config_file": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/experiments/configs/p005_rerun_override.yaml",
+        "config_sha256": "4a9fa7a1b10a3501ea10e41c327d3e3cdaeef8e33f17e0c9e86b08f7e59a6f96",
+        "git_commit": "c1a95caa2e745b358fb86a0a591b80c6a8bb1ed3",
+        "dataset_lists_sha256": "af213ecfa329e638a0d8ac4ce4279459cf8579c840980c6e2ab40f4e45a2e855",
+        "independent_validation": {
+          "experiment": "p005_rerun",
+          "impl": "torchvision",
+          "config_file": "experiments/configs/p005_rerun.yaml",
+          "config_sha256": "e85ed0ed3a02a11e0e6e93368100455c9e8b62ce141d5831623137dcfd54a52d",
+          "weights": "runs/experiments/p005_rerun/weights/best.pt",
+          "weights_sha256": "2ac0ef76e734903e7ef2475fc9d9da4b352b4f997034a2065fbf4f27b33c4997",
+          "weights_bytes": 145731355,
+          "split": "val",
+          "images_evaluated": 1596,
+          "imgsz": 640,
+          "batch": 2,
+          "score_threshold": 0.25,
+          "iou_threshold": 0.5,
+          "metrics": {
+            "map": 0.22906102240085602,
+            "map_50": 0.545894980430603,
+            "map_75": 0.14532993733882904,
+            "precision": 0.42384436315264384,
+            "recall": 0.6870619946091644,
+            "f1": 0.5242698477992597,
+            "tp": 2549,
+            "fp": 3465,
+            "fn": 1161,
+            "score_threshold": 0.25,
+            "iou_threshold": 0.5,
+            "map_score_threshold": 0.001,
+            "pr_score_threshold": 0.25
+          },
+          "latency": {
+            "mean_ms": 99.45,
+            "p95_ms": 128.96,
+            "min_ms": 48.35
+          },
+          "fps": 19.83,
+          "vram_peak_gb": 0.34,
+          "ram_maxrss_mb": 2244.0,
+          "wall_time_s": 80.5,
+          "visualizations": "experiments/visualizations/p005_rerun",
+          "status": "ok"
+        }
+      },
+      "evaluation": {
+        "experiment": "p005_rerun",
+        "config_file": "experiments/configs/p005_rerun.yaml",
+        "config_sha256": "e85ed0ed3a02a11e0e6e93368100455c9e8b62ce141d5831623137dcfd54a52d",
+        "weights": "runs/experiments/p005_rerun/weights/best.pt",
+        "weights_sha256": "2ac0ef76e734903e7ef2475fc9d9da4b352b4f997034a2065fbf4f27b33c4997",
+        "weights_bytes": 145731355,
+        "split": "val",
+        "images_evaluated": 1596,
+        "imgsz": 640,
+        "batch": 2,
+        "score_threshold": 0.25,
+        "iou_threshold": 0.5,
+        "metrics": {
+          "mAP": 0.22906102240085602,
+          "mAP50": 0.545894980430603,
+          "mAP75": 0.14532993733882904,
+          "precision": 0.42384436315264384,
+          "recall": 0.6870619946091644,
+          "f1": 0.5242698477992597,
+          "tp": 2549,
+          "fp": 3465,
+          "fn": 1161,
+          "map_score_threshold": 0.001,
+          "pr_score_threshold": 0.25
+        },
+        "latency_mean_ms": 99.45,
+        "latency_p95_ms": 128.96,
+        "fps": 19.83,
+        "vram_peak_gb": 0.34,
+        "ram_maxrss_mb": 2244.0,
+        "wall_time_s": 80.5,
+        "status": "ok"
+      },
+      "notes": "Safe re-run with checkpoints and fixed P/R matching; best epoch 5, 5 epochs completed. Canonical eval is p005_rerun_eval.json. Old P005 metrics are retained as legacy reference.",
+      "checkpoint_integrity": [
+        {
+          "path": "runs/experiments/p005_rerun/weights/best.pt",
+          "exists": true,
+          "bytes": 145731355,
+          "sha256": "2ac0ef76e734903e7ef2475fc9d9da4b352b4f997034a2065fbf4f27b33c4997",
+          "expected_sha256": "2ac0ef76e734903e7ef2475fc9d9da4b352b4f997034a2065fbf4f27b33c4997",
+          "expected_bytes": null,
+          "verified": true
+        },
+        {
+          "path": "runs/experiments/p005_rerun/weights/last.pt",
+          "exists": true,
+          "bytes": 145731355,
+          "sha256": "d785f0d02aa4f7104f66c8ce32297f48f3443507171fa80a191a2dbae7c6bf55",
+          "expected_sha256": "d785f0d02aa4f7104f66c8ce32297f48f3443507171fa80a191a2dbae7c6bf55",
+          "expected_bytes": null,
+          "verified": true
+        }
+      ],
+      "checkpoint_integrity_verified": true
+    },
+    {
+      "id": "P006",
+      "name": "SSDLite320-MobileNetV3",
+      "implementation": "torchvision",
+      "role": "5-epoch weak/negative result",
+      "selection_role": "not_candidate",
+      "training": {
+        "json": "experiments/results/p006_ssdlite_mobilenet_v3.json",
+        "status": "ok",
+        "epochs": 5,
+        "best_epoch": null,
+        "best_metrics": null,
+        "final_metrics": {
+          "map": 0.021277770400047302,
+          "map_50": 0.08352772146463394,
+          "map_75": 0.003552035428583622,
+          "precision": 0.11126694717157551,
+          "recall": 0.32075471698113206,
+          "f1": 0.16522040958000694
+        },
+        "wall_time_s": 544.0,
+        "vram_peak_gb": 0.25,
+        "history_epochs": 5,
+        "checkpoints": [
+          {
+            "path": "runs/experiments/p006_ssdlite_mobilenet_v3/weights/best.pt",
+            "exists": true,
+            "bytes": 15148577,
+            "sha256": "ac5dfe10d351938582895c57c17f459e905eebd01a4642946d6821e2c2cfe312",
+            "expected_sha256": "ac5dfe10d351938582895c57c17f459e905eebd01a4642946d6821e2c2cfe312",
+            "expected_bytes": null,
+            "verified": true
+          },
+          {
+            "path": "runs/experiments/p006_ssdlite_mobilenet_v3/weights/last.pt",
+            "exists": true,
+            "bytes": 15148577,
+            "sha256": "6fb1d634ed43d8c0548d6a542dc36bb4eb6762060b10aea2cb37ba4f8555863f",
+            "expected_sha256": "6fb1d634ed43d8c0548d6a542dc36bb4eb6762060b10aea2cb37ba4f8555863f",
+            "expected_bytes": null,
+            "verified": true
+          }
+        ],
+        "checkpoint_count": 2,
+        "config_file": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/experiments/configs/p006_ssdlite_mobilenet_v3_override.yaml",
+        "config_sha256": null,
+        "git_commit": null,
+        "dataset_lists_sha256": null,
+        "independent_validation": null
+      },
+      "evaluation": {
+        "experiment": "p006_ssdlite_mobilenet_v3",
+        "config_file": "experiments/configs/p006_ssdlite_mobilenet_v3_override.yaml",
+        "config_sha256": "1db4c424575ab205ad99ba429fd30343857bc2597eaf859eb291253515bc46b2",
+        "weights": "runs/experiments/p006_ssdlite_mobilenet_v3/weights/best.pt",
+        "weights_sha256": "ac5dfe10d351938582895c57c17f459e905eebd01a4642946d6821e2c2cfe312",
+        "weights_bytes": 15148577,
+        "split": "val",
+        "images_evaluated": 1596,
+        "imgsz": 320,
+        "batch": 4,
+        "score_threshold": 0.25,
+        "iou_threshold": 0.5,
+        "metrics": {
+          "mAP": 0.05736222863197327,
+          "mAP50": 0.1623229682445526,
+          "mAP75": 0.028556425124406815,
+          "precision": 0.1608016779305523,
+          "recall": 0.3719676549865229,
+          "f1": 0.22453628376179627,
+          "tp": 1380,
+          "fp": 7202,
+          "fn": 2330,
+          "map_score_threshold": 0.001,
+          "pr_score_threshold": 0.25
+        },
+        "latency_mean_ms": 29.78,
+        "latency_p95_ms": 23.1,
+        "fps": 127.12,
+        "vram_peak_gb": 0.05,
+        "ram_maxrss_mb": 2173.9,
+        "wall_time_s": 12.6,
+        "status": "ok"
+      },
+      "notes": "Independent eval of best.pt gives mAP50 0.1623 / mAP 0.0574; the training final epoch gives mAP50 0.0835. The configuration converged poorly (final train loss 3.83); this is a valid negative result for this configuration, not a universal SSDLite verdict. Checkpoints are outside Git; eval log is preserved.",
+      "checkpoint_integrity": [
+        {
+          "path": "runs/experiments/p006_ssdlite_mobilenet_v3/weights/best.pt",
+          "exists": true,
+          "bytes": 15148577,
+          "sha256": "ac5dfe10d351938582895c57c17f459e905eebd01a4642946d6821e2c2cfe312",
+          "expected_sha256": "ac5dfe10d351938582895c57c17f459e905eebd01a4642946d6821e2c2cfe312",
+          "expected_bytes": null,
+          "verified": true
+        },
+        {
+          "path": "runs/experiments/p006_ssdlite_mobilenet_v3/weights/last.pt",
+          "exists": true,
+          "bytes": 15148577,
+          "sha256": "6fb1d634ed43d8c0548d6a542dc36bb4eb6762060b10aea2cb37ba4f8555863f",
+          "expected_sha256": "6fb1d634ed43d8c0548d6a542dc36bb4eb6762060b10aea2cb37ba4f8555863f",
+          "expected_bytes": null,
+          "verified": true
+        }
+      ],
+      "checkpoint_integrity_verified": true
+    },
+    {
+      "id": "CF001",
+      "name": "YOLO26n",
+      "implementation": "ultralytics",
+      "role": "20-epoch confirmatory",
+      "selection_role": "finalist",
+      "training": {
+        "json": "experiments/results/cf001_yolo26n.json",
+        "status": "ok",
+        "epochs": 20,
+        "best_epoch": 14,
+        "best_metrics": {
+          "epoch": 14,
+          "map": 0.30744,
+          "map_50": 0.63468,
+          "precision": 0.59248,
+          "recall": 0.63558,
+          "map_75": null,
+          "tp": null,
+          "fp": null,
+          "fn": null
+        },
+        "final_metrics": {
+          "epoch": 20,
+          "map": 0.30585,
+          "map_50": 0.62825,
+          "precision": 0.58169,
+          "recall": 0.64825,
+          "map_75": null,
+          "tp": null,
+          "fp": null,
+          "fn": null
+        },
+        "wall_time_s": 1617.1,
+        "vram_peak_gb": 1.28,
+        "history_epochs": 20,
+        "checkpoints": [
+          {
+            "path": "runs/experiments/cf001_yolo26n/weights/best.pt",
+            "exists": true,
+            "bytes": 5455109,
+            "sha256": "927a3ee0ae4ca40336d3290943de9157b621ab0d3bcc33fc2674514b119d85b9",
+            "expected_sha256": "927a3ee0ae4ca40336d3290943de9157b621ab0d3bcc33fc2674514b119d85b9",
+            "expected_bytes": 5455109,
+            "verified": true
+          },
+          {
+            "path": "runs/experiments/cf001_yolo26n/weights/last.pt",
+            "exists": true,
+            "bytes": 5455109,
+            "sha256": "13b9a86642f88072d38b85a03294219aa11068313319496d2c3a10ea2662fff3",
+            "expected_sha256": "13b9a86642f88072d38b85a03294219aa11068313319496d2c3a10ea2662fff3",
+            "expected_bytes": 5455109,
+            "verified": true
+          }
+        ],
+        "checkpoint_count": 2,
+        "config_file": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/experiments/configs/cf_yolo26n_long_override.yaml",
+        "config_sha256": "c9443d2811f7fa987e3acf2f5ceeeb2ea1e05960b113bae4657d3ea2748a197e",
+        "git_commit": "c1a95caa2e745b358fb86a0a591b80c6a8bb1ed3",
+        "dataset_lists_sha256": "af213ecfa329e638a0d8ac4ce4279459cf8579c840980c6e2ab40f4e45a2e855",
+        "independent_validation": {
+          "file": "experiments/results/cf_yolo26n_long_eval.json",
+          "metrics": {
+            "map": 0.28594595193862915,
+            "map_50": 0.5983938574790955,
+            "map_75": 0.22964967787265778,
+            "precision": 0.5922254109052961,
+            "recall": 0.6118598382749326,
+            "f1": 0.6018825401034071,
+            "tp": 2270,
+            "fp": 1563,
+            "fn": 1440,
+            "score_threshold": 0.25,
+            "iou_threshold": 0.5,
+            "map_score_threshold": 0.001,
+            "pr_score_threshold": 0.25
+          }
+        }
+      },
+      "evaluation": {
+        "experiment": "cf001_yolo26n",
+        "config_file": "experiments/configs/cf_yolo26n_long_override.yaml",
+        "config_sha256": "c9443d2811f7fa987e3acf2f5ceeeb2ea1e05960b113bae4657d3ea2748a197e",
+        "weights": "runs/experiments/cf001_yolo26n/weights/best.pt",
+        "weights_sha256": "927a3ee0ae4ca40336d3290943de9157b621ab0d3bcc33fc2674514b119d85b9",
+        "weights_bytes": 5455109,
+        "split": "val",
+        "images_evaluated": 1596,
+        "imgsz": 640,
+        "batch": 8,
+        "score_threshold": 0.25,
+        "iou_threshold": 0.5,
+        "metrics": {
+          "mAP": 0.28594595193862915,
+          "mAP50": 0.5983938574790955,
+          "mAP75": 0.22964967787265778,
+          "precision": 0.5922254109052961,
+          "recall": 0.6118598382749326,
+          "f1": 0.6018825401034071,
+          "tp": 2270,
+          "fp": 1563,
+          "fn": 1440,
+          "map_score_threshold": 0.001,
+          "pr_score_threshold": 0.25
+        },
+        "latency_mean_ms": 3.3,
+        "latency_p95_ms": 3.79,
+        "fps": 128.02,
+        "vram_peak_gb": 0.22,
+        "ram_maxrss_mb": 1775.0,
+        "wall_time_s": 12.5,
+        "status": "ok"
+      },
+      "notes": "20 epochs, best epoch 14, best/last checkpoints and SHA256; results.csv preserved. Canonical eval is cf001_yolo26n_eval.json. The older cf_yolo26n_long_eval.json has identical metrics but a different latency/FPS measurement; it is not used here.",
+      "checkpoint_integrity": [
+        {
+          "path": "runs/experiments/cf001_yolo26n/weights/best.pt",
+          "exists": true,
+          "bytes": 5455109,
+          "sha256": "927a3ee0ae4ca40336d3290943de9157b621ab0d3bcc33fc2674514b119d85b9",
+          "expected_sha256": "927a3ee0ae4ca40336d3290943de9157b621ab0d3bcc33fc2674514b119d85b9",
+          "expected_bytes": null,
+          "verified": true
+        },
+        {
+          "path": "runs/experiments/cf001_yolo26n/weights/last.pt",
+          "exists": true,
+          "bytes": 5455109,
+          "sha256": "13b9a86642f88072d38b85a03294219aa11068313319496d2c3a10ea2662fff3",
+          "expected_sha256": "13b9a86642f88072d38b85a03294219aa11068313319496d2c3a10ea2662fff3",
+          "expected_bytes": null,
+          "verified": true
+        }
+      ],
+      "checkpoint_integrity_verified": true
+    },
+    {
+      "id": "CF002",
+      "name": "YOLO11n",
+      "implementation": "ultralytics",
+      "role": "20-epoch confirmatory",
+      "selection_role": "architecture_control_not_finalist",
+      "training": {
+        "json": "experiments/results/cf002_yolo11n.json",
+        "status": "ok",
+        "epochs": 20,
+        "best_epoch": 20,
+        "best_metrics": {
+          "epoch": 20,
+          "map": 0.29344,
+          "map_50": 0.60625,
+          "precision": 0.5539,
+          "recall": 0.65229
+        },
+        "final_metrics": {
+          "epoch": 20,
+          "map": 0.29344,
+          "map_50": 0.60625,
+          "precision": 0.5539,
+          "recall": 0.65229
+        },
+        "wall_time_s": 1189.3,
+        "vram_peak_gb": 1.14,
+        "history_epochs": 20,
+        "checkpoints": [
+          {
+            "path": "runs/experiments/cf002_yolo11n/weights/best.pt",
+            "exists": true,
+            "bytes": 5505050,
+            "sha256": "8aa9409a7c8c8c6a3f4685b348fccc4d56c7530fa913985cd6d9af5769209849",
+            "expected_sha256": "8aa9409a7c8c8c6a3f4685b348fccc4d56c7530fa913985cd6d9af5769209849",
+            "expected_bytes": 5505050,
+            "verified": true
+          },
+          {
+            "path": "runs/experiments/cf002_yolo11n/weights/last.pt",
+            "exists": true,
+            "bytes": 5505050,
+            "sha256": "612f25b281ac86f37db3f95b7be9c8be72afa3cbe65b2a111367028527eecd9b",
+            "expected_sha256": "612f25b281ac86f37db3f95b7be9c8be72afa3cbe65b2a111367028527eecd9b",
+            "expected_bytes": 5505050,
+            "verified": true
+          }
+        ],
+        "checkpoint_count": 2,
+        "config_file": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/experiments/configs/cf_yolo11n_long_override.yaml",
+        "config_sha256": "fb4e1ca7f303caa8bd22fe652a20411caf7f3510e140e159cb41c1b6e7cf697f",
+        "git_commit": "c1a95caa2e745b358fb86a0a591b80c6a8bb1ed3",
+        "dataset_lists_sha256": "af213ecfa329e638a0d8ac4ce4279459cf8579c840980c6e2ab40f4e45a2e855",
+        "independent_validation": {
+          "file": "experiments/results/cf_yolo11n_long_eval.json",
+          "metrics": {
+            "map": 0.27652984857559204,
+            "map_50": 0.5813209414482117,
+            "map_75": 0.22539862990379333,
+            "precision": 0.5729825449026056,
+            "recall": 0.610512129380054,
+            "f1": 0.5911522902257602,
+            "tp": 2265,
+            "fp": 1688,
+            "fn": 1445,
+            "score_threshold": 0.25,
+            "iou_threshold": 0.5,
+            "map_score_threshold": 0.001,
+            "pr_score_threshold": 0.25
+          }
+        }
+      },
+      "evaluation": {
+        "experiment": "cf002_yolo11n",
+        "config_file": "experiments/configs/cf_yolo11n_long_override.yaml",
+        "config_sha256": "fb4e1ca7f303caa8bd22fe652a20411caf7f3510e140e159cb41c1b6e7cf697f",
+        "weights": "runs/experiments/cf002_yolo11n/weights/best.pt",
+        "weights_sha256": "8aa9409a7c8c8c6a3f4685b348fccc4d56c7530fa913985cd6d9af5769209849",
+        "weights_bytes": 5505050,
+        "split": "val",
+        "images_evaluated": 1596,
+        "imgsz": 640,
+        "batch": 8,
+        "score_threshold": 0.25,
+        "iou_threshold": 0.5,
+        "metrics": {
+          "mAP": 0.27652984857559204,
+          "mAP50": 0.5813209414482117,
+          "mAP75": 0.22539862990379333,
+          "precision": 0.5729825449026056,
+          "recall": 0.610512129380054,
+          "f1": 0.5911522902257602,
+          "tp": 2265,
+          "fp": 1688,
+          "fn": 1445,
+          "map_score_threshold": 0.001,
+          "pr_score_threshold": 0.25
+        },
+        "latency_mean_ms": 3.43,
+        "latency_p95_ms": 3.9,
+        "fps": 122.94,
+        "vram_peak_gb": 0.25,
+        "ram_maxrss_mb": 1805.6,
+        "wall_time_s": 13.0,
+        "status": "ok"
+      },
+      "notes": "20 epochs, best epoch 20, checkpoints/SHA256; results.csv preserved. Canonical eval is cf002_yolo11n_eval.json. The older cf_yolo11n_long_eval.json has identical metrics but different latency/FPS. CF002 is not demonstrated better than CF001.",
+      "checkpoint_integrity": [
+        {
+          "path": "runs/experiments/cf002_yolo11n/weights/best.pt",
+          "exists": true,
+          "bytes": 5505050,
+          "sha256": "8aa9409a7c8c8c6a3f4685b348fccc4d56c7530fa913985cd6d9af5769209849",
+          "expected_sha256": "8aa9409a7c8c8c6a3f4685b348fccc4d56c7530fa913985cd6d9af5769209849",
+          "expected_bytes": null,
+          "verified": true
+        },
+        {
+          "path": "runs/experiments/cf002_yolo11n/weights/last.pt",
+          "exists": true,
+          "bytes": 5505050,
+          "sha256": "612f25b281ac86f37db3f95b7be9c8be72afa3cbe65b2a111367028527eecd9b",
+          "expected_sha256": "612f25b281ac86f37db3f95b7be9c8be72afa3cbe65b2a111367028527eecd9b",
+          "expected_bytes": null,
+          "verified": true
+        }
+      ],
+      "checkpoint_integrity_verified": true
+    },
+    {
+      "id": "CF003",
+      "name": "RetinaNet R50-FPN-v2",
+      "implementation": "torchvision",
+      "role": "20-epoch confirmatory",
+      "selection_role": "finalist",
+      "training": {
+        "json": "experiments/results/cf003_retinanet_r50_fpn.json",
+        "status": "ok",
+        "epochs": 20,
+        "best_epoch": 20,
+        "best_metrics": {
+          "map": 0.27121761441230774,
+          "map_50": 0.5962623953819275,
+          "map_75": 0.21133585274219513,
+          "precision": 0.4977055449330784,
+          "recall": 0.7016172506738545,
+          "f1": 0.5823266219239375,
+          "tp": 2603,
+          "fp": 2627,
+          "fn": 1107,
+          "score_threshold": 0.25,
+          "iou_threshold": 0.5
+        },
+        "final_metrics": {
+          "map": 0.27121761441230774,
+          "map_50": 0.5962623953819275,
+          "map_75": 0.21133585274219513,
+          "precision": 0.4977055449330784,
+          "recall": 0.7016172506738545,
+          "f1": 0.5823266219239375,
+          "tp": 2603,
+          "fp": 2627,
+          "fn": 1107,
+          "score_threshold": 0.25,
+          "iou_threshold": 0.5
+        },
+        "wall_time_s": 9793.7,
+        "vram_peak_gb": 1.8,
+        "history_epochs": 20,
+        "checkpoints": [
+          {
+            "path": "runs/experiments/cf003_retinanet_r50_fpn/weights/best.pt",
+            "exists": true,
+            "bytes": 145731355,
+            "sha256": "1725e16aa4a73b53eda4cb5d8edcba7eb0b984970becaf59a5689bea5ad506f0",
+            "expected_sha256": "1725e16aa4a73b53eda4cb5d8edcba7eb0b984970becaf59a5689bea5ad506f0",
+            "expected_bytes": 145731355,
+            "verified": true
+          },
+          {
+            "path": "runs/experiments/cf003_retinanet_r50_fpn/weights/last.pt",
+            "exists": true,
+            "bytes": 145731355,
+            "sha256": "0ab0230010f4f8bb31b2bdfdbeed93f7a7575f3644ad61aebdd6160487ce2bf1",
+            "expected_sha256": "0ab0230010f4f8bb31b2bdfdbeed93f7a7575f3644ad61aebdd6160487ce2bf1",
+            "expected_bytes": 145731355,
+            "verified": true
+          }
+        ],
+        "checkpoint_count": 2,
+        "config_file": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/experiments/configs/cf_retinanet_r50_fpn_long_override.yaml",
+        "config_sha256": "b86221e155fd9377c8d9dd43a32daf59a684e589e3eca8215c72646208b04892",
+        "git_commit": "c1a95caa2e745b358fb86a0a591b80c6a8bb1ed3",
+        "dataset_lists_sha256": "af213ecfa329e638a0d8ac4ce4279459cf8579c840980c6e2ab40f4e45a2e855",
+        "independent_validation": {
+          "json_file": "experiments/results/cf003_retinanet_r50_fpn_eval.json",
+          "status": "ok",
+          "split": "val",
+          "weights_sha256": "1725e16aa4a73b53eda4cb5d8edcba7eb0b984970becaf59a5689bea5ad506f0",
+          "metrics": {
+            "map": 0.3804631233215332,
+            "map_50": 0.757765531539917,
+            "map_75": 0.33506667613983154,
+            "precision": 0.567112810707457,
+            "recall": 0.7994609164420485,
+            "f1": 0.6635346756152126,
+            "tp": 2966,
+            "fp": 2264,
+            "fn": 744,
+            "score_threshold": 0.25,
+            "iou_threshold": 0.5,
+            "map_score_threshold": 0.001,
+            "pr_score_threshold": 0.25
+          },
+          "latency_mean_ms": 38.24,
+          "latency_p95_ms": 38.77,
+          "vram_peak_gb": 0.34,
+          "wall_time_s": 31.2,
+          "fps": 51.19,
+          "note": "Nezávislá evaluace plným val best.pt. Interní validační metriky runneru (max_det=100, odlišný koordinační/preprocessing režim) nejsou přímě srovnatelné; pro výběr používám nezávislou evaluaci."
+        }
+      },
+      "evaluation": {
+        "experiment": "cf003_retinanet_r50_fpn",
+        "config_file": "experiments/configs/cf_retinanet_r50_fpn_long_override.yaml",
+        "config_sha256": "b86221e155fd9377c8d9dd43a32daf59a684e589e3eca8215c72646208b04892",
+        "weights": "runs/experiments/cf003_retinanet_r50_fpn/weights/best.pt",
+        "weights_sha256": "1725e16aa4a73b53eda4cb5d8edcba7eb0b984970becaf59a5689bea5ad506f0",
+        "weights_bytes": 145731355,
+        "split": "val",
+        "images_evaluated": 1596,
+        "imgsz": 640,
+        "batch": 2,
+        "score_threshold": 0.25,
+        "iou_threshold": 0.5,
+        "metrics": {
+          "mAP": 0.3804631233215332,
+          "mAP50": 0.757765531539917,
+          "mAP75": 0.33506667613983154,
+          "precision": 0.567112810707457,
+          "recall": 0.7994609164420485,
+          "f1": 0.6635346756152126,
+          "tp": 2966,
+          "fp": 2264,
+          "fn": 744,
+          "map_score_threshold": 0.001,
+          "pr_score_threshold": 0.25
+        },
+        "latency_mean_ms": 38.24,
+        "latency_p95_ms": 38.77,
+        "fps": 51.19,
+        "vram_peak_gb": 0.34,
+        "ram_maxrss_mb": 2206.3,
+        "wall_time_s": 31.2,
+        "status": "ok"
+      },
+      "notes": "20 epochs, best epoch 20, checkpoints/SHA256. Canonical eval is cf003_retinanet_r50_fpn_eval.json. A duplicate eval file with the same metrics/hashes is present. Internal training mAP50 is 0.596262; independent eval is 0.757766. No training log or results.csv; JSON history is complete.",
+      "checkpoint_integrity": [
+        {
+          "path": "runs/experiments/cf003_retinanet_r50_fpn/weights/best.pt",
+          "exists": true,
+          "bytes": 145731355,
+          "sha256": "1725e16aa4a73b53eda4cb5d8edcba7eb0b984970becaf59a5689bea5ad506f0",
+          "expected_sha256": "1725e16aa4a73b53eda4cb5d8edcba7eb0b984970becaf59a5689bea5ad506f0",
+          "expected_bytes": null,
+          "verified": true
+        },
+        {
+          "path": "runs/experiments/cf003_retinanet_r50_fpn/weights/last.pt",
+          "exists": true,
+          "bytes": 145731355,
+          "sha256": "0ab0230010f4f8bb31b2bdfdbeed93f7a7575f3644ad61aebdd6160487ce2bf1",
+          "expected_sha256": "0ab0230010f4f8bb31b2bdfdbeed93f7a7575f3644ad61aebdd6160487ce2bf1",
+          "expected_bytes": null,
+          "verified": true
+        }
+      ],
+      "checkpoint_integrity_verified": true
+    }
+  ],
+  "legacy_pilots": [
+    {
+      "id": "P004-old",
+      "name": "Faster R-CNN R50-FPN-v2",
+      "implementation": "torchvision",
+      "role": "5-epoch original pilot",
+      "selection_role": "legacy_unusable_nan_metrics",
+      "training": {
+        "json": "experiments/results/p004_faster_rcnn_r50_fpn.json",
+        "status": "ok_but_metrics_invalid_nan",
+        "epochs": 5,
+        "best_epoch": null,
+        "best_metrics": null,
+        "final_metrics": {
+          "mAP": 0.1653413027524948,
+          "mAP50": 0.41150104999542236,
+          "mAP75": 0.09749756753444672,
+          "precision": null,
+          "recall": null,
+          "f1": null
+        },
+        "wall_time_s": 3380.7,
+        "vram_peak_gb": 1.73,
+        "history_epochs": 5,
+        "checkpoints": [],
+        "checkpoint_count": 0,
+        "training_log": "experiments/logs/p004_faster_rcnn_r50_fpn.log"
+      },
+      "evaluation": null,
+      "notes": "Original run used the pre-fix runner; precision/recall are NaN in every epoch and in final_metrics. It is not a successful model and is not eligible for selection. The 5-epoch re-run p004_rerun is the usable result. The original checkpoint was not saved."
+    },
+    {
+      "id": "P005-old",
+      "name": "RetinaNet R50-FPN-v2",
+      "implementation": "torchvision",
+      "role": "5-epoch original pilot",
+      "selection_role": "legacy_reference_not_selected",
+      "training": {
+        "json": "experiments/results/p005_retinanet_r50_fpn.json",
+        "status": "ok",
+        "epochs": 5,
+        "best_epoch": null,
+        "best_metrics": null,
+        "final_metrics": {
+          "mAP": 0.1812795251607895,
+          "mAP50": 0.45355290174484253,
+          "mAP75": 0.10902242362499237,
+          "precision": 0.3686398403724642,
+          "recall": 0.5975741239892183,
+          "f1": 0.45598519127930887
+        },
+        "wall_time_s": 2392.0,
+        "vram_peak_gb": 1.8,
+        "history_epochs": 5,
+        "checkpoints": [],
+        "checkpoint_count": 0,
+        "training_log": "experiments/logs/p005_retinanet_r50_fpn.log"
+      },
+      "evaluation": null,
+      "notes": "Original run has valid final metrics but no checkpoints; the 5-epoch re-run p005_rerun is the authoritative result and is essentially identical (mAP50 0.453553). The old run is retained as a historical reference, not as a selected model."
+    }
+  ],
+  "smoke_tests": [
+    {
+      "id": "P000",
+      "json": "experiments/results/p000_smoke_yolov8n.json",
+      "status": "ok",
+      "wall_time_s": 58.3,
+      "vram_peak_gb": 0.97,
+      "metrics": {
+        "map50": 0.1781114709256018,
+        "map50_95": 0.07245,
+        "precision": 0.33490659921990884,
+        "recall": 0.1940700808625337,
+        "fitness": null,
+        "best_epoch": 1
+      },
+      "note": "technical smoke / fixture only; not a model-selection result"
+    },
+    {
+      "id": "CF-smoke-YOLO26n",
+      "json": "experiments/results/cf_smoke_yolo26n.json",
+      "status": "ok",
+      "wall_time_s": 125.1,
+      "vram_peak_gb": 1.26,
+      "metrics": {
+        "map50": 0.2626978013150114,
+        "map50_95": 0.09924,
+        "precision": 0.3854916208588636,
+        "recall": 0.29407008086253367,
+        "fitness": null,
+        "best_epoch": 1
+      },
+      "note": "technical smoke / fixture only; not a model-selection result"
+    },
+    {
+      "id": "CF-smoke-YOLO11n",
+      "json": "experiments/results/cf_smoke_yolo11n.json",
+      "status": "ok",
+      "wall_time_s": 104.2,
+      "vram_peak_gb": 1.13,
+      "metrics": {
+        "map50": 0.16467591340677593,
+        "map50_95": 0.06426,
+        "precision": 0.29740614603665205,
+        "recall": 0.21132075471698114,
+        "fitness": null,
+        "best_epoch": 1
+      },
+      "note": "technical smoke / fixture only; not a model-selection result"
+    },
+    {
+      "id": "CF-smoke-RetinaNet",
+      "json": "experiments/results/cf_smoke_retinanet.json",
+      "status": "ok",
+      "wall_time_s": 481.9,
+      "vram_peak_gb": 1.8,
+      "metrics": {
+        "map": 0.06644556671380997,
+        "map_50": 0.20655551552772522,
+        "map_75": 0.021575598046183586,
+        "precision": 0.22609561752988047,
+        "recall": 0.36711590296495955,
+        "f1": 0.2798438463118964,
+        "tp": 1362,
+        "fp": 4662,
+        "fn": 2348,
+        "score_threshold": 0.25,
+        "iou_threshold": 0.5
+      },
+      "note": "technical smoke / fixture only; not a model-selection result"
+    },
+    {
+      "id": "P004-smoke-TV3",
+      "json": "experiments/results/p004_smoke_tv3.json",
+      "status": "ok",
+      "wall_time_s": 84.5,
+      "vram_peak_gb": 1.45,
+      "metrics": {
+        "map": 4.523508778220275e-06,
+        "map_50": 2.5385172193637118e-05,
+        "map_75": 1.1715761729647056e-06,
+        "precision": null,
+        "recall": null
+      },
+      "note": "technical smoke / fixture only; not a model-selection result"
+    },
+    {
+      "id": "P004-smoke-TV4",
+      "json": "experiments/results/p004_smoke_tv4.json",
+      "status": "ok",
+      "wall_time_s": 54.9,
+      "vram_peak_gb": 1.45,
+      "metrics": {
+        "map": 3.6147032460576156e-06,
+        "map_50": 1.9074324882240035e-05,
+        "map_75": 1.1692241059790831e-06,
+        "precision": 0.0004917524560897128,
+        "recall": 0.012398921832884097,
+        "f1": 0.0009459862420696535,
+        "tp": 46,
+        "fp": 93497,
+        "fn": 3664,
+        "score_threshold": 0.25,
+        "iou_threshold": 0.5
+      },
+      "note": "technical smoke / fixture only; not a model-selection result"
+    },
+    {
+      "id": "P005-smoke-TV4",
+      "json": "experiments/results/p005_smoke_tv4.json",
+      "status": "ok",
+      "wall_time_s": 45.1,
+      "vram_peak_gb": 1.4,
+      "metrics": {
+        "map": 9.760937018654658e-07,
+        "map_50": 8.299237379105762e-06,
+        "map_75": 0.0,
+        "precision": 9.804722608056214e-05,
+        "recall": 0.003234501347708895,
+        "f1": 0.00019032513877874704,
+        "tp": 12,
+        "fp": 122378,
+        "fn": 3698,
+        "score_threshold": 0.25,
+        "iou_threshold": 0.5
+      },
+      "note": "technical smoke / fixture only; not a model-selection result"
+    }
+  ],
+  "checkpoint_integrity_summary": {
+    "all_models_have_verified_checkpoints": true,
+    "models": [
+      {
+        "id": "P001",
+        "verified": true,
+        "files": [
+          {
+            "path": "runs/experiments/p001_yolo26n/weights/best.pt",
+            "bytes": 5453189,
+            "sha256": "355c916a2efb235bfa8e8e4b428cd7b785d79b7c97c2633cb93e8ad12a5d970b",
+            "verified": true
+          },
+          {
+            "path": "runs/experiments/p001_yolo26n/weights/last.pt",
+            "bytes": 5453189,
+            "sha256": "907c05e53226d21ff51a53f50d9e0a255ab3213c0505dcb906e845850f255c3f",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "id": "P002",
+        "verified": true,
+        "files": [
+          {
+            "path": "runs/experiments/p002_yolo11n/weights/best.pt",
+            "bytes": 5503130,
+            "sha256": "cfdad4baaeb359452339c0b8e042d18fc565a6e28f279ccca57995b99b1fa5d6",
+            "verified": true
+          },
+          {
+            "path": "runs/experiments/p002_yolo11n/weights/last.pt",
+            "bytes": 5503130,
+            "sha256": "a23e9a792e6884d8d0e0d094b5cc0b4ce4c04fa800fca9ba3203611d8495b087",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "id": "P003",
+        "verified": true,
+        "files": [
+          {
+            "path": "runs/experiments/p003_rtdetr_l/weights/best.pt",
+            "bytes": 66212157,
+            "sha256": "4cb25a1d2c9aa5de5bd5acdc9c1a5737c34c289b6c23dc4cc2c2ee8ba86175ff",
+            "verified": true
+          },
+          {
+            "path": "runs/experiments/p003_rtdetr_l/weights/last.pt",
+            "bytes": 66212157,
+            "sha256": "a68769a7bee9a93e789dda4c3b97360e5312d3bf8716a12e51ced13789301dce",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "id": "P004",
+        "verified": true,
+        "files": [
+          {
+            "path": "runs/experiments/p004_rerun/weights/best.pt",
+            "bytes": 173381385,
+            "sha256": "17db34072731a8e53ef409589d8d796bd91f9a0d2d9f61e8747ef326a362b78d",
+            "verified": true
+          },
+          {
+            "path": "runs/experiments/p004_rerun/weights/last.pt",
+            "bytes": 173381385,
+            "sha256": "59aa186df06808347eea04df257e9a23096d8218259a3103eca792217240b78a",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "id": "P005",
+        "verified": true,
+        "files": [
+          {
+            "path": "runs/experiments/p005_rerun/weights/best.pt",
+            "bytes": 145731355,
+            "sha256": "2ac0ef76e734903e7ef2475fc9d9da4b352b4f997034a2065fbf4f27b33c4997",
+            "verified": true
+          },
+          {
+            "path": "runs/experiments/p005_rerun/weights/last.pt",
+            "bytes": 145731355,
+            "sha256": "d785f0d02aa4f7104f66c8ce32297f48f3443507171fa80a191a2dbae7c6bf55",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "id": "P006",
+        "verified": true,
+        "files": [
+          {
+            "path": "runs/experiments/p006_ssdlite_mobilenet_v3/weights/best.pt",
+            "bytes": 15148577,
+            "sha256": "ac5dfe10d351938582895c57c17f459e905eebd01a4642946d6821e2c2cfe312",
+            "verified": true
+          },
+          {
+            "path": "runs/experiments/p006_ssdlite_mobilenet_v3/weights/last.pt",
+            "bytes": 15148577,
+            "sha256": "6fb1d634ed43d8c0548d6a542dc36bb4eb6762060b10aea2cb37ba4f8555863f",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "id": "CF001",
+        "verified": true,
+        "files": [
+          {
+            "path": "runs/experiments/cf001_yolo26n/weights/best.pt",
+            "bytes": 5455109,
+            "sha256": "927a3ee0ae4ca40336d3290943de9157b621ab0d3bcc33fc2674514b119d85b9",
+            "verified": true
+          },
+          {
+            "path": "runs/experiments/cf001_yolo26n/weights/last.pt",
+            "bytes": 5455109,
+            "sha256": "13b9a86642f88072d38b85a03294219aa11068313319496d2c3a10ea2662fff3",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "id": "CF002",
+        "verified": true,
+        "files": [
+          {
+            "path": "runs/experiments/cf002_yolo11n/weights/best.pt",
+            "bytes": 5505050,
+            "sha256": "8aa9409a7c8c8c6a3f4685b348fccc4d56c7530fa913985cd6d9af5769209849",
+            "verified": true
+          },
+          {
+            "path": "runs/experiments/cf002_yolo11n/weights/last.pt",
+            "bytes": 5505050,
+            "sha256": "612f25b281ac86f37db3f95b7be9c8be72afa3cbe65b2a111367028527eecd9b",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "id": "CF003",
+        "verified": true,
+        "files": [
+          {
+            "path": "runs/experiments/cf003_retinanet_r50_fpn/weights/best.pt",
+            "bytes": 145731355,
+            "sha256": "1725e16aa4a73b53eda4cb5d8edcba7eb0b984970becaf59a5689bea5ad506f0",
+            "verified": true
+          },
+          {
+            "path": "runs/experiments/cf003_retinanet_r50_fpn/weights/last.pt",
+            "bytes": 145731355,
+            "sha256": "0ab0230010f4f8bb31b2bdfdbeed93f7a7575f3644ad61aebdd6160487ce2bf1",
+            "verified": true
+          }
+        ]
+      }
+    ]
+  },
+  "missing_or_limited_evidence": {
+    "cf_training_logs": [
+      "CF001 train.log",
+      "CF002 train.log",
+      "CF003 train.log / results.csv"
+    ],
+    "original_checkpoints": [
+      "P004 original best.pt/last.pt (not saved)",
+      "P005 original best.pt/last.pt (not saved)"
+    ],
+    "rerun_training_logs": [
+      "P004 re-run train.log",
+      "P005 re-run train.log"
+    ],
+    "backup_dir_at_audit_start": true,
+    "new_backup": {
+      "bundle": "/home/hacktor/backups/AIDet-phase2.3-20261217T130437Z.bundle",
+      "worktree_tar": "/home/hacktor/backups/AIDet-phase2.3-20261217T130437Z-worktree.tar.gz",
+      "note": "Created before merge/push; the pre-existing phase2.1 backups were absent."
+    }
+  },
+  "finalists": [
+    {
+      "id": "CF003",
+      "reason": "Highest val mAP50 0.757766, mAP 0.380463, mAP75 0.335067, recall 0.799461 and F1 0.663535; cost 38.24 ms, 51.19 FPS, 0.34 GB, 145.7 MB."
+    },
+    {
+      "id": "CF001",
+      "reason": "Fastest/smallest candidate: mAP50 0.598394, mAP 0.285946, P 0.592225, R 0.611860, F1 0.601883; 3.30 ms, 128.02 FPS, 0.22 GB, 5.46 MB."
+    }
+  ],
+  "not_finalists": [
+    {
+      "id": "CF002",
+      "reason": "0.581321 mAP50 / 0.276530 mAP / 0.572983 P / 0.610512 R / 0.591152 F1; no demonstrated advantage over CF001 and not faster; architecture control."
+    },
+    {
+      "id": "P004",
+      "reason": "Valid re-run (mAP50 0.447221) but below finalists; not a candidate."
+    },
+    {
+      "id": "P005",
+      "reason": "Valid re-run (mAP50 0.545895) but below finalists; reference only."
+    },
+    {
+      "id": "P006",
+      "reason": "Weak/negative config (eval mAP50 0.162323); not a candidate."
+    }
+  ],
+  "remaining_tasks": [
+    "Final test-split evaluation only after explicit approval; never tune on test.",
+    "Review the one flagged duplicate box in test/flir_adas__FLIR_09055_PreviewData.txt; do not delete without evidence.",
+    "Archive or replace missing CF001/CF002/CF003 training logs/results.csv with evidence, not reconstructed logs.",
+    "Decide production hardware/batch and licence review for CF001 (AGPL) and CF003 (torchvision weights).",
+    "Consider full CI job that installs datasets/checkpoints or runs a documented artifact-backed smoke test; current CI is static + training-arg smoke.",
+    "Run a final independent audit after the last commit and re-check GitHub HEAD/CI."
+  ]
+}
