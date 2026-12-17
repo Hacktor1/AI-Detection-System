@@ -1,0 +1,3 @@
+id,name,role,epochs,framework,params,train_wall_s,train_vram_gb,val_map,val_map50,val_map75,val_precision,val_recall,val_f1,checkpoint_bytes,checkpoint_sha256,notes
+P004-old,Faster R-CNN R50-FPN-v2,original 5-epoch run (pre-fix runner),5,TorchVision,50257279,3380.7,1.73,0.165341,0.411501,0.097498,NaN,NaN,NaN,NaN,NaN,Original P004; P/R/F1 NaN in all epochs; no checkpoint retained; not usable for selection.
+P005-old,RetinaNet R50-FPN-v2,original 5-epoch run (no checkpoint),5,TorchVision,36352630,2392.0,1.8,0.18128,0.453553,0.109022,0.36864,0.597574,0.455985,NaN,NaN,Original P005; valid final metrics but no best/last checkpoints; retained as historical reference only.

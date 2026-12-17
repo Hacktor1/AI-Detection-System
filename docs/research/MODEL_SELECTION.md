@@ -1,112 +1,141 @@
-# Model selection — potvrzovací běhy CF001–CF003
+# Model selection — final PHASE 2.5 decision
 
-Doporučení po Phase 2.2: **CF003 (RetinaNet R50-FPN-v2)** jako primární
-kandidát podle kvality/recallu a **CF001 (YOLO26n)** jako rychlostní/edge
-kandidát. **CF002 (YOLO11n)** není v tomto měření doloženě lepší než CF001 a
-není mezi finalisty; zůstává jako architekturní kontrola.
+**Decision:** **CF001 (YOLO26n) is the primary model.** **CF003 (RetinaNet R50-FPN-v2) is a
+recall-oriented fallback / second-opinion model**, not a co-equal primary. A budgeted two-tier
+use (CF001 streaming, CF003 selected high-cost re-checks) is defensible. CF002 is a control only.
 
-Všechny čísla evaluací jsou na plném val (1 596 obrázků; batch 8 pro
-Ultralytics, batch 2 pro torchvision, GPU). Test split nebyl použit.
+This supersedes the earlier PHASE 2.2 recommendation of CF003 as the primary quality/recall
+candidate. That recommendation was based on the validation split; the PHASE 2.4.2 final test
+reversed the ranking on 5 of 6 quality metrics. The final test is authoritative.
 
-## Tabulka
+All numbers below are from the corrected PHASE 2.4.2 test artifacts and the canonical validation
+JSONs. No new training/tuning/test evaluation was performed.
 
-| Experiment | Model | Epok / best | Trénink mAP@0.5 / mAP@0.5:0.95 / P / R | Eval mAP / mAP@0.5 / mAP@0.75 / P / R / F1 | TP/FP/FN | Lat. ms / FPS | VRAM GB | Checkpoint |
-|---|---|---|---:|---|---:|---|---:|---|
-|| CF001 | YOLO26n | 20 / 14 (early stop) | 0,63468 / 0,30744 / 0,59248 / 0,63558 | 0,59839 / 0,28595 / 0,22965 / 0,59223 / 0,61186 / 0,60188 | 2 270 / 1 563 / 1 440 | 3,30 / 128,02 | 0,22 | 5 455 109 B, `927a3ee0…` |
-|| CF002 | YOLO11n | 20 / 20 | 0,60625 / 0,29344 / 0,55390 / 0,65229 | 0,58132 / 0,27653 / 0,22540 / 0,57298 / 0,61051 / 0,59115 | 2 265 / 1 688 / 1 445 | 3,43 / 122,94 | 0,25 | 5 505 050 B, `8aa9409a…` |
-| CF003 | RetinaNet R50-FPN-v2 | 20 / 20* | 0,59626 / 0,27122 / 0,49771 / 0,70162 (interní) | 0,38046 / 0,75777 / 0,33507 / 0,56711 / 0,79946 / 0,66353 | 2 966 / 2 264 / 744 | 38,24 / 51,2 | 0,34 | 145 731 355 B, `1725e16a…` |
+---
 
-\* CF003 `best_epoch` 20 je podle interního mAP@0.5:0.95; nezávislá evaluace
-`best.pt` dala výše uvedené metriky. Interní validace runneru používá
-`max_det=100` a odlišný koordinační/preprocessing režim, takže není přímě
-srovnatelná s nezávislou evaluací; pro výběr je primární evaluační JSON.
+## 1. Final test comparison (CF001 vs CF003)
 
-Pro srovnání s piloty a re-runy:
+| Metric | CF001 — YOLO26n | CF003 — RetinaNet R50-FPN-v2 | CF001 − CF003 |
+|---|---:|---:|---:|
+| mAP50:95 | **0.307842** | 0.278037 | **+0.029805** |
+| mAP50 | **0.634483** | 0.615945 | **+0.018537** |
+| mAP75 | **0.263477** | 0.210116 | **+0.053361** |
+| Precision | **0.626657** | 0.509336 | **+0.117321** |
+| Recall | 0.630550 | **0.697789** | −0.067239 |
+| F1 | **0.628597** | 0.588852 | **+0.039745** |
+| TP | 3 451 | **3 819** | −368 |
+| FP | **2 056** | 3 679 | −1 623 |
+| FN | 2 022 | **1 654** | +368 |
 
-| P | Model | Trénink mAP@0.5 / mAP@0.5:0.95 | Eval mAP@0.5 / mAP@0.5:0.95 | Poznámka |
-|---|---|---|---:|---|
-| P001 | YOLO26n (5 ep) | 0,56819 / 0,26329 | 0,55344 / 0,24976 | pilot, 5 epok |
-| P002 | YOLO11n (5 ep) | 0,54533 / 0,24977 | 0,52623 / 0,23393 | pilot, 5 epok |
-| P003 | RT-DETR-L (5 ep) | 0,37343 / 0,17261 | 0,40524 / 0,18856 | pilot, 5 epok |
-| P004 | Faster R-CNN (5 ep) | 0,42842 / 0,17111 | 0,44722 / 0,17936 | re-run, best epoch 4 |
-| P005 | RetinaNet (5 ep) | 0,45360 / 0,18130 | 0,54590 / 0,22906 | re-run, best epoch 5; starý pilot 0,4536/0,1813 |
-| P006 | SSDLite320 (5 ep) | 0,08350 / 0,02130 | 0,16232 / 0,05736 | špatná konverze; checkpoint mimo Git (existuje) |
+CF001 wins 5 of 6 quality metrics (all except Recall). CF003 wins Recall and TP, but has 1,623
+more FP and 368 fewer FN. Its recall advantage is real but is purchased with a large precision
+cost.
 
-P001–P003 jsou pilotní 5-epoch běhy; P004/P005 jsou 5-epoch re-runy.
-CF001/CF002/CF003 jsou 20-epoch potvrzovací běhy. P004/P005 jsou
-reprodukovatelné re-runy, ale jejich val výsledky (mAP@0.5 0,4472 / 0,5459)
-jsou pod CF003/CF001; P004 nemá vyšší R ani F1. P006 konvergoval špatně a
-není kandidát.
+## 2. Performance comparison (final test)
 
-## Důvod
+| Metric | CF001 | CF003 | CF001 advantage |
+|---|---:|---:|---:|
+| Latency mean / p95 (ms) | **3.24 / 3.61** | 38.06 / 38.99 | ~11.7× lower latency |
+| FPS | **134.31** | 51.16 | ~2.63× higher |
+| VRAM | **0.24 GB** | 0.34 GB | lower |
+| RSS | **1 763.1 MB** | 2 161.7 MB | lower |
+| Params | **2 533 886** | 36 352 630 | ~14.35× fewer |
+| Checkpoint | **5 455 109 B** | 145 731 355 B | ~26.7× smaller |
 
-1. **CF003** má nejvyšší val mAP@0.5 (0,7578), mAP (0,3805),
-   mAP@0.75 (0,3351), R (0,7995) a F1 (0,6635); P (0,5671) je nižší než u
-   CF001, ale recall/F1 výrazně. Je to kvalitní/recall kandidát; cena je
-   38,24 ms, 51,19 FPS, 0,34 GB a 145,7 MB checkpoint.
-2. **CF001** vyhrává na val mAP@0.5 proti CF002 (0,5984 vs 0,5813), na
-   mAP@0.5:0.95 (0,2860 vs 0,2765), na P (0,5922 vs 0,5730) a je ~11,6×
-   rychlejší než CF003 a ~0,96× rychlejší než CF002 (3,30 vs 3,43 ms);
-   má nejmenší VRAM (0,22 GB) a checkpoint (5,46 MB). Je to rychlostní/edge
-   kandidát, ne kvalitní leader.
-3. **CF002** je druhý YOLO kandidát, ale v tomto měření je pod CF001 na
-   mAP@0.5, mAP@0.5:0.95, P i latenci a pod CF003 na všech kvalitních
-   metrikách; není rychlejší než CF001. Není doložená výhoda, která by
-   ospořečila jeho místo mezi finalisty.
-4. **P004/P005** jsou reprodukovatelné re-runy, ale jejich val výsledky
-   (mAP@0.5 0,4472 / 0,5459) jsou pod CF001/CF002/CF003; P005 je torchvision
-   reference, ne primární kandidát. P006 konvergoval špatně a není kandidát.
+CF001 is the practical default for real-time/edge UAV use. CF003 is only reasonable when the
+extra recall is worth the ~11.7× latency and ~26.7× checkpoint-size cost.
 
-## Zvažované kriteria
+## 3. Validation context (why the earlier recommendation changed)
 
-- **Recall / false negatives:** CF003 R 0,7995 a 744 FN; CF001 R 0,6119 a
-  1 440 FN; CF002 R 0,6105 a 1 445 FN. CF003 má výrazně nejnižší FN.
-- **Precision / false positives:** CF001 P 0,5922 a 1 563 FP; CF002 0,5730 a
-  1 688 FP; CF003 0,5671 a 2 264 FP. CF001 má nejvyšší P a nejméně FP;
-  CF003 za to přichází na úkor recallu.
-- **Robustnost na FLIR/TPD:** dataset je termální `person_combined`; RGB/LLVIP
-  nejsou v trénování/evaluaci. Rozdíly mezi architekturami nelze přičíst
-  k datové robustnosti bez oddělených FLIR/TPD experimentů.
-- **Rychlost / paměť:** CF001 3,30 ms / 128,02 FPS / 0,22 GB / 5,46 MB;
-  CF002 3,43 ms / 122,94 FPS / 0,25 GB / 5,51 MB; CF003 38,24 ms / 51,2 FPS /
-  0,34 GB / 145,7 MB. CF001 je nejrychlejší a nejmenší; CF003 je ~11,6×
-  pomalejší a ~27× větší než CF001.
-- **Reprodukovatelnost:** všechny mají seed 42, fixovanou config, SHA256
-  checkpointů a JSON/historii; CF001/CF002 používají override konfigurace se
-  stejnými parametry jako base configy. CF003 má 20 historických epok a
-  nezávislou evaluaci.
-- **Licence:** YOLO26n/YOLO11n pod Ultralytics AGPL-3.0 (komerční použití
-  vyžaduje posouzení/licenci); RetinaNet z torchvision má vlastní licence
-  (kód BSD-3-Clause, váhy je nutné ověřit). To je rozhodovací kritérium pro
-  produkční nasazení.
+| Metric | CF001 val | CF003 val | CF001 − CF003 |
+|---|---:|---:|---:|
+| mAP50:95 | 0.285946 | **0.380463** | −0.094517 |
+| mAP50 | 0.598394 | **0.757766** | −0.159372 |
+| mAP75 | 0.229650 | **0.335067** | −0.105417 |
+| Precision | **0.592225** | 0.567113 | +0.025113 |
+| Recall | 0.611860 | **0.799461** | −0.187601 |
+| F1 | 0.601883 | **0.663535** | −0.061652 |
+| TP/FP/FN | 2 270/1 563/1 440 | **2 966/2 264/744** | −696/−701/+696 |
 
-## Omezení volby
+CF003 was much stronger on validation. On the final test, CF001 is stronger on 5 of 6 quality
+metrics and faster/smaller. The val lead did not transfer. The test source mix is more
+FLIR-balanced than val (46.3% vs 36.3% FLIR), which is a plausible contributor; the data do not
+identify a single cause. This is exactly why the final test, not val, decides the closure.
 
-- Výběr je pouze na **val**; test split zůstává nedotčený a bude samostatný
-  krok po schválení finalistů.
-- 20 epok je maximální rozpočet; CF001 early stop po 14, CF002/CF003
-  běžely 20 epok bez early stoppingu.
-- P/R/F1 v `evaluate_model.py` jsou na prahu 0,25 a IoU 0,5; mAP používá
-  nižší průchod predikcí (0,001) pro celý rozsah. To je explicitní metodika,
-  ne skrytý rozdíl.
-- CF001/CF002 používají name-specific override konfigurace; obsahově jde o
-  stejné parametry jako base configy, ale hash se liší. P004/P005 re-runy mají
-  podobnou poznámku k override.
-- CF002 není rychlejší než CF001; pokud by příští měření ukázalo opačně,
-  je třeba opravit měření/provoz, ne dosazovat očekávání.
-- CF003 interní validace a nezávislá evaluace se liší (runner `max_det=100`
-  a odlišný koordinační/preprocessing režim); finální čísla ber z
-  `cf003_retinanet_r50_fpn_eval.json`, ne z tréninkové historie.
-- CF003 je ~11,6× pomalejší a ~27× větší než CF001; pro real-time UAV nasazení
-  je třeba explicitně zvážit hardware/batch, ne jen mAP.
+## 4. Why CF001
 
-## Následující krok
+1. **Final-test quality:** higher mAP50:95, mAP50, mAP75, Precision and F1; only Recall is lower.
+2. **Cost:** 3.24 ms vs 38.06 ms, 134.31 vs 51.16 FPS, 0.24 vs 0.34 GB VRAM, 1,763.1 vs 2,161.7 MB
+   RSS, 2.53M vs 36.35M params, 5.46 MB vs 145.73 MB checkpoint.
+3. **FP burden:** 2,056 FP vs 3,679 FP. For a real-time/edge system, 1,623 fewer FP per 2,154
+   images is operationally meaningful.
+4. **Recall trade-off:** CF001 has 2,022 FN vs 1,654 FN. If missed persons are unacceptable, CF003
+   is a targeted fallback/second opinion, not a silent replacement.
+5. **Deployment fit:** CF001 is a better fit for low-latency, memory-constrained UAV hardware.
+   CF003 is better suited to offline/high-compute or budgeted re-checks.
 
-1. Finalisté: **CF003 + CF001**. CF002 zůstává jako architekturní kontrola.
-2. Po schválení finalistů jednou provést test split a zapsat výsledky do
-   `PHASE2_REPORT.md` a `EXPERIMENTS.md`.
-3. Pro produkci ověřit licence konkrétních vah (Ultralytics AGPL; torchvision
-   RetinaNet weights) a rozhodnout, zda kvalita (CF003), nebo rychlost
-   (CF001) je priorita.
-4. Případně přidat oddělené FLIR/TPD robustnostní experimenty; aktuální
-   výběr platí pro `person_combined` val.
+## 5. Why CF003 is not the primary model
+
+- CF003 wins Recall (0.697789 vs 0.630550) and TP (3,819 vs 3,451), but loses Precision
+  (0.509336 vs 0.626657) and F1 (0.588852 vs 0.628597).
+- It is ~11.7× slower and ~26.7× larger in checkpoint bytes; params are ~14.35× higher.
+- Its val lead did not transfer; its test metrics are much lower than its val metrics.
+- It is not a drop-in real-time replacement. Use it only as a recall-oriented fallback/second
+  opinion or a budgeted two-tier exception.
+
+## 6. CF002 and non-finalists
+
+CF002 (YOLO11n) is a confirmatory control: val mAP50 0.581321, mAP 0.276530, P 0.572981,
+R 0.610509, F1 0.591147; no final test. It is not a demonstrated advantage over CF001 and is
+not a finalist.
+
+P001–P003 are 5-epoch pilots; P004/P005 are 5-epoch corrected reruns; P006 is a 320-px weak/
+negative control. None is a finalist. P004/P005 reruns have checkpoints and valid P/R, but remain
+below the CF finalists. P004-old has NaN P/R/F1 and no checkpoint; P005-old has metrics but no
+checkpoint. Old clipped CF003 is a historical error, not a candidate.
+
+## 7. Comparability and methodology
+
+- **Not directly comparable:** P000 (1-epoch smoke), P001–P003/P004/P005 (5 epochs), P006
+  (320 px), and the 20-epoch CF runs. The 5-epoch pilots/reruns are comparable to each other,
+  not to the 20-epoch CF runs.
+- **Val vs test:** different splits and source mixes. Test is authoritative for this closure;
+  val is for development/validation. Do not select on val alone.
+- **mAP thresholds:** CF001 uses a low-confidence pass (0.001) for mAP; CF003 uses the model
+  default (0.05). P/R/F1 use score 0.25 / IoU 0.5 for both. mAP thresholds are
+  model/framework-specific; P/R/F1 are the common operating point. This is a documented
+  methodological difference, not a hidden one.
+- **CF003 internal history:** `max_det=100` and a different coordinate/preprocessing mode; the
+  independent final JSON is authoritative. CF001 is a bit-exact control vs PHASE 2.4.1.
+- **GT parity:** CF001/CF003 use identical unclipped GT (5,473 boxes); the old clipped CF003
+  row is invalid. `PASS_GT_PARITY` confirms 0 differences and 0 independent label mismatches.
+
+## 8. Known limits of this selection
+
+- Single dataset (`person_combined`), thermal-only, single class; no RGB/LLVIP, no multi-class,
+  no deployment benchmark.
+- No confidence intervals, repeated seeds or per-stratum test rates. The comparison is
+  deterministic given the artifacts, not a statistical significance test.
+- CF001 is lower on Recall and has more FN; CF003 is lower on Precision/F1 and much larger/
+  slower. The choice depends on the operational cost of FP vs FN.
+- No occlusion masks; edge/occlusion is a proxy. 1,079 test GT boxes/660 images are partially
+  outside frame; GT retains them, predictions clip.
+- CF003 internal training history differs from the independent eval; do not mix numbers.
+- The old clipped CF003 result must not be quoted as current performance.
+
+## 9. Recommended use
+
+- **Default:** CF001 for streaming/real-time/edge UAV inference.
+- **Exception:** CF003 for a small, budgeted number of high-cost re-checks or recall-sensitive
+  review when the extra recall is worth the latency/size cost.
+- **Do not** run both as co-equal primary models without an explicit two-tier budget and a
+  defined handoff/agreement rule.
+- **Future work:** separate FLIR/TPD robustness analysis, occlusion masks, repeated seeds,
+  per-stratum test analysis, deployment benchmark, and a documented FP/FN cost model.
+
+## 10. Next step
+
+1. Use CF001 as the primary model in PHASE 3 materials; show CF003 as a recall fallback.
+2. Keep the old clipped CF003 row only in the “historical error” section.
+3. If a production decision is later required, re-run the FP/FN cost model and deployment
+   benchmark; do not change the PHASE 2 conclusion without a new approved evaluation.

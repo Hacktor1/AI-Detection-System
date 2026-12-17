@@ -5,8 +5,13 @@ snímkách a videu**. Toto je výzkumný/porovnávací systém, ne finální
 produkt ani deploy na hardwaru.
 
 **Stav:** PHASE 2.2 experimenty byly dohrané a PHASE 2.3 byl proveden jako
-konečný audit, validace a synchronizace s GitHubem. Nejsou zde finální
-testovací evaluace ani produkční nasazení. Testovací split zůstává nedotčený.
+konečný audit, validace a synchronizace s GitHubem. **PHASE 2.5** zaklade
+výzkumnou část: PHASE 2.4.2 je ověřená (`PASS_GT_PARITY`), finální testovací
+srovnání je hotové, existuje `PHASE2_FINAL_REPORT.md`, `PHASE3_HANDOFF.md`
+a grafy v `docs/research/figures/phase2_final/`. CF001 je primární model,
+CF003 je recall-oriented fallback. **PHASE 3 (prezentační web) nebyla zahájena.**
+Závěrečný commit/CI/backup je v `docs/research/PHASE2_CLOSURE_STATUS.md`.
+Produkční nasazení není.
 
 ## Co systém dělá
 
@@ -28,8 +33,10 @@ testovací evaluace ani produkční nasazení. Testovací split zůstává nedot
   oddělené pod `data/datasets/non_thermal/`.
 - AI navrhuje detekce, které následně vyhodnotí člověk — systém sám nerozhoduje
   o ochraně osoby.
-- Nejsou zde žádné finální testovací metriky; testovací split je pouze
-  referenční a měl by být použit až po samostatném schválení.
+- **FINÁLNÍ TESTOVACÍ METRIKY JSOU** v `docs/research/PHASE2_FINAL_REPORT.md`
+  (PHASE 2.4.2, 2,154 images / 5,473 boxes, parity-correct). Testovací split
+  už nebyl použit k ladění a další evaluaci neprovádím; produkční nasazení
+  není.
 
 ## Struktura repozitáře
 
@@ -328,7 +335,8 @@ záznamy s výhradou — viz [docs/HISTORICAL_RESULTS.md](docs/HISTORICAL_RESULT
 
 ## Otevřené úkoly
 
-1. Finální testovací evaluace až po samostatném schválení; žádné ladění na test.
+1. PHASE 3 (prezentační web) **nebyla zahájena**; po schválení navrhnout a zrealizovat
+   prezentaci podle `PHASE3_HANDOFF.md`. Žádný inference/deploy scope.
 2. Revize jednoho duplicitního boxu v `test/flir_adas__FLIR_09055_PreviewData.txt`
    (zatím zachovaná, nesmazaná).
 3. Archivace/chytrá evidence chybějících CF001/CF002/CF003 train logů/results.csv.

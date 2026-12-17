@@ -322,27 +322,27 @@ Reprodukce:
   --viz-dir experiments/visualizations/cf003_retinanet_r50_fpn
 ```
 
-#### Finální výběr (max. 2 finalisté)
+#### Finální výběr po PHASE 2.4.2 / PHASE 2.5
 
-- **CF003 — primární kandidát podle kvality/recallu.** Nejvyšší val
-  mAP@0.5 (0,7578), mAP (0,3805), mAP@0.75 (0,3351), R (0,7995) a F1
-  (0,6635); P (0,5671) je nižší než u CF001, ale F1/recall výrazně vyšší.
-  Cena: 38,24 ms, 51,19 FPS, 0,34 GB, 145,7 MB checkpoint.
-- **CF001 — rychlostní/edge kandidát.** mAP@0.5 0,5984, mAP 0,2860,
-  P 0,5922, R 0,6119, F1 0,6019; 3,30 ms, 128,02 FPS, 0,22 GB, 5,46 MB.
-  Je ~11,6× rychlejší a ~27× menší než CF003, ale o ~27 procentních bodů
-  nižší mAP@0.5.
-- **CF002 — odstraněn z finalistů.** Má 0,5813 mAP@0.5 / 0,2765 mAP /
-  0,5730 P / 0,6105 R / 0,5912 F1, ale je v tomto měření druhá za CF001 i
-  za CF003; není rychlejší než CF001 a nepřidává doloženou výhodu.
+**CF001 (YOLO26n) je primární model; CF003 (RetinaNet R50-FPN-v2) je recall-oriented
+fallback / second opinion, ne co-equal primary.** PHASE 2.4.2 final test (2,154 images, identical
+unclipped GT, 5,473 boxes) gives:
 
-Rozhodovací kompromis: **CF003 pro přesnost/recall, CF001 pro real-time/edge**.
-Pokud cíl UAV běží na 30 FPS a toleruje nižší mAP, CF001; pokud prioritou je
-detectovat co nejvíce osob (i za cenu latency), CF003. CF002 zůstává jako
-architekturní kontrola, ne finalist.
+| Model | mAP50:95 | mAP50 | mAP75 | P | R | F1 | TP/FP/FN |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| CF001 | **0.307842** | **0.634483** | **0.263477** | **0.626657** | 0.630550 | **0.628597** | 3 451/2 056/2 022 |
+| CF003 | 0.278037 | 0.615945 | 0.210116 | 0.509336 | **0.697789** | 0.588852 | **3 819**/3 679/**1 654** |
 
-Test split zůstává nedotčený; finální testovací evaluace finalistů je
-samostatný krok po schválení výběru. PHASE 2.2 (re-runy, smoke testy,
-CF001–CF003 a výběr) je dokončen; PHASE 2.3 byla provedena jako audit,
-validace a synchronizace. Otevřené zůstávají finální testovací evaluace,
-produkční nasazení a licence/hardware review.
+CF001 wins 5 of 6 quality metrics and is much faster/smaller (3.24 vs 38.06 ms; 134.31 vs
+51.16 FPS; 5.46 MB vs 145.73 MB checkpoint). CF003 wins Recall/TP but has 1,623 more FP.
+CF001 is the default real-time/edge choice; CF003 is a budgeted recall fallback/second opinion.
+A two-tier use is defensible, but not both as co-equal primaries. CF002 remains a control.
+
+The old clipped CF003 row (0.371361/0.748673/0.316370/0.568285/0.778549/0.657004;
+4,261/3,237/1,212) is invalid for comparison (660 images / 1,079 boxes / 320.0 px GT diff).
+The diagnostic CF001-clipped row is historical context only. Full details and hashes are in
+`PHASE2_FINAL_REPORT.md` and `MODEL_SELECTION.md`.
+
+Test split was not used before PHASE 2.4.2; the final test evaluation is now complete and is
+not re-run. PHASE 2.2/2.3 history remains as documented. Open items are production deployment,
+licence/hardware review and PHASE 3 (not started).

@@ -427,10 +427,38 @@ Phase 2.2:
   kompletní suite. 6 grafů a 10 contact sheetů (TP/FP/FN/small-distant/
   edge-occluded/difficult background) jsou z val; `cf003_last_check` je
   neoficiální sanity check.
-- **Finální výběr:** CF003 (kvalita/recall) + CF001 (rychlost/edge);
-  CF002 je architekturní kontrola, ne finalist.
-- **Otevřené:** finální testovací evaluace, produkční nasazení, licence/
-  hardware review, archivace chybějících CF logů a případné CI rozšíření.
+- **Finální výběr:** PHASE 2.4.2 final test dává **CF001 jako primární model** (vyhrává
+  5/6 kvalitních metrik a je mnohem rychlejší/menší) a **CF003 jako recall-oriented
+  fallback/second opinion** (vyhrává Recall/TP, ale má 1 623 více FP). CF002 je architekturní
+  kontrola, ne finalist. Původní doporučení CF003 jako primárního kandidáta bylo postaveno
+  na val a neodpovídá finálnímu testu.
+- **Otevřené:** produkční nasazení, licence/hardware review, archivace chybějících CF logů
+  a případné CI rozšíření. PHASE 3 (prezentační web) nebyla zahájena.
+
+### 9.7 Phase 2.4.2 / 2.5 — finální test a GT parity
+
+PHASE 2.4.2 opravila torchvision GT path, který clipoval částečně mimoobrazové boxy. Nový
+validator dává `PASS_GT_PARITY`: 0 rozdílů mezi CF001/CF003 GT, 5 473 boxů u každého, 0
+nezávislých label mismatchů; historický clipped CF003 má 660 obrázků / 1 079 boxů /
+320,0 px max rozdíl. Starý clipped CF003 je pouze historická chyba.
+
+| Model | GT | mAP50:95 | mAP50 | mAP75 | P | R | F1 | TP/FP/FN |
+|---|---|---|---:|---:|---:|---:|---:|---:|
+| CF001 | unclipped (control) | 0.307842 | 0.634483 | 0.263477 | 0.626657 | 0.630550 | 0.628597 | 3 451/2 056/2 022 |
+| CF003 | unclipped (corrected) | 0.278037 | 0.615945 | 0.210116 | 0.509336 | 0.697789 | 0.588852 | 3 819/3 679/1 654 |
+| CF003 | clipped (invalid/historical) | 0.371361 | 0.748673 | 0.316370 | 0.568285 | 0.778549 | 0.657004 | 4 261/3 237/1 212 |
+| CF001 | clipped (diagnostic only) | 0.371531 | 0.726201 | 0.335077 | 0.680407 | 0.684634 | 0.682514 | 3 747/1 760/1 726 |
+
+CF001 − CF003 na novém testu: mAP50:95 +0.029805, mAP50 +0.018537, mAP75 +0.053361,
+P +0.117321, R −0.067239, F1 +0.039745; TP −368, FP −1 623, FN +368. CF001 je primární,
+CF003 recall fallback. CF001 zval na test zlepšuje všech 6 metrik; CF003 naopak všech 6
+klesá. Test má víc FLIR podílu (46,3 %) než val (36,3 %), což je plausibility, ne důkaz příčiny.
+
+Final test hashes: CF001 metrics `4f463c29257d50436395a17e987fbb192e736eebc2a6605144a7260ac8dd9625`,
+CF003 metrics `1dfdd5839f69aed91c6e9b11dedc9e2c985a6b121518ab2433e051226f49c5ad`,
+validator JSON `24e35b7ead5eaec227461bdffc6dbb43e51ed5f84549873409006ddb2d058dec`.
+Full report: `PHASE2_FINAL_REPORT.md`; selection: `MODEL_SELECTION.md`; figures:
+`docs/research/figures/phase2_final/`.
 
 ## 8. Výstupy
 
