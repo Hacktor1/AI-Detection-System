@@ -416,9 +416,16 @@ def evaluate(
         payload = torch.load(weights, map_location="cpu")
         state = payload.get("state_dict", payload) if isinstance(payload, dict) else payload
         model.load_state_dict(state)
-        device_obj = torch.device(
-            "cpu" if str(device).lower() == "cpu" or not torch.cuda.is_available() else device
-        )
+        device_arg = str(device).lower()
+        # "0" is a valid Ultralytics device string but not a torch.device string.
+        if device_arg in {"0", "cuda", "gpu"} and torch.cuda.is_available():
+            device_obj = torch.device("cuda:0")
+        elif device_arg == "0":
+            device_obj = torch.device("cpu")
+        else:
+            device_obj = torch.device(
+                "cpu" if device_arg == "cpu" or not torch.cuda.is_available() else device_arg
+            )
         model.to(device_obj).eval()
         ds = YOLOImageDataset(split, imgsz=imgsz, augment=False)
         ds.records = records
