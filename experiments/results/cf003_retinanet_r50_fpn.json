@@ -1,0 +1,511 @@
+{
+  "experiment": "cf003_retinanet_r50_fpn",
+  "impl": "torchvision",
+  "config_file": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/experiments/configs/cf_retinanet_r50_fpn_long_override.yaml",
+  "config_sha256": "b86221e155fd9377c8d9dd43a32daf59a684e589e3eca8215c72646208b04892",
+  "git_commit": "c1a95caa2e745b358fb86a0a591b80c6a8bb1ed3",
+  "dataset_lists_sha256": "af213ecfa329e638a0d8ac4ce4279459cf8579c840980c6e2ab40f4e45a2e855",
+  "initial_weights": {
+    "model": "retinanet_resnet50_fpn_v2",
+    "weights": null,
+    "weights_backbone": "DEFAULT (COCO)",
+    "num_classes": 2
+  },
+  "validation": {
+    "split": "val",
+    "list": "data/datasets/splits/lists/person_combined/val.txt",
+    "imgsz": 640,
+    "batch": 2,
+    "metric": "torchmetrics MeanAveragePrecision (bbox, max_det=100)",
+    "precision_recall": "greedy matching at score >= 0.25, IoU >= 0.5, one class (label 1)"
+  },
+  "config": {
+    "name": "cf003_retinanet_r50_fpn",
+    "impl": "torchvision",
+    "model": "retinanet_resnet50_fpn_v2",
+    "num_classes": 2,
+    "data": "data/datasets/derived/person_combined/dataset.yaml",
+    "epochs": 20,
+    "batch": 2,
+    "imgsz": 640,
+    "device": 0,
+    "seed": 42,
+    "optimizer": "sgd",
+    "lr0": 0.001,
+    "weight_decay": 0.0005,
+    "pretrained": true,
+    "amp": true,
+    "project": "runs/experiments",
+    "workers": 4,
+    "exist_ok": true,
+    "patience": 10
+  },
+  "started_at": "2026-12-17T10:34:32+0100",
+  "platform": "Linux-7.3.6-17-omarchy-x86_64-with-glibc2.44",
+  "status": "ok",
+  "limit_batches": null,
+  "patience": 10,
+  "env": {
+    "torch": "2.14.0+cu126",
+    "torchvision": "0.29.0+cu126",
+    "cuda_available": true,
+    "cuda_device": "NVIDIA GeForce RTX 3070 Ti",
+    "device": "cuda"
+  },
+  "checkpoint_best": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/runs/experiments/cf003_retinanet_r50_fpn/weights/best.pt",
+  "checkpoint_last": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/runs/experiments/cf003_retinanet_r50_fpn/weights/last.pt",
+  "checkpoints": {
+    "best.pt": {
+      "path": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/runs/experiments/cf003_retinanet_r50_fpn/weights/best.pt",
+      "bytes": 145731355,
+      "sha256": "1725e16aa4a73b53eda4cb5d8edcba7eb0b984970becaf59a5689bea5ad506f0"
+    },
+    "last.pt": {
+      "path": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/runs/experiments/cf003_retinanet_r50_fpn/weights/last.pt",
+      "bytes": 145731355,
+      "sha256": "0ab0230010f4f8bb31b2bdfdbeed93f7a7575f3644ad61aebdd6160487ce2bf1"
+    }
+  },
+  "best_epoch": 20,
+  "best_metrics": {
+    "map": 0.27121761441230774,
+    "map_50": 0.5962623953819275,
+    "map_75": 0.21133585274219513,
+    "precision": 0.4977055449330784,
+    "recall": 0.7016172506738545,
+    "f1": 0.5823266219239375,
+    "tp": 2603,
+    "fp": 2627,
+    "fn": 1107,
+    "score_threshold": 0.25,
+    "iou_threshold": 0.5
+  },
+  "early_stopped": false,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.8871481178892643,
+      "iterations": 4747,
+      "seconds": 598.7,
+      "val": {
+        "map": 0.06644556671380997,
+        "map_50": 0.20655551552772522,
+        "map_75": 0.021575598046183586,
+        "precision": 0.22609561752988047,
+        "recall": 0.36711590296495955,
+        "f1": 0.2798438463118964,
+        "tp": 1362,
+        "fp": 4662,
+        "fn": 2348,
+        "score_threshold": 0.25,
+        "iou_threshold": 0.5
+      }
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.6416932030321768,
+      "iterations": 4747,
+      "seconds": 493.7,
+      "val": {
+        "map": 0.13312867283821106,
+        "map_50": 0.3635171949863434,
+        "map_75": 0.05710100382566452,
+        "precision": 0.3221532785510649,
+        "recall": 0.517789757412399,
+        "f1": 0.39718804920913886,
+        "tp": 1921,
+        "fp": 4042,
+        "fn": 1789,
+        "score_threshold": 0.25,
+        "iou_threshold": 0.5
+      }
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.5743021390412403,
+      "iterations": 4747,
+      "seconds": 479.8,
+      "val": {
+        "map": 0.13348208367824554,
+        "map_50": 0.37356147170066833,
+        "map_75": 0.05501280725002289,
+        "precision": 0.3670653173873045,
+        "recall": 0.5377358490566038,
+        "f1": 0.43630399125205027,
+        "tp": 1995,
+        "fp": 3440,
+        "fn": 1715,
+        "score_threshold": 0.25,
+        "iou_threshold": 0.5
+      }
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.5291538098908914,
+      "iterations": 4747,
+      "seconds": 478.8,
+      "val": {
+        "map": 0.16239231824874878,
+        "map_50": 0.41817954182624817,
+        "map_75": 0.09187992662191391,
+        "precision": 0.3453225540339878,
+        "recall": 0.5641509433962264,
+        "f1": 0.4284106028042166,
+        "tp": 2093,
+        "fp": 3968,
+        "fn": 1617,
+        "score_threshold": 0.25,
+        "iou_threshold": 0.5
+      }
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.49787830296378643,
+      "iterations": 4747,
+      "seconds": 478.1,
+      "val": {
+        "map": 0.1925186812877655,
+        "map_50": 0.4791373610496521,
+        "map_75": 0.11404894292354584,
+        "precision": 0.32217627293874385,
+        "recall": 0.6719676549865229,
+        "f1": 0.4355345911949685,
+        "tp": 2493,
+        "fp": 5245,
+        "fn": 1217,
+        "score_threshold": 0.25,
+        "iou_threshold": 0.5
+      }
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.4665383152595997,
+      "iterations": 4747,
+      "seconds": 477.8,
+      "val": {
+        "map": 0.20610177516937256,
+        "map_50": 0.5096874833106995,
+        "map_75": 0.12389575690031052,
+        "precision": 0.3734827264239029,
+        "recall": 0.6469002695417789,
+        "f1": 0.47355958958168903,
+        "tp": 2400,
+        "fp": 4026,
+        "fn": 1310,
+        "score_threshold": 0.25,
+        "iou_threshold": 0.5
+      }
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.4374928257696353,
+      "iterations": 4747,
+      "seconds": 477.8,
+      "val": {
+        "map": 0.20129840075969696,
+        "map_50": 0.49094051122665405,
+        "map_75": 0.11656926572322845,
+        "precision": 0.4026704146170063,
+        "recall": 0.6177897574123989,
+        "f1": 0.4875558391831525,
+        "tp": 2292,
+        "fp": 3400,
+        "fn": 1418,
+        "score_threshold": 0.25,
+        "iou_threshold": 0.5
+      }
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.4152785627239844,
+      "iterations": 4747,
+      "seconds": 477.0,
+      "val": {
+        "map": 0.222569078207016,
+        "map_50": 0.524398922920227,
+        "map_75": 0.14768768846988678,
+        "precision": 0.46016983420946217,
+        "recall": 0.613477088948787,
+        "f1": 0.5258780036968576,
+        "tp": 2276,
+        "fp": 2670,
+        "fn": 1434,
+        "score_threshold": 0.25,
+        "iou_threshold": 0.5
+      }
+    },
+    {
+      "epoch": 9,
+      "train_loss": 0.3937946564027632,
+      "iterations": 4747,
+      "seconds": 477.0,
+      "val": {
+        "map": 0.22925512492656708,
+        "map_50": 0.5395801067352295,
+        "map_75": 0.16065509617328644,
+        "precision": 0.4227991746905089,
+        "recall": 0.6628032345013477,
+        "f1": 0.5162712576107495,
+        "tp": 2459,
+        "fp": 3357,
+        "fn": 1251,
+        "score_threshold": 0.25,
+        "iou_threshold": 0.5
+      }
+    },
+    {
+      "epoch": 10,
+      "train_loss": 0.3733094278459859,
+      "iterations": 4747,
+      "seconds": 477.7,
+      "val": {
+        "map": 0.2266327440738678,
+        "map_50": 0.5508038997650146,
+        "map_75": 0.13752709329128265,
+        "precision": 0.37720448914152455,
+        "recall": 0.6975741239892184,
+        "f1": 0.48964147195156565,
+        "tp": 2588,
+        "fp": 4273,
+        "fn": 1122,
+        "score_threshold": 0.25,
+        "iou_threshold": 0.5
+      }
+    },
+    {
+      "epoch": 11,
+      "train_loss": 0.35437607034036206,
+      "iterations": 4747,
+      "seconds": 477.6,
+      "val": {
+        "map": 0.25300872325897217,
+        "map_50": 0.5882176756858826,
+        "map_75": 0.17901453375816345,
+        "precision": 0.4406169665809769,
+        "recall": 0.6929919137466307,
+        "f1": 0.5387113672079622,
+        "tp": 2571,
+        "fp": 3264,
+        "fn": 1139,
+        "score_threshold": 0.25,
+        "iou_threshold": 0.5
+      }
+    },
+    {
+      "epoch": 12,
+      "train_loss": 0.362910431337036,
+      "iterations": 4747,
+      "seconds": 484.9,
+      "val": {
+        "map": 0.19098374247550964,
+        "map_50": 0.47521188855171204,
+        "map_75": 0.11457335948944092,
+        "precision": 0.440031458906803,
+        "recall": 0.6032345013477088,
+        "f1": 0.5088676671214188,
+        "tp": 2238,
+        "fp": 2848,
+        "fn": 1472,
+        "score_threshold": 0.25,
+        "iou_threshold": 0.5
+      }
+    },
+    {
+      "epoch": 13,
+      "train_loss": 0.34917988874859024,
+      "iterations": 4747,
+      "seconds": 491.6,
+      "val": {
+        "map": 0.2441462129354477,
+        "map_50": 0.565411388874054,
+        "map_75": 0.1669769138097763,
+        "precision": 0.43449671219018715,
+        "recall": 0.6946091644204851,
+        "f1": 0.5345918473187429,
+        "tp": 2577,
+        "fp": 3354,
+        "fn": 1133,
+        "score_threshold": 0.25,
+        "iou_threshold": 0.5
+      }
+    },
+    {
+      "epoch": 14,
+      "train_loss": 0.329326433896265,
+      "iterations": 4747,
+      "seconds": 479.0,
+      "val": {
+        "map": 0.23085743188858032,
+        "map_50": 0.5506073832511902,
+        "map_75": 0.15054376423358917,
+        "precision": 0.4538630538264372,
+        "recall": 0.6681940700808625,
+        "f1": 0.5405582206716092,
+        "tp": 2479,
+        "fp": 2983,
+        "fn": 1231,
+        "score_threshold": 0.25,
+        "iou_threshold": 0.5
+      }
+    },
+    {
+      "epoch": 15,
+      "train_loss": 0.2729872427592239,
+      "iterations": 4747,
+      "seconds": 481.2,
+      "val": {
+        "map": 0.26823586225509644,
+        "map_50": 0.5993679165840149,
+        "map_75": 0.2058601826429367,
+        "precision": 0.48195211786372005,
+        "recall": 0.7053908355795149,
+        "f1": 0.5726477024070022,
+        "tp": 2617,
+        "fp": 2813,
+        "fn": 1093,
+        "score_threshold": 0.25,
+        "iou_threshold": 0.5
+      }
+    },
+    {
+      "epoch": 16,
+      "train_loss": 0.2579997118100257,
+      "iterations": 4747,
+      "seconds": 491.5,
+      "val": {
+        "map": 0.2705836594104767,
+        "map_50": 0.5958344340324402,
+        "map_75": 0.21437622606754303,
+        "precision": 0.4956240487062405,
+        "recall": 0.7021563342318059,
+        "f1": 0.5810840954717822,
+        "tp": 2605,
+        "fp": 2651,
+        "fn": 1105,
+        "score_threshold": 0.25,
+        "iou_threshold": 0.5
+      }
+    },
+    {
+      "epoch": 17,
+      "train_loss": 0.24776750213309828,
+      "iterations": 4747,
+      "seconds": 489.8,
+      "val": {
+        "map": 0.2696802616119385,
+        "map_50": 0.5947258472442627,
+        "map_75": 0.21482564508914948,
+        "precision": 0.5200567260940032,
+        "recall": 0.6919137466307278,
+        "f1": 0.5938006014341892,
+        "tp": 2567,
+        "fp": 2369,
+        "fn": 1143,
+        "score_threshold": 0.25,
+        "iou_threshold": 0.5
+      }
+    },
+    {
+      "epoch": 18,
+      "train_loss": 0.2411976654312216,
+      "iterations": 4747,
+      "seconds": 492.0,
+      "val": {
+        "map": 0.2611229717731476,
+        "map_50": 0.581454873085022,
+        "map_75": 0.19682523608207703,
+        "precision": 0.5035756853396901,
+        "recall": 0.683288409703504,
+        "f1": 0.5798261665141812,
+        "tp": 2535,
+        "fp": 2499,
+        "fn": 1175,
+        "score_threshold": 0.25,
+        "iou_threshold": 0.5
+      }
+    },
+    {
+      "epoch": 19,
+      "train_loss": 0.23310492051779325,
+      "iterations": 4747,
+      "seconds": 490.5,
+      "val": {
+        "map": 0.268413245677948,
+        "map_50": 0.5885940790176392,
+        "map_75": 0.2138710618019104,
+        "precision": 0.5056179775280899,
+        "recall": 0.6913746630727763,
+        "f1": 0.5840828873961061,
+        "tp": 2565,
+        "fp": 2508,
+        "fn": 1145,
+        "score_threshold": 0.25,
+        "iou_threshold": 0.5
+      }
+    },
+    {
+      "epoch": 20,
+      "train_loss": 0.23128157404881858,
+      "iterations": 4747,
+      "seconds": 492.4,
+      "val": {
+        "map": 0.27121761441230774,
+        "map_50": 0.5962623953819275,
+        "map_75": 0.21133585274219513,
+        "precision": 0.4977055449330784,
+        "recall": 0.7016172506738545,
+        "f1": 0.5823266219239375,
+        "tp": 2603,
+        "fp": 2627,
+        "fn": 1107,
+        "score_threshold": 0.25,
+        "iou_threshold": 0.5
+      }
+    }
+  ],
+  "final_metrics": {
+    "map": 0.27121761441230774,
+    "map_50": 0.5962623953819275,
+    "map_75": 0.21133585274219513,
+    "precision": 0.4977055449330784,
+    "recall": 0.7016172506738545,
+    "f1": 0.5823266219239375,
+    "tp": 2603,
+    "fp": 2627,
+    "fn": 1107,
+    "score_threshold": 0.25,
+    "iou_threshold": 0.5
+  },
+  "wall_time_s": 9793.7,
+  "vram_peak_gb": 1.8,
+  "save_dir": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/runs/experiments/cf003_retinanet_r50_fpn",
+  "checkpoint_dir": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/runs/experiments/cf003_retinanet_r50_fpn/weights",
+  "epochs_completed": 20,
+  "independent_validation": {
+    "json_file": "experiments/results/cf003_retinanet_r50_fpn_eval.json",
+    "status": "ok",
+    "split": "val",
+    "weights_sha256": "1725e16aa4a73b53eda4cb5d8edcba7eb0b984970becaf59a5689bea5ad506f0",
+    "metrics": {
+      "map": 0.3804631233215332,
+      "map_50": 0.757765531539917,
+      "map_75": 0.33506667613983154,
+      "precision": 0.567112810707457,
+      "recall": 0.7994609164420485,
+      "f1": 0.6635346756152126,
+      "tp": 2966,
+      "fp": 2264,
+      "fn": 744,
+      "score_threshold": 0.25,
+      "iou_threshold": 0.5,
+      "map_score_threshold": 0.001,
+      "pr_score_threshold": 0.25
+    },
+    "latency_mean_ms": 38.24,
+    "latency_p95_ms": 38.77,
+    "vram_peak_gb": 0.34,
+    "wall_time_s": 31.2,
+    "fps": 51.19,
+    "note": "Nezávislá evaluace plným val best.pt. Interní validační metriky runneru (max_det=100, odlišný koordinační/preprocessing režim) nejsou přímě srovnatelné; pro výběr používám nezávislou evaluaci."
+  }
+}

@@ -21,6 +21,107 @@
 Prázdné labelů jsou validní negativy (FLIR rámce bez osoby), ne chyba; validátor
 je hlásí, ale na seznam přidávání třídy je neovlivňují.
 
+### 1a. Audit Phase 2.1 — 29 582 vs. 31 759 person boxů
+
+Předchozí report `cbd80c6` uváděl 13 244 obrázků, 29 582 person boxů, 54 863
+všech boxů a 2 331 prázdných labelů. Aktuální report po `a55f3e9` uvádí
+13 244 obrázků, 31 759 person boxů, 59 525 všech boxů a 1 484 prázdných
+labelů. **Počet obrázků se nezměnil** (13 244; train/val/test 9 494/1 596/2 154
+zůstává), změnil se počet nalezených anotací.
+
+Příčina není re-split ani přidání obrázků, ale label lookup v původním
+`build_person`: starý kód hledal pouze `labels/<kanonický split>/<image>.txt`.
+Pro FLIR snímky přiřazené do kanonického val/test, které mají label ve
+zdrojovém train (a obdobně u TPD), kód label našel ne a počítal celý obrázek
+jako prázdný. Nový `find_label` hledá label ve všech zdrojových splitech.
+Tím se z 847 obrázků, které starý kód označil jako prázdné, staly obrázky s
+anotacemi. Odtud přesně:
+
+| Veličina | Staré (`cbd80c6`) | Nové (`a55f3e9`) | Diference |
+|---|---:|---:|---:|
+| Obrázky | 13 244 | 13 244 | 0 |
+| Person boxů | 29 582 | 31 759 | **+2 177** |
+| Všech boxů | 54 863 | 59 525 | +4 662 |
+| Ne-osobních boxů | 25 281 | 27 766 | +2 485 |
+| Prázdných labelů | 2 331 | 1 484 | −847 |
+
+847 obrázků, které starý kód počítal jako prázdné, nový najde s anotacemi;
+proto 2 331 − 847 = 1 484 skutečných prázdných labelů. Rozdíl všech boxů
+4 662 = 2 177 person + 2 485 ne-osobních. Obsah těchto 847 obrázků se
+tedy neměnil, jen se dopočítaly jejich label files, které starý lookup
+přeskočil. Content clustering z `a55f3e9` mění přiřazení/skladbu clusterů
+mezi splity, ne celkový počet anotací.
+
+Audit `combined` (5 tříd, stejný sadu obrázků jako `person_combined`, jiný
+pořádek seznamů): 13 244 obrázků, 59 525 boxů, 0 prázdných labelů, 0
+chybějících/orphan labelů, 0 chybných řádků. Pozorované třídy jsou 0–3
+(person/car/bicycle/dog); třída 4 (`other_vehicle`) v tomto snapshotu není
+přítomna. YAML uvádí `nc: 5`; chybějící třída není chyba, jen se v datech
+nevyskytuje. `combined` je full 5-class kontejner, `person_combined` je
+jednoklasová deriváta filtrovaná na třídu 0.
+
+### 1b. Clusterace, top clustery a leakage
+
+Klíčové vlastnosti aktuálního `person_combined`:
+
+- 6 902 clusterů, max. velikost 306 obrázků;
+- 6 186 clusterů jen z TPD, 665 jen z FLIR, 51 smíšených FLIR+TPD;
+- žádný cluster není rozdělen mezi splity (0 cross-split clusterů);
+- 0 přesných duplicit v derivátu (SHA-256); 8 TPD duplicit bylo odebráno
+  zdrojově a nejsou v žádném splitu;
+- 0 chybějících/orphan labelů; 31 759 boxů všech v `person_combined` je
+  třída 0, normalizované, s kladným w/h; 1 duplicitní přesný box v
+  `test/flir_adas__FLIR_09055_PreviewData.txt` (pozorování, ne zásah do
+  dat; rozhodnout, zda je to opravdová překrývající se anotace nebo duplikační artefakt);
+- 1 484 prázdných labelů: 1 074 train / 166 val / 244 test, vše FLIR; TPD
+  neobsahuje prázdné labeli; validátor je bere jako negativy.
+
+Největší clustery (velikost / person boxů / prázdné / split / zdroje):
+
+| Cluster | Obrázků | Boxů | Prázdné | Split | Zdroje |
+|---|---:|---:|---:|---|---|
+| 1 | 306 | 1 462 | 15 | test | 229 FLIR + 77 TPD |
+| 2 | 238 | 1 195 | 12 | train | 211 FLIR + 27 TPD |
+| 3 | 232 | 495 | 38 | train | 170 FLIR + 62 TPD |
+| 4 | 214 | 545 | 0 | train | 86 FLIR + 128 TPD |
+| 5 | 204 | 678 | 15 | train | 154 FLIR + 50 TPD |
+| 6 | 198 | 570 | 16 | test | 154 FLIR + 44 TPD |
+| 7 | 190 | 228 | 27 | train | 144 FLIR + 46 TPD |
+| 8 | 156 | 614 | 12 | train | 132 FLIR + 24 TPD |
+| 9 | 151 | 481 | 0 | train | 35 FLIR + 116 TPD |
+| 10 | 151 | 316 | 27 | train | 131 FLIR + 20 TPD |
+
+Největší cluster je testový řetěz/podmnožina s 229 FLIR a 77 TPD snímků
+(1 462 boxů, 15 prázdných); dva další velké train clustery jsou podobně
+smíšené. Nejsou to tedy „jiné datové domény“, ale velké sekvence/near-duplicitní
+shluky, které clustering správně drží ve jednom splitu.
+
+Leakage kontrola:
+
+- sousední FLIR id: 0 párů napříč splity;
+- TPD skupin podle `video-...-frame-...`/scene: 130 klíčů, 0 napříč splity;
+- cross-split pHash <= 4: 0 dvojic;
+- nejblížící se cross-split pHash má vzdálenost 6 (23 dvojic), pak 8;
+  prah 4 tedy není porušen, ale hranice není „ideální“;
+- 0 přesných SHA duplicit napříč splity.
+
+To je dobrý výsledek, ale **nedokazuje** absolutní absence sekvenčního/
+semantic leakage: pHash 8×8 DCT a id skupiny nezachytí všechny podobné scény,
+a FLIR id jsou frame indexy, ne originální sequence id. Před finálním testem
+doporučuji ruční revizi reprezentativních případů a/u úzkou kontrolu s nižším
+prahem; test zůstává nedotčený.
+
+Ověření:
+
+```bash
+.venv/bin/aidet validate-data --dataset data/datasets/derived/person_combined/dataset.yaml
+.venv/bin/aidet validate-data --dataset combined
+.venv/bin/python -m pytest -q
+```
+
+Obě validace PASS (13 244 obrázků; person 1 třída, combined 5 tříd).
+
+
 Rozdělení (kanonické, obsahově clustrované):
 
 | Split | Obrázky | Person boxů |

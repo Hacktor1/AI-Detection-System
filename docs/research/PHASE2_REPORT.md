@@ -1,8 +1,14 @@
 # PHASE 2 report — thermal person detection pilots
 
-Status: pilotní fáze dokončena pro P000–P006. Výsledky jsou omezené krátkým
-tréninkem (5 epok) a nejsou průkazem produkční kvality. Testovací split byl
-použit až na konec a k výběru hyperparametrů/modelu nebyl využit.
+Status: pilotní fáze P000–P006 je ověřena; výsledky jsou omezené krátkým
+tréninkem (5 epok) a nejsou průkazem produkční kvality. Testovací split
+zůstává nedotčený; pilotní běhy vyhodnocovaly val a test použije jednou po
+výběru finalistů.
+
+**Phase 2.1 (audit, reprodukovatelnost a potvrzovací experimenty) není
+dokončena** — audit a runner fixes jsou hotové, P004/P005 re-runy i smoke
+testy potvrzovacích konfigurací jsou dokončene; CF001–CF003, výběr finalistů
+a závěrečné předání ještě nejsou.
 
 ## 1. Data a splity
 
@@ -25,7 +31,59 @@ split.
 Ověření: `aidet validate-data --dataset combined` → PASS;
 `aidet validate-data --dataset data/datasets/derived/person_combined/dataset.yaml`
 → PASS (prázdné labeli jsou validní background, ne chyba);
-`pytest` → 46 passed.
+`pytest` → 47 passed.
+
+## 1a. Phase 2.1 — dataset audit, runner fixes and reruns
+
+Audit `person_combined` a `combined` ukázal, že počet obrázků zůstává 13 244
+(9 494/1 596/2 154), ale počet person boxů se změnil z 29 582 na 31 759.
+Příčina není přidání obrázků nebo nový split, ale label lookup v původním
+`build_person`: starý kód hledal label pouze v kanonickém splitu a 847 FLIR
+snímků přiřazených do val/test s labelem ve zdrojovém train označil jako
+prázdné. Nový `find_label` hledá ve všech zdrojových splitech. Výsledek:
+
+- 29 582 → 31 759 person boxů (+2 177);
+- 54 863 → 59 525 všech boxů (+4 662); 25 281 → 27 766 ne-osobních (+2 485);
+- 2 331 → 1 484 prázdných labelů (−847); 847 obrázků mělo skutečné anotace;
+- 13 244 obrázků se neměnilo; train/val/test zůstávají 9 494/1 596/2 154;
+- `combined`: stejná množina obrázků, 59 525 boxů, 0 prázdných, 0 chybných
+  řádků; pozorované třídy 0–3, `nc: 5` v YAML, třída 4 se v snapshotu
+  nevyskytuje.
+
+Clusterace: 6 902 clusterů, max. 306, 6 186 TPD-only / 665 FLIR-only / 51
+smíšených; 0 cross-split clusterů, 0 cross-split near-duplicit (pHash ≤ 4),
+nejblížící se cross-split páry mají pHash 6 (23 dvojic), 0 přesných SHA
+duplicit; 8 TPD duplicit bylo odebráno zdrojově. 1 484 prázdných labelů je
+1 074 train / 166 val / 244 test, vše FLIR; jsou validní negativy. 31 759
+boxů je třída 0, normalizované, kladné w/h; 1 duplicitní přesný box v
+`test/flir_adas__FLIR_09055_PreviewData.txt` je pozorování, ne zásah do dat.
+Sekvenční leakage není dokázán absencí: pHash 8×8 DCT a FLIR frame id
+nezachytí všechny podobné scény; test zůstává nedotčený. Podrobně v
+`DATASET_METHODOLOGY.md` §1a/1b.
+
+Runner fixes: `_precision_recall_at_threshold` vracela `NaN`, protože
+`_metrics_from_predictions` dělilo `tp/(tp+fp)` a `tp/(tp+fn)` bez ochrany
+pro prázdné TP/FP/FN. Nyní jsou explicitní `tp/fp/fn`, bezpečné případy a
+P/R/F1/thresholdy; přidány `initial_weights`, `validation`, `git_commit`,
+`config_sha256`, `dataset_lists_sha256`, `checkpoints`/`checkpoint_dir` a
+sha256 checkpointů. Prázdný target s detekcí na pozadí už nezvyšuje FP před
+vyhodnocením IoU. Testy `test_precision_recall_threshold_perfect_and_false_positive`
+a `test_precision_recall_threshold_empty_target_and_empty_prediction` to
+pokryjí; celý pytest po posledních změnách **47 passed**.
+
+Smoke re-runy s novým runnerem: P004 1 epoch/1 batch, 54.9 s, 1.45 GB,
+P 0.0004917524560897128 / R 0.012398921832884097, tp 46 / fp 93 497 /
+fn 3 664; P005 45.1 s, 1.40 GB, P 9.804722608056214e-05 /
+R 0.003234501347708895, tp 12 / fp 122 378 / fn 3 698. První epoch je
+očekávaně špatná; důležité je, že P/R nejsou NaN a checkpointy mají sha256.
+Skutečné 5-epoch re-runy P004/P005 jsou dokončeny a ověřeny; jejich výsledky
+jsou oddělené od starých běhů a nebudou s nimi slehány. P004: best epoch 4,
+samostatná evaluace `best.pt` na plném val dala mAP@0.5 0,4472 / mAP@0.5:0.95
+0,1794 / P 0,2106 / R 0,6561 / F1 0,3189 (TP 2 434 / FP 9 121 / FN 1 276).
+P005: best epoch 5, mAP@0.5 0,5459 / mAP@0.5:0.95 0,2291 / P 0,4238 /
+R 0,6871 / F1 0,5243 (TP 2 549 / FP 3 465 / FN 1 161). Oba mají `best.pt`/`last.pt`
+se SHA256, `status: ok` a bez NaN. P005 zůstává referencoi; staré výsledky
+P004/P005 zachovány a označeny jako pre-fix.
 
 ## 2. Prostředí
 
@@ -45,8 +103,8 @@ torchvision. P000 neslouží k porovnání.
 | P001 | YOLO26n | 0.5682 | 0.2633 | — | 0.5424 / 0.6043 / — | 476.9 | 1.27 | ano (Ultralytics) |
 | P002 | YOLO11n | 0.5453 | 0.2498 | — | 0.5420 / 0.5563 / — | 333.9 | 1.13 | ano (Ultralytics) |
 | P003 | RT-DETR-L | 0.3734 | 0.1726 | — | 0.4288 / 0.4779 / — | 2669.6 | 2.13 | ano (Ultralytics) |
-| P004 | Faster R-CNN R50-FPN-v2 | 0.4115 | 0.1653 | 0.0975 | N/A (starý runner) | 3380.7 | 1.73 | **ne** |
-| P005 | RetinaNet R50-FPN-v2 | 0.4536 | 0.1813 | 0.1090 | 0.3686 / 0.5976 / 0.4560 | 2392.0 | 1.80 | **ne** (starý runner) |
+| P004 | Faster R-CNN R50-FPN-v2 | 0.4115 | 0.1653 | 0.0975 | N/A (starý runner) | 3380.7 | 1.73 | ne (originál); smoke ano; re-run ano |
+| P005 | RetinaNet R50-FPN-v2 | 0.4536 | 0.1813 | 0.1090 | 0.3686 / 0.5976 / 0.4560 | 2392.0 | 1.80 | ne (originál); smoke ano; re-run ano |
 | P006 | SSDLite320-MobileNetV3 | 0.0835 | 0.0213 | 0.0036 | 0.1113 / 0.3208 / 0.1652 | 544.0 | 0.25 | ano (mimo Git) |
 
 Poznámky:
@@ -58,7 +116,8 @@ Poznámky:
 - P006 konvergoval špatně (konečný train loss 3.83); je to validní negativní
   výsledek této konfigurace, ne absolutní vlastnost SSDLite. Checkpointy jsou
   zálohovány mimo Git v `/home/hacktor/backups/checkpoints/`.
-- P001/P002/P003/P006 mají checkpointy; P004/P005 ne.
+- P001/P002/P003/P006 mají checkpointy; P004/P005 originální ne, smoke
+  ano, skutečné re-runy zatím nejsou dokončeny.
 
 ## 4. Co z toho plyne
 
@@ -80,7 +139,9 @@ Poznámky:
   validaci na hold-outu.
 - Testový split nebyl použit pro výběr; finální čísla na testu je třeba udělat
   jednou, až bude model/výběr stabilní.
-- P004/P005 nemají checkpointy; P006 má, ale jeho konfigurace nebyla laděna.
+- P004/P005 originální běhy nemají checkpointy (start před fixem); smoke
+  re-runy mají `best.pt`/`last.pt` se sha256, skutečné 5-epoch re-runy také.
+  P006 má checkpoint, ale jeho konfigurace nebyla laděna.
 - P000 je technický smoke, ne důkaz kvality.
 - Žádná integrace dronu, Jetsonu, MAVLinku, mobilní aplikace ani externího
   hardwaru nebyla prováděna.
@@ -95,7 +156,152 @@ Poznámky:
 
 ## 7. Doporučený další krok
 
-Trénovat P001 (YOLO26n) déle s pevným rozpočtem, přidat ablaci grayscale/
-replikace a augmentací, pak jednou zhodnotit vybraný model na testu. Druhým
-kandidátem je P002. P005 je zajímavá torchvision reference, ale ne primární
-kandidát.
+Po Phase 2.2 jsou finalisté **CF003 (kvalita/recall)** a **CF001
+(rychlost/edge)**; CF002 zůstává jako architekturní kontrola. P004/P005 jsou
+reprodukovatelné re-runy a P005 je torchvision reference, ale ne finalisté.
+Další krok: jednou vyhodnotit finalisty na testu po schválení výběru; případně
+přidat oddělené FLIR/TPD robustnostní experimenty.
+## 8. Phase 2.2 — smoke testy potvrzovacích konfigurací
+
+Smoke testy (1 epoka, plný train/val, seed 42, stejný `person_combined`) ověřily
+načtení konfigurace a vah, train/val pipeline, checkpointy se sha256, JSON,
+VRAM a dobu běhu. Nejsou srovnatelné s 20-epoch CF běhy; jedna epoka je
+očekávaně slabá.
+
+| Smoke | Config / runner | Čas (s) | VRAM (GB) | mAP@0.5 | mAP@0.5:0.95 | P / R | Checkpointy |
+|---|---|---|---:|---:|---:|---:|---|
+| `cf_smoke_yolo26n` | `cf_yolo26n_long.yaml` / Ultralytics | 125,1 | 1,26 | 0,2627 | 0,09924 | 0,3855 / 0,2941 | `best.pt` + `last.pt`, 5 452 677 B |
+| `cf_smoke_yolo11n` | `cf_yolo11n_long.yaml` / Ultralytics | 104,2 | 1,13 | 0,1647 | 0,06426 | 0,2974 / 0,2113 | `best.pt` + `last.pt` |
+| `cf_smoke_retinanet` | `cf_retinanet_r50_fpn_long.yaml` / torchvision | 481,9 | 1,80 | 0,2066 | 0,06645 | 0,2261 / 0,3671 | `best.pt` + `last.pt`, 145 731 355 B |
+
+Všechny smoke JSONy jsou v `experiments/results/`, checkpointy v
+`runs/experiments/cf_smoke_*/weights/`, výsledky `status: ok`, bez NaN a bez
+chyby. RetinaNet smoke měla pevný batch 2 (1,80 GB); YOLO26n/11n batch 8
+(1,26/1,13 GB) — na 8 GB VRAM to je bezpečné a nemusel se měnit batch.
+RetinaNet smoke měla stejný režim jako P005 (batch 2, 640, seed 42, 1 epoka),
+takže je přímým smoke cvičením té konfigurace.
+
+Poznámka k JSONu P005 re-runu: `config_file` ukazuje na
+`p005_rerun_override.yaml`, který má obsahově stejné parametry jako
+`p005_rerun.yaml` (5 epok, batch 2, seed 42, 640), ale hash je jiný. Pro
+čistou reprodukovatelnost je nutné v JSONu uvést base config nebo výslovně
+dokumentovat override; toto je vedené jako omezení, ne jako výsledek.
+
+CF001/CF002 (20 epok, early stopping patience 10) i CF003 (RetinaNet, 20
+epok) jsou dokončeny a vyhodnoceny na val (viz sekce 9 a 10); test split
+zůstává nedotčený.
+
+### 9. CF001–CF002 — potvrzovací běhy (val)
+
+CF001 (YOLO26n) a CF002 (YOLO11n) běžely 20 epok, seed 42, batch 8, 640×640,
+stejný `person_combined` train/val. `best.pt` z každého běhu byl znovu
+vyhodnocen přes `scripts/evaluate_model.py` na plném val (1 596 obrázků,
+batch 8, GPU); výsledky jsou čistě validační, test split nebyl použit.
+CF001/CF002/CF003 jsou tři kandidáti; finální výběr je v sekci 10.
+
+| Experiment | Model | Epok | Best epoch | Trénink mAP@0.5 / mAP@0.5:0.95 / P / R | Eval mAP@0.5 / mAP@0.5:0.95 / mAP@0.75 / P / R / F1 | TP/FP/FN | Lat. (ms) | FPS | VRAM (GB) | Checkpoint |
+|---|---|---|---:|---|---|---:|---|---:|---:|---:|---|
+| CF001 | YOLO26n | 20 | 14 | 0,6347 / 0,3074 / 0,5925 / 0,6356 | 0,5984 / 0,2860 / 0,2296 / 0,5922 / 0,6119 / 0,6019 | 2 270 / 1 563 / 1 440 | 3,07 | 137,6 | 0,22 | `best.pt` 5 455 109 B, SHA256 `927a3ee0…` |
+| CF002 | YOLO11n | 20 | 20 | 0,6063 / 0,2934 / 0,5539 / 0,6523 | 0,5813 / 0,2765 / 0,2254 / 0,5730 / 0,6105 / 0,5912 | 2 265 / 1 688 / 1 445 | 5,59 | 61,3 | 0,25 | `best.pt` 5 505 050 B, SHA256 `8aa9409a…` |
+| CF003 | RetinaNet R50-FPN-v2 | 20 | 20* | 0,5963 / 0,2712 / 0,4977 / 0,7016 (interní) | 0,7578 / 0,3805 / 0,3351 / 0,5671 / 0,7995 / 0,6635 | 2 966 / 2 264 / 744 | 38,24 | 51,2 | 0,34 | `best.pt` 145 731 355 B, SHA256 `1725e16a…` |
+
+\* CF003 `best_epoch` je 20 podle interního mAP@0.5:0.95; nezávislá evaluace
+`best.pt` dala výše uvedené metriky. Interní validace runneru používá
+`max_det=100` a odlišný koordinační/preprocessing režim, proto není přímě
+srovnatelná s nezávislou evaluací.
+Poznámky:
+
+- CF001 vyhrává na všech evaluačních metrikách proti CF002 (mAP, P, R, F1)
+  i na latenci; CF002 není rychlejší (5,59 ms vs 3,07 ms), takže její role je
+  alternativní architektura/implementace, ne doložené zrychlení.
+- CF003 má nejvyšší val mAP@0.5, mAP, mAP@0.75 a výrazně vyšší R/F1 než YOLO
+  kandidáti, ale je ~12× pomalejší než CF001 (38,24 ms vs 3,07 ms) a ~27×
+  větší checkpoint (145,7 MB vs 5,46 MB). Je to kvalitní/recall kandidát,
+  ne real-time kandidát.
+- Tréninková validace je odlišná od samostatné evaluace (průchod, batch,
+  predikce pro mAP/P-R-F1); pro srovnání modelů je primární samostatná
+  evaluace přes `evaluate_model.py`.
+- CF001/CF002 používají name-specific override konfigurace
+  (`cf_yolo26n_long_override.yaml`, `cf_yolo11n_long_override.yaml`); obsahově
+  jde o stejné architektury a parametry jako base configy, jen jiné `name`.
+  SHA256 override konfigurací jsou v JSONu (`c9443d28…` / `fb4e1ca7…`).
+- Oba běhy mají `status: ok`, bez NaN, `best.pt`/`last.pt` se SHA256 a
+  `experiments/visualizations/cf001_yolo26n` / `cf002_yolo11n`.
+
+Reprodukce:
+
+```bash
+.venv/bin/python scripts/evaluate_model.py \
+  --impl ultralytics \
+  --config experiments/configs/cf_yolo26n_long.yaml \
+  --weights runs/experiments/cf001_yolo26n/weights/best.pt \
+  --batch 8 --device cuda --viz-dir experiments/visualizations/cf001_yolo26n
+```
+
+### 10. CF003 — RetinaNet potvrzení a finální výběr
+
+CF003 (RetinaNet R50-FPN-v2, torchvision, batch 2, 640, seed 42) dokońčil 20
+epok bez early stoppingu (best epoch 20 podle interního mAP@0.5:0.95), s
+`status: ok`, `best.pt`/`last.pt` a SHA256:
+`best.pt` `1725e16aa4a73b53eda4cb5d8edcba7eb0b984970becaf59a5689bea5ad506f0`,
+`last.pt` `0ab0230010f4f8bb31b2bdfdbeed93f7a7575f3644ad61aebdd6160487ce2bf1`
+(oba 145 731 355 B). Trénink 9 793,7 s, VRAM 1,80 GB.
+
+Nedávná interní validace runneru dávala mAP@0.5 0,5963 a mAP 0,2712; toto
+číslo **není** použité pro finální srovnání. Samostatná evaluace `best.pt`
+přes `scripts/evaluate_model.py` na plném val (1 596 obrázků, batch 2, GPU)
+dala:
+
+| Metrika | Hodnota |
+|---|---:|
+| mAP | 0,38046 |
+| mAP@0.5 | 0,75777 |
+| mAP@0.75 | 0,33507 |
+| Precision | 0,56711 |
+| Recall | 0,79946 |
+| F1 | 0,66353 |
+| TP / FP / FN | 2 966 / 2 264 / 744 |
+| Latencia (mean / p95) | 38,24 / 38,77 ms |
+| FPS (wall) | 51,19 |
+| VRAM / RAM | 0,34 GB / 2 206,3 MB |
+| Čas evaluace | 31,2 s |
+
+Vizuálizace: `experiments/visualizations/cf003_retinanet_r50_fpn` (1197 obrázků,
+12 na kategorii + difficult background). JSON:
+`experiments/results/cf003_retinanet_r50_fpn_eval.json`; tréninkový JSON:
+`experiments/results/cf003_retinanet_r50_fpn.json`.
+
+Reprodukce:
+
+```bash
+.venv/bin/python scripts/evaluate_model.py \
+  --impl torchvision \
+  --config experiments/configs/cf_retinanet_r50_fpn_long_override.yaml \
+  --weights runs/experiments/cf003_retinanet_r50_fpn/weights/best.pt \
+  --batch 2 --device cuda \
+  --viz-dir experiments/visualizations/cf003_retinanet_r50_fpn
+```
+
+#### Finální výběr (max. 2 finalisté)
+
+- **CF003 — primární kandidát podle kvality/recallu.** Nejvyšší val
+  mAP@0.5 (0,7578), mAP (0,3805), mAP@0.75 (0,3351), R (0,7995) a F1
+  (0,6635); P (0,5671) je nižší než u CF001, ale F1/recall výrazně vyšší.
+  Cena: 38,24 ms, 51,19 FPS, 0,34 GB, 145,7 MB checkpoint.
+- **CF001 — rychlostní/edge kandidát.** mAP@0.5 0,5984, mAP 0,2860,
+  P 0,5922, R 0,6119, F1 0,6019; 3,07 ms, 137,62 FPS, 0,22 GB, 5,46 MB.
+  Je ~12× rychlejší a ~27× menší než CF003, ale o ~27 procentních bodů
+  nižší mAP@0.5.
+- **CF002 — odstraněn z finalistů.** Má 0,5813 mAP@0.5 / 0,2765 mAP /
+  0,5730 P / 0,6105 R / 0,5912 F1, ale je v tomto měření druhá za CF001 i
+  za CF003; není rychlejší než CF001 a nepřidává doloženou výhodu.
+
+Rozhodovací kompromis: **CF003 pro přesnost/recall, CF001 pro real-time/edge**.
+Pokud cíl UAV běží na 30 FPS a toleruje nižší mAP, CF001; pokud prioritou je
+detectovat co nejvíce osob (i za cenu latency), CF003. CF002 zůstává jako
+architekturní kontrola, ne finalist.
+
+Test split zůstává nedotčený; finální testovací evaluace finalistů je
+samostatný krok po schválení výběru. Proto PHASE 2 celkem neoznačuji za
+dokončenou — dokončené je PHASE 2.2 (re-runy, smoke testy, CF001–CF003 a
+výběr), ale test split a jeho schválení zůstávají otevřené.

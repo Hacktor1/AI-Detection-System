@@ -234,6 +234,153 @@ finalistů a jasné kompromisy. Výsledek do `docs/research/MODEL_SELECTION.md`.
 - Licence AGPL/Enterprise u Ultralytics: výzkum OK, produkce vyžaduje licenci.
 - Neúspěšné běhy zaznamenat s chybou/konfigurací; nesmazat.
 
+## 9. Phase 2.1 — re-runy P004/P005 a potvrzovací plán
+
+### 9.1 Re-runy P004/P005 (pre-fix vs post-fix)
+
+Staré běhy zůstávají v `experiments/results/p004_*.json` a `p005_*.json`
+s jasně starým `git_commit`/metrikami; jejich checkpointy nebyly uloženy.
+Novej jsou `p004_rerun.json` a `p005_rerun.json` (configy
+`p004_rerun.yaml` / `p005_rerun.yaml`, přesně původní 5 epok, batch 2,
+640×640, seed 42, COCO-inicializace). Cílem je ověřit, že P/R nejsou NaN,
+že se ukládají `best.pt`/`last.pt` se sha256 a že čísla TP/FP/FN dávají
+souhlas s predikcemi. Staré výsledky se neslévá s novými; nový JSON
+obsahuje `status`, `history`, `final_metrics`, `checkpoints` a `best_epoch`.
+P005 zůstává referenci; pokud re-run dá nižší mAP, je to důsledek seedu/
+inicializace/tréninku, ne automaticky „výkonnější starý“ model.
+
+Re-runy jsou dokončeny a ověřeny. P004 (5 epok, best epoch 4) měl v trénovací
+historii `map_50` 0,4284; samostatná evaluace `best.pt` na plném val (1 596
+obrázků, batch 2, GPU) dala **mAP@0.5 0,4472, mAP@0.5:0.95 0,1794, mAP@0.75
+0,1059 / P 0,2106 / R 0,6561 / F1 0,3189**, TP 2 434 / FP 9 121 / FN 1 276.
+P005 (5 epok, best epoch 5) měl v historii `map_50` 0,4536 (shoda s piloti);
+samostatná evaluace dala **mAP@0.5 0,5459, mAP@0.5:0.95 0,2291, mAP@0.75
+0,1453 / P 0,4238 / R 0,6871 / F1 0,5243**, TP 2 549 / FP 3 465 / FN 1 161. Oba mají `best.pt`
+a `last.pt` se zaznamenaným SHA256 a `status: ok`; žádný NaN. Rozdíl mezi
+trénovací validací a samostatnou evaluací je batch/preprocessing v
+`evaluate_model.py`; pro porovnání modelů používáme vždy tu samou evaluační
+cestu. P004/P005 tedy nejsou pouze „běží“, ale reprodukovatelné artefakty
+s metrikami; původní pilotní čísla zůstávají v tabulce níže jako pre-fix.
+
+### 9.2 Potvrzovací běh: YOLO26n, YOLO11n, RetinaNet R50-FPN-v2
+
+Smoke testy (1 epoka, plný train/val) ověří načtení vah, label konverzi,
+VRAM a zápis checkpointů; nejsou srovnatelné s 5/20-epoch běhy. Po smoke
+testu navrhuji delší běh:
+
+| Config | Model | Epok (max) | Batch | ImgSz | Early stop | Odhad |
+|---|---|---|---:|---:|---:|---|
+| `cf_yolo26n_long.yaml` | YOLO26n | 20 | 8 | 640 | `patience: 10` | ~1 h na RTX 3070 Ti (podle P001 477 s/5 epok) |
+| `cf_yolo11n_long.yaml` | YOLO11n | 20 | 8 | 640 | `patience: 10` | ~45–60 min (P002 334 s/5 epok) |
+| `cf_retinanet_r50_fpn_long.yaml` | RetinaNet R50-FPN-v2 | 20 | 2 | 640 | `patience: 10` | ~2,5–3 h (P005 2392 s/5 epok) |
+
+Proč 20: pět epok je pilotní rozpočet a na 13 244 snímcích/seljících se
+datach nezaručuje konvergenci; 20 s early stopping zachová rozpočet a
+umožní přerušit, když val mAP50 nezlepší. YOLO zůstává na batch 8/640
+(P001/P002 VRAM ~1.3 GB), RetinaNet na batch 2/640 (P005 ~1.8 GB); na 8 GB
+VRAM je to bezpečné. Pokud by 960 bylo potřeba pro malé osoby, je to
+samostatná ablacia, ne součást hlavního srovnání. Seed 42, stejný
+`person_combined`, stejné 640×640 a stejná val metrika mAP@0.5/0.5:0.95;
+augmentace připadá na model/impl, ale je zaznamenaná. Pozor: Ultralytics
+`patience` používá fitness, torchvision runner early stopuje na mAP@0.5;
+to je malý rozdíl v kritériu zastavení. Pro striktní srovnání lze použít
+fixní 20 epok bez early stopu, nebo reportovat obě metriky a kritérium
+v JSONu. Final test zůstává nedotčený.
+
+Reprodukční příkazy:
+
+```bash
+# smoke (krátký, jen ověření): existující CF configy, 1 epoka
+.venv/bin/python scripts/experiments/run_ultralytics_pilot.py \
+  --config experiments/configs/cf_yolo26n_long.yaml --epochs 1 --name cf_smoke_yolo26n
+.venv/bin/python scripts/experiments/run_ultralytics_pilot.py \
+  --config experiments/configs/cf_yolo11n_long.yaml --epochs 1 --name cf_smoke_yolo11n
+.venv/bin/python scripts/experiments/train_torchvision_detection.py \
+  --config experiments/configs/cf_retinanet_r50_fpn_long.yaml \
+  --epochs 1 --name cf_smoke_retinanet
+
+# delší potvrzovací běh s early stoppingem
+.venv/bin/python scripts/experiments/run_ultralytics_pilot.py \
+  --config experiments/configs/cf_yolo26n_long.yaml
+.venv/bin/python scripts/experiments/run_ultralytics_pilot.py \
+  --config experiments/configs/cf_yolo11n_long.yaml
+.venv/bin/python scripts/experiments/train_torchvision_detection.py \
+  --config experiments/configs/cf_retinanet_r50_fpn_long.yaml
+```
+
+Delší běhy byly spuštěny postupně: CF001/CF002/CF003 dokončeny a vyhodnoceny
+na val. Test split zůstává nedotčený do výběru finalistů.
+
+### 9.3 Evaluace a vizualizace (val only)
+
+`scripts/evaluate_model.py` umí zvážit oba runnery a vygenerovat reprodukovatelnou
+validační evaluaci i vizualizace. Nepřijímá `test` split; při `--split test`
+skript záměrně skončí chybou. Pro torchvision používá stejný letterbox a
+převod zpět na originální souřadnice; pro Ultralytics používá původní obrázky
+a normalizované labeli převádí na absolutní xyxy. Metriky jsou mAP@0.5/0.5:0.95
+z torchmetrics plus P/R/F1, TP/FP/FN, latenci, FPS, VRAM/RAM a SHA256 checkpointu.
+Vizualizace ukládá TP/FP/FN, malé/vzdálené osoby, okrajové/„částečně zakryté“
+proxy (data nemají occlusion masky) a obtížné teplotní pozadí (nízký kontrast);
+kategorie jsou v `visualizations_summary.json` popsané.
+
+```bash
+# torchvision (Faster R-CNN / RetinaNet)
+.venv/bin/python scripts/evaluate_model.py \
+  --impl torchvision \
+  --config experiments/configs/p004_rerun.yaml \
+  --weights runs/experiments/p004_rerun/weights/best.pt \
+  --limit 20 --batch 2 --device cpu --no-viz
+
+# Ultralytics (YOLO26n/YOLO11n)
+.venv/bin/python scripts/evaluate_model.py \
+  --impl ultralytics \
+  --config experiments/configs/cf_yolo26n_long.yaml \
+  --weights runs/experiments/cf_yolo26n_long/weights/best.pt \
+  --limit 20 --batch 2 --device cpu --no-viz
+```
+
+Plná validační evaluace bez `--limit` a s vizualizacemi se spustí po každém
+potvrzovacím běhu; výsledek je `experiments/results/<name>_eval.json` a
+`experiments/visualizations/<name>/`.
+
+### 9.4 Výsledky CF001–CF002
+
+Všechny čísla níže jsou z `experiments/results/cf001_yolo26n.json`,
+`cf002_yolo11n.json` a `_eval.json`; evaluace je na plném val (1 596
+obrázků, batch 8, GPU), ne na testu. Tréninková validace je v `history` /
+`best_metrics`, samostatná evaluace v `independent_validation`.
+
+| Experiment | Model | Epok / best | Trénink mAP@0.5 / mAP@0.5:0.95 / P / R | Eval mAP / mAP@0.5 / mAP@0.75 / P / R / F1 | TP/FP/FN | Lat. ms / FPS | VRAM GB | Checkpoint |
+|---|---|---|---:|---|---:|---|---:|---|
+| CF001 | YOLO26n | 20 / 14 | 0,63468 / 0,30744 / 0,59248 / 0,63558 | 0,28595 / 0,59839 / 0,22965 / 0,59223 / 0,61186 / 0,60188 | 2 270 / 1 563 / 1 440 | 3,07 / 137,6 | 0,22 | 5 455 109 B, `927a3ee0…` |
+| CF002 | YOLO11n | 20 / 20 | 0,60625 / 0,29344 / 0,55390 / 0,65229 | 0,27653 / 0,58132 / 0,22540 / 0,57298 / 0,61051 / 0,59115 | 2 265 / 1 688 / 1 445 | 5,59 / 61,3 | 0,25 | 5 505 050 B, `8aa9409a…` |
+
+- CF001 je na val lepší než CF002 všemi metrikami i latencí; CF002 je
+  alternativní architektura, ale měřeně nerychlejší.
+- Oba mají `status: ok`, bez NaN, `best.pt`/`last.pt`, vizualizace v
+  `experiments/visualizations/cf001_yolo26n` / `cf002_yolo11n`.
+- Trénink čas 1 617,1 s (CF001) / 1 189,3 s (CF002); VRAM 1,28 / 1,14 GB.
+- Configy jsou override varianty base configů se stejnými parametry; SHA256
+  override konfigurací: `c9443d28…` (CF001), `fb4e1ca7…` (CF002).
+
+### 9.5 CF003 — RetinaNet R50-FPN-v2
+
+CF003 dokončil 20 epok (bez early stoppingu), batch 2, 640×640, seed 42,
+patience 10; `status: ok`, trénink 9 793,7 s, VRAM 1,80 GB. Smoke (1 epoka)
+byl 481,9 s / 1,80 GB / mAP@0.5 0,2066 / mAP@0.5:0.95 0,06645.
+
+| Experiment | Model | Epok / best | Trénink mAP@0.5 / mAP@0.5:0.95 / P / R | Eval mAP / mAP@0.5 / mAP@0.75 / P / R / F1 | TP/FP/FN | Lat. ms / FPS | VRAM GB | Checkpoint |
+|---|---|---|---:|---|---:|---|---:|---|
+| CF003 | RetinaNet R50-FPN-v2 | 20 / 20* | 0,59626 / 0,27122 / 0,49771 / 0,70162 (interní) | 0,38046 / 0,75777 / 0,33507 / 0,56711 / 0,79946 / 0,66353 | 2 966 / 2 264 / 744 | 38,24 / 51,2 | 0,34 | 145 731 355 B, `1725e16a…` |
+
+\* best epoch 20 podle interního mAP@0.5:0.95. Interní validace runneru
+(max_det=100, odlišný koordinační/preprocessing režim) dala mAP@0.5 0,5963
+a mAP 0,2712; není přímě srovnatelná s nezávislou evaluací. Finální čísla
+jsou z `cf003_retinanet_r50_fpn_eval.json`; `best.pt` SHA256
+`1725e16aa4a73b53eda4cb5d8edcba7eb0b984970becaf59a5689bea5ad506f0`.
+Vizualizace v `experiments/visualizations/cf003_retinanet_r50_fpn`; test split
+zůstává nedotčený.
+
 ## 8. Výstupy
 
 `experiments/configs/`, `experiments/results/`, `experiments/visualizations/`,
