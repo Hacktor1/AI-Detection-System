@@ -5,12 +5,15 @@ Supports both runners:
   * ultralytics: YOLO checkpoints (YOLO26n/YOLO11n)
   * torchvision: state_dict checkpoints (Faster R-CNN / RetinaNet)
 
-The script is intentionally validation-only.  It writes a JSON report with
+By default the script is validation-only and refuses the test split.  It writes a JSON report with
 mAP@0.5/0.5:0.95, P/R/F1 at score 0.25 / IoU 0.5, TP/FP/FN, latency/FPS,
 VRAM/RAM and checkpoint metadata, plus annotated visualizations for TP/FP/FN,
 small/distant persons, edge/occlusion proxies and difficult thermal backgrounds.
 
-It never reads the test split.
+For the separately approved PHASE 2.4.1 final test evaluation, pass
+`--allow-test-split --phase 2.4.1`.  With `--save-predictions` it also writes
+per-image predictions (operating-threshold and, for YOLO, the low-confidence
+mAP pass).  The default behaviour is unchanged.
 """
 from __future__ import annotations
 
@@ -253,6 +256,65 @@ def _visualize(
     return summary
 
 
+def _tensor_list(t: torch.Tensor) -> list:
+    return t.detach().cpu().tolist()
+
+
+def _save_predictions(
+    path: Path,
+    records: list[tuple[Path, Path]],
+    preds: list[dict],
+    map_preds: list[dict],
+    targets: list[dict],
+    result: dict,
+) -> None:
+    """Save per-image predictions/targets as a reproducible JSON artifact."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    entries = []
+    for idx, ((img_path, label_path), pred, map_pred, target) in enumerate(
+        zip(records, preds, map_preds, targets)
+    ):
+        entry = {
+            "index": idx,
+            "image": str(img_path),
+            "label": str(label_path),
+            "predictions": {
+                "boxes": _tensor_list(pred["boxes"]),
+                "scores": _tensor_list(pred["scores"]),
+                "labels": _tensor_list(pred["labels"]),
+            },
+            "targets": {
+                "boxes": _tensor_list(target["boxes"]),
+                "labels": _tensor_list(target["labels"]),
+            },
+        }
+        # For torchvision, map_preds is the same object as preds; avoid duplicating it.
+        if map_preds is not preds:
+            entry["map_predictions"] = {
+                "boxes": _tensor_list(map_pred["boxes"]),
+                "scores": _tensor_list(map_pred["scores"]),
+                "labels": _tensor_list(map_pred["labels"]),
+            }
+        entries.append(entry)
+    payload = {
+        "meta": {
+            "phase": result.get("phase"),
+            "split": result.get("split"),
+            "images_evaluated": result.get("images_evaluated"),
+            "imgsz": result.get("imgsz"),
+            "batch": result.get("batch"),
+            "score_threshold": result.get("score_threshold"),
+            "iou_threshold": result.get("iou_threshold"),
+            "map_score_threshold": result.get("metrics", {}).get("map_score_threshold"),
+            "pr_score_threshold": result.get("metrics", {}).get("pr_score_threshold"),
+            "config_sha256": result.get("config_sha256"),
+            "weights_sha256": result.get("weights_sha256"),
+        },
+        "predictions": entries,
+    }
+    path.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
+
+
 def evaluate(
     impl: str,
     cfg_path: Path,
@@ -267,6 +329,10 @@ def evaluate(
     batch: int | None,
     workers: int | None,
     viz: bool,
+    phase: str = "2.4",
+    allow_test_split: bool = False,
+    save_predictions: bool = False,
+    predictions_out: Path | None = None,
 ) -> dict:
     cfg = _load_config(cfg_path)
     imgsz = int(cfg.get("imgsz", 640))
@@ -401,10 +467,17 @@ def evaluate(
         "vram_peak_gb": vram,
         "ram_maxrss_mb": round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024, 1),
         "wall_time_s": round(wall, 1),
+        "phase": phase,
+        "allow_test_split": allow_test_split,
         "visualizations": str(viz_dir) if viz else None,
         "status": "ok",
     }
     out_json.parent.mkdir(parents=True, exist_ok=True)
+    if save_predictions:
+        if predictions_out is None:
+            predictions_out = out_json.with_suffix(".predictions.json")
+        _save_predictions(predictions_out, records, preds, map_preds, targets, result)
+        result["predictions_file"] = str(predictions_out)
     out_json.write_text(json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8")
     if viz:
         summary = _visualize(records, preds, targets, viz_dir)
@@ -484,6 +557,8 @@ def main() -> int:
     parser.add_argument("--config", required=True, type=Path)
     parser.add_argument("--weights", required=True, type=Path)
     parser.add_argument("--split", default="val", choices=["val", "test"])
+    parser.add_argument("--allow-test-split", action="store_true")
+    parser.add_argument("--phase", default="2.4")
     parser.add_argument("--out", type=Path, default=None)
     parser.add_argument("--viz-dir", type=Path, default=None)
     parser.add_argument("--limit", type=int, default=None)
@@ -493,9 +568,14 @@ def main() -> int:
     parser.add_argument("--batch", type=int, default=None)
     parser.add_argument("--workers", type=int, default=None)
     parser.add_argument("--no-viz", action="store_true")
+    parser.add_argument("--save-predictions", action="store_true")
+    parser.add_argument("--predictions-out", type=Path, default=None)
     args = parser.parse_args()
     if args.split == "test":
-        raise SystemExit("refusing to evaluate the test split here; use val until finalists are approved")
+        if not args.allow_test_split or args.phase != "2.4.1":
+            raise SystemExit(
+                "test split is allowed only for PHASE 2.4.1 with --allow-test-split"
+            )
     name = args.config.stem
     out = args.out or (ROOT / "experiments/results" / f"{name}_eval.json")
     viz = args.viz_dir or (ROOT / "experiments/visualizations" / name)
@@ -503,6 +583,10 @@ def main() -> int:
         args.impl, args.config, args.weights, args.split, out, viz, args.limit,
         args.score_threshold, args.iou_threshold, args.device, args.batch, args.workers,
         not args.no_viz,
+        args.phase,
+        args.allow_test_split,
+        args.save_predictions,
+        args.predictions_out,
     )
     return 0
 
