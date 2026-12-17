@@ -183,19 +183,59 @@ def _load_torchvision_runner():
     return module
 
 
-def test_torchvision_records_map_image_dir_to_label_dir():
-    """The derived dataset uses images/<split>/x.jpg + labels/<split>/x.txt."""
+def test_torchvision_records_map_image_dir_to_label_dir(tmp_path, monkeypatch):
+    """Mapping works with the full dataset when present and with a synthetic
+    tiny fixture in CI, where derived images/labels are not tracked."""
     module = _load_torchvision_runner()
-    records = module._dataset_records("train", module.ROOT)
-    assert len(records) == 9494
-    for image, label in records[:100]:
+    full_list = REPO / "data/datasets/splits/lists/person_combined/train.txt"
+    full_images = REPO / "data/datasets/derived/person_combined/images/train"
+    if full_list.is_file() and full_images.is_dir():
+        records = module._dataset_records("train", REPO)
+        assert len(records) == 9494
+        for image, label in records[:100]:
+            assert label.suffix == ".txt"
+            assert label.exists()
+            assert "labels" in label.parts
+            assert "images" not in label.parts
+        image, label = records[2]
+        assert label.name == "flir_adas__FLIR_00004_PreviewData.txt"
+        assert label.stat().st_size > 0
+        return
+
+    # Synthetic mirror: list + images + labels under a temporary root.
+    derived = tmp_path / "data/datasets/derived/person_combined"
+    images = derived / "images" / "train"
+    labels = derived / "labels" / "train"
+    list_dir = tmp_path / "data/datasets/splits/lists/person_combined"
+    list_dir.mkdir(parents=True)
+    images.mkdir(parents=True)
+    labels.mkdir(parents=True)
+    names = [
+        "flir_adas__FLIR_00002_PreviewData.jpg",
+        "flir_adas__FLIR_00004_PreviewData.jpg",
+    ]
+    for index, name in enumerate(names):
+        _write_image(images / name, index)
+        (labels / f"{Path(name).stem}.txt").write_text(
+            "0 0.5 0.5 0.25 0.25\n", encoding="utf-8"
+        )
+    (list_dir / "train.txt").write_text(
+        "".join(
+            f"data/datasets/derived/person_combined/images/train/{name}\n"
+            for name in names
+        ),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(module, "ROOT", tmp_path)
+    records = module._dataset_records("train", tmp_path)
+    assert len(records) == 2
+    assert records[0][1] == labels / "flir_adas__FLIR_00002_PreviewData.txt"
+    assert records[1][1] == labels / "flir_adas__FLIR_00004_PreviewData.txt"
+    for image, label in records:
         assert label.suffix == ".txt"
         assert label.exists()
         assert "labels" in label.parts
         assert "images" not in label.parts
-    image, label = records[2]
-    assert label.name == "flir_adas__FLIR_00004_PreviewData.txt"
-    assert label.stat().st_size > 0
 
 
 def test_precision_recall_threshold_perfect_and_false_positive():
