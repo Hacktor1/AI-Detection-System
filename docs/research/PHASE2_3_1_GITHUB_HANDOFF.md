@@ -46,20 +46,19 @@ commits). The report commit adds this file only.
 - `git diff --check`: clean
 - `git status --short --branch`: only the report file is untracked before commit
 
-### A.4 After the report commit
+### A.4 Final git state (report commit)
 
-The report commit will be `docs(phase231): GitHub sync and CI handoff`.
-Its SHA is intentionally not embedded in its own text. After commit/push,
-verify:
-
-```bash
-git rev-parse HEAD
-git ls-remote origin refs/heads/main
-git status --short --branch
-```
-
-All three must agree, and the working tree must be clean. The final commit
-will be one commit ahead of `abb0ecc` (31 commits since `51a5c70`).
+- Final report commit: `7716bd42bbd2abf8e2c16afa55ff4fc54b3fcf31`
+  (`docs(phase231): GitHub sync and CI handoff`)
+- Local/remote `main`: `7716bd42bbd2abf8e2c16afa55ff4fc54b3fcf31`
+- Commits since `51a5c70`: 31 (30 before this report + this report commit)
+- Working tree: clean after commit/push
+- CI for this report commit: run `50079876386`, conclusion **success**,
+  both jobs green (see D.3)
+- This document's text was finalized in the report commit; any later
+  finalization edit is a separate documentation commit. The finalization
+  commit's own SHA/run is intentionally not self-embedded; the final handoff
+  message records it and confirms the remote HEAD.
 
 ## B. Push
 
@@ -153,11 +152,21 @@ full-dataset check.
 
 ### D.3 Final report commit
 
-This report is committed as `docs(phase231): GitHub sync and CI handoff`
-after the text is finalized. Its workflow is the final verification. The run
-ID/URL for that exact commit are intentionally not self-embedded; after push,
-the next `push` run for the report HEAD is the final run. The final handoff
-message records its ID/URL and confirms both jobs.
+- Commit: `7716bd42bbd2abf8e2c16afa55ff4fc54b3fcf31`
+  (`docs(phase231): GitHub sync and CI handoff`)
+- Run ID: `50079876386`
+- URL: `https://github.com/Hacktor1/AI-Detection-System/actions/runs/50079876386`
+- Workflow: `tests (light, no datasets/models)`
+- Conclusion: **success**
+- Jobs:
+  - `static config/manifest tests` — success
+    - `python -m pytest -q tests/test_configs.py tests/test_manifest.py` — success
+  - `training smoke (tiny fixture, no datasets)` — success
+    - `python -m pytest -q tests/test_train.py` — success
+- The report commit was pushed and its CI completed successfully. A later
+  finalization edit (if any) is a separate documentation commit; its own run
+  is the last verification, and the final handoff message records that run
+  rather than embedding it in this file.
 
 ## E. Safety
 
@@ -217,8 +226,8 @@ was deleted. The test split and all measured results were not changed.
 | GitHub tree contains expected files | DONE at `abb0ecc` | 178/178 blobs, no mismatch |
 | CI failure diagnosed and fixed | DONE | run `50078309665` failed; `abb0ecc` fixes test |
 | Final CI green for fixed code | DONE | run `50079186743` success, both jobs |
-| Report committed and pushed | PARTIAL until final push | this file is the report; final commit/push pending |
-| Final report commit CI verified | PARTIAL until final run | final run is the next push run; see final handoff |
+| Report committed and pushed | DONE | commit `7716bd42bbd2abf8e2c16afa55ff4fc54b3fcf31`, remote `main` |
+| Final report commit CI verified | DONE | run `50079876386` success, both jobs |
 | Test split untouched / no final test eval | DONE by design | not run; separate approval required |
 | No PHASE 3 / no config/checkpoint changes | DONE | only `tests/test_train.py` and this report in 2.3.1 |
 
