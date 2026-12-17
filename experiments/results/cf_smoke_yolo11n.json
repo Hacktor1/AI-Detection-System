@@ -1,0 +1,88 @@
+{
+  "experiment": "cf_smoke_yolo11n",
+  "config_file": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/experiments/configs/cf_yolo11n_long_override.yaml",
+  "config": {
+    "name": "cf_smoke_yolo11n",
+    "impl": "ultralytics",
+    "model": "yolo11n.pt",
+    "data": "data/datasets/derived/person_combined/dataset.yaml",
+    "epochs": 1,
+    "batch": 8,
+    "imgsz": 640,
+    "device": 0,
+    "seed": 42,
+    "project": "runs/experiments",
+    "workers": 8,
+    "amp": true,
+    "pretrained": true,
+    "exist_ok": true,
+    "mosaic": 1.0,
+    "close_mosaic": 0,
+    "fliplr": 0.5,
+    "scale": 0.5,
+    "translate": 0.1,
+    "optimizer": "auto",
+    "lr0": 0.01,
+    "cos_lr": true,
+    "patience": 10
+  },
+  "data": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/data/datasets/derived/person_combined/dataset.yaml",
+  "config_sha256": "2c93ec8638bb017b384dcf508aa58463b122130a65ff63b3119b219450866cd5",
+  "git_commit": "c1a95caa2e745b358fb86a0a591b80c6a8bb1ed3",
+  "dataset_lists_sha256": "af213ecfa329e638a0d8ac4ce4279459cf8579c840980c6e2ab40f4e45a2e855",
+  "initial_weights": {
+    "model": "yolo11n.pt",
+    "pretrained": true,
+    "note": "COCO/RGB pretraining is initialization only; final model is trained on thermal data"
+  },
+  "validation": {
+    "split": "val",
+    "data_yaml": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/data/datasets/derived/person_combined/dataset.yaml",
+    "imgsz": 640,
+    "batch": 8,
+    "metric": "Ultralytics validation box metrics (mAP50, mAP50-95)"
+  },
+  "started_at": "2026-12-17T09:25:18+0100",
+  "platform": "Linux-7.3.6-17-omarchy-x86_64-with-glibc2.44",
+  "gpu_before": {
+    "nvidia_smi": "NVIDIA GeForce RTX 3070 Ti, 8192, 401, 0"
+  },
+  "vram_peak_gb": 1.13,
+  "status": "ok",
+  "env": {
+    "python": "3.11.17",
+    "torch": "2.14.0+cu126",
+    "torchvision": "0.29.0+cu126",
+    "ultralytics": "8.4.242",
+    "cuda_available": true,
+    "cuda_device": "NVIDIA GeForce RTX 3070 Ti"
+  },
+  "wall_time_s": 104.2,
+  "gpu_after": {
+    "nvidia_smi": "NVIDIA GeForce RTX 3070 Ti, 8192, 938, 0"
+  },
+  "metrics": {
+    "map50": 0.16467591340677593,
+    "map50_95": 0.06426,
+    "precision": 0.29740614603665205,
+    "recall": 0.21132075471698114,
+    "fitness": null,
+    "best_epoch": 1
+  },
+  "save_dir": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/runs/experiments/cf_smoke_yolo11n",
+  "checkpoint_dir": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/runs/experiments/cf_smoke_yolo11n/weights",
+  "checkpoints": {
+    "best.pt": {
+      "path": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/runs/experiments/cf_smoke_yolo11n/weights/best.pt",
+      "bytes": 5502618,
+      "sha256": "9158d396d4f99a179ef0f5849416c33c75d15ff37ffe932382dc499e1132ebdd"
+    },
+    "last.pt": {
+      "path": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/runs/experiments/cf_smoke_yolo11n/weights/last.pt",
+      "bytes": 5502618,
+      "sha256": "41a30e6d99d4d9620a169bacd609bbcc6845ad7aa676d50a1cb6af03b1324a9f"
+    }
+  },
+  "results_csv": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/runs/experiments/cf_smoke_yolo11n/results.csv",
+  "logs": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/runs/experiments/cf_smoke_yolo11n/train.log"
+}

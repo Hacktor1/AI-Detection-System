@@ -1,0 +1,453 @@
+{
+  "criteria": {
+    "tp": "at least one matched GT at IoU 0.5 / score 0.25",
+    "fp": "at least one unmatched prediction",
+    "fn": "at least one unmatched GT",
+    "small_distant": "GT area < 2% of image or both box sides < 32 px",
+    "edge_occluded_proxy": "at least two GT boxes touch an image border (proxy; no occlusion mask in data)",
+    "difficult_thermal_background": "grayscale std < 18 and at least one FP/FN"
+  },
+  "max_per_category": 12,
+  "counts": {
+    "tp": 12,
+    "fp": 12,
+    "fn": 12,
+    "small_distant": 12,
+    "edge_occluded_proxy": 12,
+    "difficult_thermal_background": 12
+  },
+  "images": [
+    {
+      "index": 3,
+      "image": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/data/datasets/derived/person_combined/images/val/flir_adas__FLIR_00010_PreviewData.jpeg",
+      "category": "tp",
+      "output": "experiments/visualizations/p005_rerun/tp/0003_flir_adas__FLIR_00010_PreviewData.jpg"
+    },
+    {
+      "index": 3,
+      "image": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/data/datasets/derived/person_combined/images/val/flir_adas__FLIR_00010_PreviewData.jpeg",
+      "category": "small_distant",
+      "output": "experiments/visualizations/p005_rerun/small_distant/0003_flir_adas__FLIR_00010_PreviewData.jpg"
+    },
+    {
+      "index": 7,
+      "image": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/data/datasets/derived/person_combined/images/val/flir_adas__FLIR_00014_PreviewData.jpeg",
+      "category": "fn",
+      "output": "experiments/visualizations/p005_rerun/fn/0007_flir_adas__FLIR_00014_PreviewData.jpg"
+    },
+    {
+      "index": 7,
+      "image": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/data/datasets/derived/person_combined/images/val/flir_adas__FLIR_00014_PreviewData.jpeg",
+      "category": "small_distant",
+      "output": "experiments/visualizations/p005_rerun/small_distant/0007_flir_adas__FLIR_00014_PreviewData.jpg"
+    },
+    {
+      "index": 8,
+      "image": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/data/datasets/derived/person_combined/images/val/flir_adas__FLIR_00015_PreviewData.jpeg",
+      "category": "tp",
+      "output": "experiments/visualizations/p005_rerun/tp/0008_flir_adas__FLIR_00015_PreviewData.jpg"
+    },
+    {
+      "index": 8,
+      "image": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/data/datasets/derived/person_combined/images/val/flir_adas__FLIR_00015_PreviewData.jpeg",
+      "category": "small_distant",
+      "output": "experiments/visualizations/p005_rerun/small_distant/0008_flir_adas__FLIR_00015_PreviewData.jpg"
+    },
+    {
+      "index": 13,
+      "image": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/data/datasets/derived/person_combined/images/val/flir_adas__FLIR_00045_PreviewData.jpeg",
+      "category": "fp",
+      "output": "experiments/visualizations/p005_rerun/fp/0013_flir_adas__FLIR_00045_PreviewData.jpg"
+    },
+    {
+      "index": 20,
+      "image": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/data/datasets/derived/person_combined/images/val/flir_adas__FLIR_00319_PreviewData.jpeg",
+      "category": "tp",
+      "output": "experiments/visualizations/p005_rerun/tp/0020_flir_adas__FLIR_00319_PreviewData.jpg"
+    },
+    {
+      "index": 20,
+      "image": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/data/datasets/derived/person_combined/images/val/flir_adas__FLIR_00319_PreviewData.jpeg",
+      "category": "small_distant",
+      "output": "experiments/visualizations/p005_rerun/small_distant/0020_flir_adas__FLIR_00319_PreviewData.jpg"
+    },
+    {
+      "index": 21,
+      "image": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/data/datasets/derived/person_combined/images/val/flir_adas__FLIR_00320_PreviewData.jpeg",
+      "category": "tp",
+      "output": "experiments/visualizations/p005_rerun/tp/0021_flir_adas__FLIR_00320_PreviewData.jpg"
+    },
+    {
+      "index": 24,
+      "image": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/data/datasets/derived/person_combined/images/val/flir_adas__FLIR_00327_PreviewData.jpeg",
+      "category": "tp",
+      "output": "experiments/visualizations/p005_rerun/tp/0024_flir_adas__FLIR_00327_PreviewData.jpg"
+    },
+    {
+      "index": 24,
+      "image": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/data/datasets/derived/person_combined/images/val/flir_adas__FLIR_00327_PreviewData.jpeg",
+      "category": "fp",
+      "output": "experiments/visualizations/p005_rerun/fp/0024_flir_adas__FLIR_00327_PreviewData.jpg"
+    },
+    {
+      "index": 24,
+      "image": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/data/datasets/derived/person_combined/images/val/flir_adas__FLIR_00327_PreviewData.jpeg",
+      "category": "fn",
+      "output": "experiments/visualizations/p005_rerun/fn/0024_flir_adas__FLIR_00327_PreviewData.jpg"
+    },
+    {
+      "index": 24,
+      "image": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/data/datasets/derived/person_combined/images/val/flir_adas__FLIR_00327_PreviewData.jpeg",
+      "category": "small_distant",
+      "output": "experiments/visualizations/p005_rerun/small_distant/0024_flir_adas__FLIR_00327_PreviewData.jpg"
+    },
+    {
+      "index": 25,
+      "image": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/data/datasets/derived/person_combined/images/val/flir_adas__FLIR_00328_PreviewData.jpeg",
+      "category": "fn",
+      "output": "experiments/visualizations/p005_rerun/fn/0025_flir_adas__FLIR_00328_PreviewData.jpg"
+    },
+    {
+      "index": 25,
+      "image": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/data/datasets/derived/person_combined/images/val/flir_adas__FLIR_00328_PreviewData.jpeg",
+      "category": "small_distant",
+      "output": "experiments/visualizations/p005_rerun/small_distant/0025_flir_adas__FLIR_00328_PreviewData.jpg"
+    },
+    {
+      "index": 26,
+      "image": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/data/datasets/derived/person_combined/images/val/flir_adas__FLIR_00329_PreviewData.jpeg",
+      "category": "tp",
+      "output": "experiments/visualizations/p005_rerun/tp/0026_flir_adas__FLIR_00329_PreviewData.jpg"
+    },
+    {
+      "index": 26,
+      "image": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/data/datasets/derived/person_combined/images/val/flir_adas__FLIR_00329_PreviewData.jpeg",
+      "category": "small_distant",
+      "output": "experiments/visualizations/p005_rerun/small_distant/0026_flir_adas__FLIR_00329_PreviewData.jpg"
+    },
+    {
+      "index": 27,
+      "image": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/data/datasets/derived/person_combined/images/val/flir_adas__FLIR_00330_PreviewData.jpeg",
+      "category": "tp",
+      "output": "experiments/visualizations/p005_rerun/tp/0027_flir_adas__FLIR_00330_PreviewData.jpg"
+    },
+    {
+      "index": 27,
+      "image": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/data/datasets/derived/person_combined/images/val/flir_adas__FLIR_00330_PreviewData.jpeg",
+      "category": "fp",
+      "output": "experiments/visualizations/p005_rerun/fp/0027_flir_adas__FLIR_00330_PreviewData.jpg"
+    },
+    {
+      "index": 27,
+      "image": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/data/datasets/derived/person_combined/images/val/flir_adas__FLIR_00330_PreviewData.jpeg",
+      "category": "small_distant",
+      "output": "experiments/visualizations/p005_rerun/small_distant/0027_flir_adas__FLIR_00330_PreviewData.jpg"
+    },
+    {
+      "index": 29,
+      "image": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/data/datasets/derived/person_combined/images/val/flir_adas__FLIR_00332_PreviewData.jpeg",
+      "category": "tp",
+      "output": "experiments/visualizations/p005_rerun/tp/0029_flir_adas__FLIR_00332_PreviewData.jpg"
+    },
+    {
+      "index": 29,
+      "image": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/data/datasets/derived/person_combined/images/val/flir_adas__FLIR_00332_PreviewData.jpeg",
+      "category": "small_distant",
+      "output": "experiments/visualizations/p005_rerun/small_distant/0029_flir_adas__FLIR_00332_PreviewData.jpg"
+    },
+    {
+      "index": 30,
+      "image": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/data/datasets/derived/person_combined/images/val/flir_adas__FLIR_00463_PreviewData.jpeg",
+      "category": "fp",
+      "output": "experiments/visualizations/p005_rerun/fp/0030_flir_adas__FLIR_00463_PreviewData.jpg"
+    },
+    {
+      "index": 32,
+      "image": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/data/datasets/derived/person_combined/images/val/flir_adas__FLIR_00465_PreviewData.jpeg",
+      "category": "fp",
+      "output": "experiments/visualizations/p005_rerun/fp/0032_flir_adas__FLIR_00465_PreviewData.jpg"
+    },
+    {
+      "index": 48,
+      "image": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/data/datasets/derived/person_combined/images/val/flir_adas__FLIR_00629_PreviewData.jpeg",
+      "category": "fp",
+      "output": "experiments/visualizations/p005_rerun/fp/0048_flir_adas__FLIR_00629_PreviewData.jpg"
+    },
+    {
+      "index": 48,
+      "image": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/data/datasets/derived/person_combined/images/val/flir_adas__FLIR_00629_PreviewData.jpeg",
+      "category": "fn",
+      "output": "experiments/visualizations/p005_rerun/fn/0048_flir_adas__FLIR_00629_PreviewData.jpg"
+    },
+    {
+      "index": 48,
+      "image": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/data/datasets/derived/person_combined/images/val/flir_adas__FLIR_00629_PreviewData.jpeg",
+      "category": "small_distant",
+      "output": "experiments/visualizations/p005_rerun/small_distant/0048_flir_adas__FLIR_00629_PreviewData.jpg"
+    },
+    {
+      "index": 56,
+      "image": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/data/datasets/derived/person_combined/images/val/flir_adas__FLIR_00877_PreviewData.jpeg",
+      "category": "tp",
+      "output": "experiments/visualizations/p005_rerun/tp/0056_flir_adas__FLIR_00877_PreviewData.jpg"
+    },
+    {
+      "index": 56,
+      "image": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/data/datasets/derived/person_combined/images/val/flir_adas__FLIR_00877_PreviewData.jpeg",
+      "category": "fp",
+      "output": "experiments/visualizations/p005_rerun/fp/0056_flir_adas__FLIR_00877_PreviewData.jpg"
+    },
+    {
+      "index": 56,
+      "image": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/data/datasets/derived/person_combined/images/val/flir_adas__FLIR_00877_PreviewData.jpeg",
+      "category": "small_distant",
+      "output": "experiments/visualizations/p005_rerun/small_distant/0056_flir_adas__FLIR_00877_PreviewData.jpg"
+    },
+    {
+      "index": 60,
+      "image": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/data/datasets/derived/person_combined/images/val/flir_adas__FLIR_00953_PreviewData.jpeg",
+      "category": "tp",
+      "output": "experiments/visualizations/p005_rerun/tp/0060_flir_adas__FLIR_00953_PreviewData.jpg"
+    },
+    {
+      "index": 60,
+      "image": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/data/datasets/derived/person_combined/images/val/flir_adas__FLIR_00953_PreviewData.jpeg",
+      "category": "small_distant",
+      "output": "experiments/visualizations/p005_rerun/small_distant/0060_flir_adas__FLIR_00953_PreviewData.jpg"
+    },
+    {
+      "index": 62,
+      "image": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/data/datasets/derived/person_combined/images/val/flir_adas__FLIR_00955_PreviewData.jpeg",
+      "category": "fn",
+      "output": "experiments/visualizations/p005_rerun/fn/0062_flir_adas__FLIR_00955_PreviewData.jpg"
+    },
+    {
+      "index": 63,
+      "image": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/data/datasets/derived/person_combined/images/val/flir_adas__FLIR_00956_PreviewData.jpeg",
+      "category": "tp",
+      "output": "experiments/visualizations/p005_rerun/tp/0063_flir_adas__FLIR_00956_PreviewData.jpg"
+    },
+    {
+      "index": 64,
+      "image": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/data/datasets/derived/person_combined/images/val/flir_adas__FLIR_00958_PreviewData.jpeg",
+      "category": "tp",
+      "output": "experiments/visualizations/p005_rerun/tp/0064_flir_adas__FLIR_00958_PreviewData.jpg"
+    },
+    {
+      "index": 64,
+      "image": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/data/datasets/derived/person_combined/images/val/flir_adas__FLIR_00958_PreviewData.jpeg",
+      "category": "fp",
+      "output": "experiments/visualizations/p005_rerun/fp/0064_flir_adas__FLIR_00958_PreviewData.jpg"
+    },
+    {
+      "index": 64,
+      "image": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/data/datasets/derived/person_combined/images/val/flir_adas__FLIR_00958_PreviewData.jpeg",
+      "category": "fn",
+      "output": "experiments/visualizations/p005_rerun/fn/0064_flir_adas__FLIR_00958_PreviewData.jpg"
+    },
+    {
+      "index": 86,
+      "image": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/data/datasets/derived/person_combined/images/val/flir_adas__FLIR_01511_PreviewData.jpeg",
+      "category": "fp",
+      "output": "experiments/visualizations/p005_rerun/fp/0086_flir_adas__FLIR_01511_PreviewData.jpg"
+    },
+    {
+      "index": 87,
+      "image": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/data/datasets/derived/person_combined/images/val/flir_adas__FLIR_01619_PreviewData.jpeg",
+      "category": "fp",
+      "output": "experiments/visualizations/p005_rerun/fp/0087_flir_adas__FLIR_01619_PreviewData.jpg"
+    },
+    {
+      "index": 88,
+      "image": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/data/datasets/derived/person_combined/images/val/flir_adas__FLIR_01667_PreviewData.jpeg",
+      "category": "fp",
+      "output": "experiments/visualizations/p005_rerun/fp/0088_flir_adas__FLIR_01667_PreviewData.jpg"
+    },
+    {
+      "index": 89,
+      "image": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/data/datasets/derived/person_combined/images/val/flir_adas__FLIR_01807_PreviewData.jpeg",
+      "category": "fp",
+      "output": "experiments/visualizations/p005_rerun/fp/0089_flir_adas__FLIR_01807_PreviewData.jpg"
+    },
+    {
+      "index": 89,
+      "image": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/data/datasets/derived/person_combined/images/val/flir_adas__FLIR_01807_PreviewData.jpeg",
+      "category": "fn",
+      "output": "experiments/visualizations/p005_rerun/fn/0089_flir_adas__FLIR_01807_PreviewData.jpg"
+    },
+    {
+      "index": 90,
+      "image": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/data/datasets/derived/person_combined/images/val/flir_adas__FLIR_01808_PreviewData.jpeg",
+      "category": "fn",
+      "output": "experiments/visualizations/p005_rerun/fn/0090_flir_adas__FLIR_01808_PreviewData.jpg"
+    },
+    {
+      "index": 91,
+      "image": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/data/datasets/derived/person_combined/images/val/flir_adas__FLIR_01809_PreviewData.jpeg",
+      "category": "fn",
+      "output": "experiments/visualizations/p005_rerun/fn/0091_flir_adas__FLIR_01809_PreviewData.jpg"
+    },
+    {
+      "index": 92,
+      "image": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/data/datasets/derived/person_combined/images/val/flir_adas__FLIR_01810_PreviewData.jpeg",
+      "category": "fn",
+      "output": "experiments/visualizations/p005_rerun/fn/0092_flir_adas__FLIR_01810_PreviewData.jpg"
+    },
+    {
+      "index": 94,
+      "image": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/data/datasets/derived/person_combined/images/val/flir_adas__FLIR_01812_PreviewData.jpeg",
+      "category": "fn",
+      "output": "experiments/visualizations/p005_rerun/fn/0094_flir_adas__FLIR_01812_PreviewData.jpg"
+    },
+    {
+      "index": 96,
+      "image": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/data/datasets/derived/person_combined/images/val/flir_adas__FLIR_01814_PreviewData.jpeg",
+      "category": "fn",
+      "output": "experiments/visualizations/p005_rerun/fn/0096_flir_adas__FLIR_01814_PreviewData.jpg"
+    },
+    {
+      "index": 583,
+      "image": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/data/datasets/derived/person_combined/images/val/thermal_person_detector__0019_jpg.rf.0a345e4d624d692bb8ca0eab848c8d2f.jpg",
+      "category": "edge_occluded_proxy",
+      "output": "experiments/visualizations/p005_rerun/edge_occluded_proxy/0583_thermal_person_detector__0019_jpg.rf.0a345e4d624d692bb8ca0eab848c8d2f.jpg"
+    },
+    {
+      "index": 585,
+      "image": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/data/datasets/derived/person_combined/images/val/thermal_person_detector__0056_jpg.rf.cac49d35506d87ddd457de708a96dbc6.jpg",
+      "category": "edge_occluded_proxy",
+      "output": "experiments/visualizations/p005_rerun/edge_occluded_proxy/0585_thermal_person_detector__0056_jpg.rf.cac49d35506d87ddd457de708a96dbc6.jpg"
+    },
+    {
+      "index": 592,
+      "image": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/data/datasets/derived/person_combined/images/val/thermal_person_detector__0111_jpg.rf.87a5d2ebc8e1d7541f096c7afd8132fb.jpg",
+      "category": "edge_occluded_proxy",
+      "output": "experiments/visualizations/p005_rerun/edge_occluded_proxy/0592_thermal_person_detector__0111_jpg.rf.87a5d2ebc8e1d7541f096c7afd8132fb.jpg"
+    },
+    {
+      "index": 605,
+      "image": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/data/datasets/derived/person_combined/images/val/thermal_person_detector__0180_jpg.rf.554df067683db55c49a8a14c5308033e.jpg",
+      "category": "edge_occluded_proxy",
+      "output": "experiments/visualizations/p005_rerun/edge_occluded_proxy/0605_thermal_person_detector__0180_jpg.rf.554df067683db55c49a8a14c5308033e.jpg"
+    },
+    {
+      "index": 619,
+      "image": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/data/datasets/derived/person_combined/images/val/thermal_person_detector__0267_jpg.rf.af12f370c7ff54a43ae0f256604ce989.jpg",
+      "category": "edge_occluded_proxy",
+      "output": "experiments/visualizations/p005_rerun/edge_occluded_proxy/0619_thermal_person_detector__0267_jpg.rf.af12f370c7ff54a43ae0f256604ce989.jpg"
+    },
+    {
+      "index": 626,
+      "image": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/data/datasets/derived/person_combined/images/val/thermal_person_detector__0308_jpg.rf.1313cc59ceaf8027a9db53666d40ed5e.jpg",
+      "category": "edge_occluded_proxy",
+      "output": "experiments/visualizations/p005_rerun/edge_occluded_proxy/0626_thermal_person_detector__0308_jpg.rf.1313cc59ceaf8027a9db53666d40ed5e.jpg"
+    },
+    {
+      "index": 636,
+      "image": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/data/datasets/derived/person_combined/images/val/thermal_person_detector__0338_jpg.rf.84c081fe8104e2594b1978097a292e39.jpg",
+      "category": "edge_occluded_proxy",
+      "output": "experiments/visualizations/p005_rerun/edge_occluded_proxy/0636_thermal_person_detector__0338_jpg.rf.84c081fe8104e2594b1978097a292e39.jpg"
+    },
+    {
+      "index": 637,
+      "image": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/data/datasets/derived/person_combined/images/val/thermal_person_detector__0339_jpg.rf.9cefb87d4451f021a01ec18ba6139b95.jpg",
+      "category": "edge_occluded_proxy",
+      "output": "experiments/visualizations/p005_rerun/edge_occluded_proxy/0637_thermal_person_detector__0339_jpg.rf.9cefb87d4451f021a01ec18ba6139b95.jpg"
+    },
+    {
+      "index": 647,
+      "image": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/data/datasets/derived/person_combined/images/val/thermal_person_detector__0407_jpg.rf.0c19d16014ecdfd6f9139de10621c529.jpg",
+      "category": "edge_occluded_proxy",
+      "output": "experiments/visualizations/p005_rerun/edge_occluded_proxy/0647_thermal_person_detector__0407_jpg.rf.0c19d16014ecdfd6f9139de10621c529.jpg"
+    },
+    {
+      "index": 651,
+      "image": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/data/datasets/derived/person_combined/images/val/thermal_person_detector__0442_jpg.rf.a5330c1ba5bfe81770d0c432868ee084.jpg",
+      "category": "edge_occluded_proxy",
+      "output": "experiments/visualizations/p005_rerun/edge_occluded_proxy/0651_thermal_person_detector__0442_jpg.rf.a5330c1ba5bfe81770d0c432868ee084.jpg"
+    },
+    {
+      "index": 657,
+      "image": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/data/datasets/derived/person_combined/images/val/thermal_person_detector__0471_jpg.rf.466d74a513540c999ead603c33c9fca7.jpg",
+      "category": "edge_occluded_proxy",
+      "output": "experiments/visualizations/p005_rerun/edge_occluded_proxy/0657_thermal_person_detector__0471_jpg.rf.466d74a513540c999ead603c33c9fca7.jpg"
+    },
+    {
+      "index": 658,
+      "image": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/data/datasets/derived/person_combined/images/val/thermal_person_detector__0475_jpg.rf.8afdacf995b3e919972f5820f13d9caf.jpg",
+      "category": "edge_occluded_proxy",
+      "output": "experiments/visualizations/p005_rerun/edge_occluded_proxy/0658_thermal_person_detector__0475_jpg.rf.8afdacf995b3e919972f5820f13d9caf.jpg"
+    },
+    {
+      "index": 695,
+      "image": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/data/datasets/derived/person_combined/images/val/thermal_person_detector__0635_jpg.rf.a254e4ad8e89370ce01ffc75b3d3c7ca.jpg",
+      "category": "difficult_thermal_background",
+      "output": "experiments/visualizations/p005_rerun/difficult_thermal_background/0695_thermal_person_detector__0635_jpg.rf.a254e4ad8e89370ce01ffc75b3d3c7ca.jpg"
+    },
+    {
+      "index": 750,
+      "image": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/data/datasets/derived/person_combined/images/val/thermal_person_detector__0914_jpg.rf.d21282e84ecac16e4b137cb476bd4b78.jpg",
+      "category": "difficult_thermal_background",
+      "output": "experiments/visualizations/p005_rerun/difficult_thermal_background/0750_thermal_person_detector__0914_jpg.rf.d21282e84ecac16e4b137cb476bd4b78.jpg"
+    },
+    {
+      "index": 918,
+      "image": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/data/datasets/derived/person_combined/images/val/thermal_person_detector__2624_jpg.rf.0efcfbc072db34abc17f760925770c75.jpg",
+      "category": "difficult_thermal_background",
+      "output": "experiments/visualizations/p005_rerun/difficult_thermal_background/0918_thermal_person_detector__2624_jpg.rf.0efcfbc072db34abc17f760925770c75.jpg"
+    },
+    {
+      "index": 922,
+      "image": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/data/datasets/derived/person_combined/images/val/thermal_person_detector__2717_jpg.rf.15f45adcd30d62cb0aae01bfc69f4d71.jpg",
+      "category": "difficult_thermal_background",
+      "output": "experiments/visualizations/p005_rerun/difficult_thermal_background/0922_thermal_person_detector__2717_jpg.rf.15f45adcd30d62cb0aae01bfc69f4d71.jpg"
+    },
+    {
+      "index": 946,
+      "image": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/data/datasets/derived/person_combined/images/val/thermal_person_detector__3037_jpg.rf.1ebf2e45afd1c99e8b4a83b0005b3bad.jpg",
+      "category": "difficult_thermal_background",
+      "output": "experiments/visualizations/p005_rerun/difficult_thermal_background/0946_thermal_person_detector__3037_jpg.rf.1ebf2e45afd1c99e8b4a83b0005b3bad.jpg"
+    },
+    {
+      "index": 958,
+      "image": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/data/datasets/derived/person_combined/images/val/thermal_person_detector__3142_jpg.rf.c69747fcd23f9b9f21ed58e0afd6e8b2.jpg",
+      "category": "difficult_thermal_background",
+      "output": "experiments/visualizations/p005_rerun/difficult_thermal_background/0958_thermal_person_detector__3142_jpg.rf.c69747fcd23f9b9f21ed58e0afd6e8b2.jpg"
+    },
+    {
+      "index": 990,
+      "image": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/data/datasets/derived/person_combined/images/val/thermal_person_detector__3469_jpg.rf.d2142525f495e49185f556fa46f184aa.jpg",
+      "category": "difficult_thermal_background",
+      "output": "experiments/visualizations/p005_rerun/difficult_thermal_background/0990_thermal_person_detector__3469_jpg.rf.d2142525f495e49185f556fa46f184aa.jpg"
+    },
+    {
+      "index": 1099,
+      "image": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/data/datasets/derived/person_combined/images/val/thermal_person_detector__4544_jpg.rf.e93dae0eea57cd5df51f63781fc09b2f.jpg",
+      "category": "difficult_thermal_background",
+      "output": "experiments/visualizations/p005_rerun/difficult_thermal_background/1099_thermal_person_detector__4544_jpg.rf.e93dae0eea57cd5df51f63781fc09b2f.jpg"
+    },
+    {
+      "index": 1102,
+      "image": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/data/datasets/derived/person_combined/images/val/thermal_person_detector__4577_jpg.rf.0e5792ae2d2d8840a6e038165d0ac7d8.jpg",
+      "category": "difficult_thermal_background",
+      "output": "experiments/visualizations/p005_rerun/difficult_thermal_background/1102_thermal_person_detector__4577_jpg.rf.0e5792ae2d2d8840a6e038165d0ac7d8.jpg"
+    },
+    {
+      "index": 1113,
+      "image": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/data/datasets/derived/person_combined/images/val/thermal_person_detector__4701_jpg.rf.42bfec2a9ee035c2fedee42d1e9f5e21.jpg",
+      "category": "difficult_thermal_background",
+      "output": "experiments/visualizations/p005_rerun/difficult_thermal_background/1113_thermal_person_detector__4701_jpg.rf.42bfec2a9ee035c2fedee42d1e9f5e21.jpg"
+    },
+    {
+      "index": 1114,
+      "image": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/data/datasets/derived/person_combined/images/val/thermal_person_detector__4703_jpg.rf.9133fd143e87e364bdc20f68b358c8c0.jpg",
+      "category": "difficult_thermal_background",
+      "output": "experiments/visualizations/p005_rerun/difficult_thermal_background/1114_thermal_person_detector__4703_jpg.rf.9133fd143e87e364bdc20f68b358c8c0.jpg"
+    },
+    {
+      "index": 1115,
+      "image": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/data/datasets/derived/person_combined/images/val/thermal_person_detector__4710_jpg.rf.86566b04146270c0672b21b8ebd659e1.jpg",
+      "category": "difficult_thermal_background",
+      "output": "experiments/visualizations/p005_rerun/difficult_thermal_background/1115_thermal_person_detector__4710_jpg.rf.86566b04146270c0672b21b8ebd659e1.jpg"
+    }
+  ]
+}

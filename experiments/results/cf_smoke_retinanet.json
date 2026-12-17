@@ -1,0 +1,122 @@
+{
+  "experiment": "cf_smoke_retinanet",
+  "impl": "torchvision",
+  "config_file": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/experiments/configs/cf_retinanet_r50_fpn_long_override.yaml",
+  "config_sha256": "eb6461ba198a246c1adda9214e35ad8e39c13d29a3657272cc993f3c3d8159e2",
+  "git_commit": "c1a95caa2e745b358fb86a0a591b80c6a8bb1ed3",
+  "dataset_lists_sha256": "af213ecfa329e638a0d8ac4ce4279459cf8579c840980c6e2ab40f4e45a2e855",
+  "initial_weights": {
+    "model": "retinanet_resnet50_fpn_v2",
+    "weights": null,
+    "weights_backbone": "DEFAULT (COCO)",
+    "num_classes": 2
+  },
+  "validation": {
+    "split": "val",
+    "list": "data/datasets/splits/lists/person_combined/val.txt",
+    "imgsz": 640,
+    "batch": 2,
+    "metric": "torchmetrics MeanAveragePrecision (bbox, max_det=100)",
+    "precision_recall": "greedy matching at score >= 0.25, IoU >= 0.5, one class (label 1)"
+  },
+  "config": {
+    "name": "cf_smoke_retinanet",
+    "impl": "torchvision",
+    "model": "retinanet_resnet50_fpn_v2",
+    "num_classes": 2,
+    "data": "data/datasets/derived/person_combined/dataset.yaml",
+    "epochs": 1,
+    "batch": 2,
+    "imgsz": 640,
+    "device": 0,
+    "seed": 42,
+    "optimizer": "sgd",
+    "lr0": 0.001,
+    "weight_decay": 0.0005,
+    "pretrained": true,
+    "amp": true,
+    "project": "runs/experiments",
+    "workers": 4,
+    "exist_ok": true,
+    "patience": 10
+  },
+  "started_at": "2026-12-17T09:28:30+0100",
+  "platform": "Linux-7.3.6-17-omarchy-x86_64-with-glibc2.44",
+  "status": "ok",
+  "limit_batches": null,
+  "patience": 10,
+  "env": {
+    "torch": "2.14.0+cu126",
+    "torchvision": "0.29.0+cu126",
+    "cuda_available": true,
+    "cuda_device": "NVIDIA GeForce RTX 3070 Ti",
+    "device": "cuda"
+  },
+  "checkpoint_best": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/runs/experiments/cf_smoke_retinanet/weights/best.pt",
+  "checkpoint_last": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/runs/experiments/cf_smoke_retinanet/weights/last.pt",
+  "checkpoints": {
+    "best.pt": {
+      "path": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/runs/experiments/cf_smoke_retinanet/weights/best.pt",
+      "bytes": 145731355,
+      "sha256": "87b2659a8204ac9385c8bab20311df2c6050a084a6e8d21e504d68fc95b37241"
+    },
+    "last.pt": {
+      "path": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/runs/experiments/cf_smoke_retinanet/weights/last.pt",
+      "bytes": 145731355,
+      "sha256": "52abe179526fe998d0b536e97feddf2b908beabf46f9977e37279323c939d8f1"
+    }
+  },
+  "best_epoch": 1,
+  "best_metrics": {
+    "map": 0.06644556671380997,
+    "map_50": 0.20655551552772522,
+    "map_75": 0.021575598046183586,
+    "precision": 0.22609561752988047,
+    "recall": 0.36711590296495955,
+    "f1": 0.2798438463118964,
+    "tp": 1362,
+    "fp": 4662,
+    "fn": 2348,
+    "score_threshold": 0.25,
+    "iou_threshold": 0.5
+  },
+  "early_stopped": false,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.8871481178892643,
+      "iterations": 4747,
+      "seconds": 478.8,
+      "val": {
+        "map": 0.06644556671380997,
+        "map_50": 0.20655551552772522,
+        "map_75": 0.021575598046183586,
+        "precision": 0.22609561752988047,
+        "recall": 0.36711590296495955,
+        "f1": 0.2798438463118964,
+        "tp": 1362,
+        "fp": 4662,
+        "fn": 2348,
+        "score_threshold": 0.25,
+        "iou_threshold": 0.5
+      }
+    }
+  ],
+  "final_metrics": {
+    "map": 0.06644556671380997,
+    "map_50": 0.20655551552772522,
+    "map_75": 0.021575598046183586,
+    "precision": 0.22609561752988047,
+    "recall": 0.36711590296495955,
+    "f1": 0.2798438463118964,
+    "tp": 1362,
+    "fp": 4662,
+    "fn": 2348,
+    "score_threshold": 0.25,
+    "iou_threshold": 0.5
+  },
+  "wall_time_s": 481.9,
+  "vram_peak_gb": 1.8,
+  "save_dir": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/runs/experiments/cf_smoke_retinanet",
+  "checkpoint_dir": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/runs/experiments/cf_smoke_retinanet/weights"
+}

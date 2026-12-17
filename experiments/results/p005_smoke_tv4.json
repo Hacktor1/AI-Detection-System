@@ -1,0 +1,105 @@
+{
+  "experiment": "p005_smoke_tv4",
+  "impl": "torchvision",
+  "config_file": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/experiments/configs/p005_retinanet_r50_fpn_override.yaml",
+  "config_sha256": "b421b04ea9bfbfe5f9b41148a5193c3a4420bf99296a71005f36d19e187c32b9",
+  "git_commit": "c1a95caa2e745b358fb86a0a591b80c6a8bb1ed3",
+  "dataset_lists_sha256": "af213ecfa329e638a0d8ac4ce4279459cf8579c840980c6e2ab40f4e45a2e855",
+  "initial_weights": {
+    "model": "retinanet_resnet50_fpn_v2",
+    "weights": null,
+    "weights_backbone": "DEFAULT (COCO)",
+    "num_classes": 2
+  },
+  "validation": {
+    "split": "val",
+    "list": "data/datasets/splits/lists/person_combined/val.txt",
+    "imgsz": 640,
+    "batch": 2,
+    "metric": "torchmetrics MeanAveragePrecision (bbox, max_det=100)",
+    "precision_recall": "greedy matching at score >= 0.25, IoU >= 0.5, one class (label 1)"
+  },
+  "config": {
+    "name": "p005_smoke_tv4",
+    "impl": "torchvision",
+    "model": "retinanet_resnet50_fpn_v2",
+    "num_classes": 2,
+    "data": "data/datasets/derived/person_combined/dataset.yaml",
+    "epochs": 1,
+    "batch": 2,
+    "imgsz": 640,
+    "device": 0,
+    "seed": 42,
+    "optimizer": "sgd",
+    "lr0": 0.001,
+    "weight_decay": 0.0005,
+    "pretrained": true,
+    "amp": true,
+    "project": "runs/experiments",
+    "workers": 4,
+    "exist_ok": true
+  },
+  "started_at": "2026-12-17T07:32:28+0100",
+  "platform": "Linux-7.3.6-17-omarchy-x86_64-with-glibc2.44",
+  "status": "ok",
+  "limit_batches": 1,
+  "env": {
+    "torch": "2.14.0+cu126",
+    "torchvision": "0.29.0+cu126",
+    "cuda_available": true,
+    "cuda_device": "NVIDIA GeForce RTX 3070 Ti",
+    "device": "cuda"
+  },
+  "checkpoint_best": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/runs/experiments/p005_smoke_tv4/weights/best.pt",
+  "checkpoint_last": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/runs/experiments/p005_smoke_tv4/weights/last.pt",
+  "checkpoints": {
+    "best.pt": {
+      "path": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/runs/experiments/p005_smoke_tv4/weights/best.pt",
+      "bytes": 145731355,
+      "sha256": "ad64bfeefb79c2c61e026cfb1ba2edde59495428773f635a4990adde8f0a71a4"
+    },
+    "last.pt": {
+      "path": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/runs/experiments/p005_smoke_tv4/weights/last.pt",
+      "bytes": 145731355,
+      "sha256": "b0a74d3e29abbc08c3d86fe99e06598d662cdce77249d3b39cae062e408ef11d"
+    }
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 2.0097479820251465,
+      "iterations": 1,
+      "seconds": 42.0,
+      "val": {
+        "map": 9.760937018654658e-07,
+        "map_50": 8.299237379105762e-06,
+        "map_75": 0.0,
+        "precision": 9.804722608056214e-05,
+        "recall": 0.003234501347708895,
+        "f1": 0.00019032513877874704,
+        "tp": 12,
+        "fp": 122378,
+        "fn": 3698,
+        "score_threshold": 0.25,
+        "iou_threshold": 0.5
+      }
+    }
+  ],
+  "final_metrics": {
+    "map": 9.760937018654658e-07,
+    "map_50": 8.299237379105762e-06,
+    "map_75": 0.0,
+    "precision": 9.804722608056214e-05,
+    "recall": 0.003234501347708895,
+    "f1": 0.00019032513877874704,
+    "tp": 12,
+    "fp": 122378,
+    "fn": 3698,
+    "score_threshold": 0.25,
+    "iou_threshold": 0.5
+  },
+  "wall_time_s": 45.1,
+  "vram_peak_gb": 1.4,
+  "save_dir": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/runs/experiments/p005_smoke_tv4",
+  "checkpoint_dir": "/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System/runs/experiments/p005_smoke_tv4/weights"
+}
