@@ -10,10 +10,10 @@ mAP@0.5/0.5:0.95, P/R/F1 at score 0.25 / IoU 0.5, TP/FP/FN, latency/FPS,
 VRAM/RAM and checkpoint metadata, plus annotated visualizations for TP/FP/FN,
 small/distant persons, edge/occlusion proxies and difficult thermal backgrounds.
 
-For the separately approved PHASE 2.4.1 final test evaluation, pass
-`--allow-test-split --phase 2.4.1`.  With `--save-predictions` it also writes
-per-image predictions (operating-threshold and, for YOLO, the low-confidence
-mAP pass).  The default behaviour is unchanged.
+For the separately approved PHASE 2.4.1/2.4.2 final test evaluations, pass
+`--allow-test-split --phase 2.4.1` or `--phase 2.4.2`.  With `--save-predictions`
+it also writes per-image predictions (operating-threshold and, for YOLO, the
+low-confidence mAP pass).  The default behaviour is unchanged.
 """
 from __future__ import annotations
 
@@ -561,21 +561,33 @@ def _torchvision_eval_aligned(model, ds, records, device, use_amp, batch, worker
                 outputs = model(images)
             times.append(time.time() - t0)
             start = batch_idx * batch
-            for output, target, k in zip(outputs, targets_batch, range(len(images))):
-                img_path, _ = records[start + k]
+            for output, _, k in zip(outputs, targets_batch, range(len(images))):
+                img_path, label_path = records[start + k]
                 with Image.open(img_path) as im:
                     w, h = im.size
+                # Predictions are inverse-letterboxed and clipped to image bounds.
                 pb = _inverse_boxes(output["boxes"].detach().cpu(), w, h, imgsz)
-                tb = _inverse_boxes(target["boxes"].detach().cpu(), w, h, imgsz)
+                # GT must come from the original annotations, not the letterboxed
+                # dataset target.  The old path clamped GT with _inverse_boxes,
+                # which changed boxes for partially out-of-frame persons.
+                gt_boxes, gt_labels = _read_original_targets(label_path, img_path)
                 preds.append({
                     "boxes": pb,
                     "scores": output["scores"].detach().cpu(),
                     "labels": output["labels"].detach().cpu(),
                 })
-                targets.append({"boxes": tb, "labels": target["labels"].detach().cpu()})
+                targets.append({
+                    "boxes": torch.from_numpy(gt_boxes),
+                    "labels": torch.from_numpy(gt_labels),
+                })
     wall = time.time() - started
     # Return timings per image for reporting; the caller only needs a list.
     return preds, targets, times
+
+
+def _test_split_phase_allowed(phase: str) -> bool:
+    """Test split is authorized only for the approved finalist phases."""
+    return phase in {"2.4.1", "2.4.2"}
 
 
 def main() -> int:
@@ -599,9 +611,9 @@ def main() -> int:
     parser.add_argument("--predictions-out", type=Path, default=None)
     args = parser.parse_args()
     if args.split == "test":
-        if not args.allow_test_split or args.phase != "2.4.1":
+        if not args.allow_test_split or not _test_split_phase_allowed(args.phase):
             raise SystemExit(
-                "test split is allowed only for PHASE 2.4.1 with --allow-test-split"
+                "test split is allowed only for PHASE 2.4.1/2.4.2 with --allow-test-split"
             )
     name = args.config.stem
     out = args.out or (ROOT / "experiments/results" / f"{name}_eval.json")
