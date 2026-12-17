@@ -7,7 +7,9 @@
 | Repozitář | `Hacktor1/AI-Detection-System` |
 | Větev | `main` |
 | Preflight HEAD | `b3a2b241b168c8ab86d3a9ccb15902b353e369e2` |
-| `origin/main` | `b3a2b241b168c8ab86d3a9ccb15902b353e369e2` |
+| Dokumentace commit | `b65cb8f30bda3361f3e453f4c58f1b9df8fac6a8` |
+| CI run | `50095293431` (obě joby success) |
+| `origin/main` | `b3a2b241b168c8ab86d3a9ccb15902b353e369e2` (preflight); po dokumentaci `b65cb8f30bda3361f3e453f4c58f1b9df8fac6a8` |
 | Pracovní strom | čistý (`git status --short --branch` bez výstupu) |
 | Záloha před změnami | `/home/hacktor/backups/AIDet-phase2.4-pre-20261217T154952Z.bundle` |
 | SHA256 zálohy | `687fa6c0e3dacc5da2430a441b1ef6405230c59b262a5d2ecc6447ca4d936be3` |
@@ -339,10 +341,10 @@ Tím je testovací split v PHASE 2.4 považován za nedotčený. Jakmile budou f
 | 2 | Evaluace reprodukovatelná a zdokumentovaná | ✅ s gaps | `evaluate_model.py`, přesné příkazy, eval JSONY; mezery v `max_det`/env v JSON |
 | 3 | Neznámé údaje jasně označené | ✅ | checkpoint metadata, eval JSON metadata, provenance gaps |
 | 4 | Testovací split nedotčen | ✅ | `test_split_used: false`, skript odmítá `test`, čistý git, SHA `test.txt` |
-| 5 | Dokumentace commitnutá a pushnutá | ⏳ pending | Tento dokument je jediný content change; commit/push/CI je finální krok |
-| 6 | GitHub Actions pro nový commit úspěšné | ⏳ pending | Po pushu zkontrolovat `gh run list --commit <new-sha>` a job conclusions |
+| 5 | Dokumentace commitnutá a pushnutá | ✅ | `b65cb8f30bda3361f3e453f4c58f1b9df8fac6a8` na `origin/main`; pracovní strom čistý |
+| 6 | GitHub Actions pro nový commit úspěšné | ✅ | run `50095293431` – `training smoke` i `static config/manifest tests` success |
 
-Tabulka je aktuální na okamžik psaní dokumentu. Po commitu/pushu a úspěšném CI by měly být 5–6 splněny; finální report to potvrdí konkrétním commit SHA a run ID.
+Tabulka je aktuální po finálním CI: 5–6 splněny pro `b65cb8f30bda3361f3e453f4c58f1b9df8fac6a8` / run `50095293431`. Tato sekce je doplnění po CI; finální commit SHA a run ID budou v reportu.
 
 ### 5.2 Známé problémy a chybějící podklady
 
@@ -408,7 +410,13 @@ Poznámky:
 5. Pokud CI selže, opravit v samostatném commitu a pushnout znovu; nezakazovat historii a nepoužívat force.
 6. Finální report uvést nový commit SHA, `origin/main` SHA, run ID a job conclusions; případně blokující problém.
 
-Tento dokument sám o sobě commit/push/CI ještě neobsahuje; tyto kroky budou provedeny jako finální operace nad tímto souborem. Žádné jiné soubory se mění.
+Tento dokument obsahuje výsledky commit/push/CI pro `b65cb8f30bda3361f3e453f4c58f1b9df8fac6a8`; finální doplnění je následující commit.
+
+### 5.5 Finální stav
+
+- Dokumentace byla commitnutá jako `b65cb8f30bda3361f3e453f4c58f1b9df8fac6a8` a pushnutá na `origin/main`.
+- GitHub Actions run `50095293431` pro tenhle commit byl zakončený `success`; obě joby (`training smoke`, `static config/manifest tests`) prošly.
+- Tato sekce je doplnění po CI; tímto doplněním bude ještě jeden commit a jeho CI musí být `success` také. Finální commit SHA a run ID budou v reportu.
 
 ## 6. Souhrnné potvrzení
 
