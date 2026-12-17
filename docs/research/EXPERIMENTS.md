@@ -176,6 +176,24 @@ P000 je technický smoke (1 epoka, 1 iterace) a neslouží k porovnání; P006
 je řazen stejně jako byl běh, ale jeho špatná konvergence musí být brána jako
 výsledek této konfigurace, ne jako absolutní vlastnost SSDLite.
 
+Pozn.: tabulky P001–P003, originální P004/P005 a P006 odpovídají prvním
+běhům / legacy eval; PHASE 2.3 přidal nezávislou evaluaci a bezpečné re-runy
+P004/P005. Skutečné výsledky pro srovnání jsou:
+
+| P | Model | Nezávislá mAP@0.5 | Nezávislá mAP@0.5:0.95 | Zdroj |
+|---|---|---:|---:|---|
+| P001 | YOLO26n | 0.553440 | 0.249762 | `p001_yolo26n_override_eval.json` |
+| P002 | YOLO11n | 0.526229 | 0.233932 | `p002_yolo11n_override_eval.json` |
+| P003 | RT-DETR-L | 0.405243 | 0.188564 | `p003_rtdetr_l_override_eval.json` |
+| P004 | Faster R-CNN R50-FPN-v2 | 0.447221 | 0.179355 | re-run, best epoch 4, `p004_rerun_eval.json` |
+| P005 | RetinaNet R50-FPN-v2 | 0.545895 | 0.229061 | re-run, best epoch 5, `p005_rerun_eval.json` |
+| P006 | SSDLite320-MobileNetV3 | 0.162323 | 0.057362 | `p006_ssdlite_mobilenet_v3_override_eval.json` |
+
+P004/P005 originály zůstávají zachovány (P004 NaN P/R, P005 validní, ale
+bez checkpointů); re-runy mají best/last + SHA256 a jsou v
+`runs/experiments/p004_rerun/` a `p005_rerun/`. P006 checkpoint existuje
+mimo Git.
+
 Po pilotách může být potřeba ablacia:
 
 - A1: grayscale/replikace 3 kanálů vs. 1kanálová první vrstva;
@@ -352,8 +370,8 @@ obrázků, batch 8, GPU), ne na testu. Tréninková validace je v `history` /
 
 | Experiment | Model | Epok / best | Trénink mAP@0.5 / mAP@0.5:0.95 / P / R | Eval mAP / mAP@0.5 / mAP@0.75 / P / R / F1 | TP/FP/FN | Lat. ms / FPS | VRAM GB | Checkpoint |
 |---|---|---|---:|---|---:|---|---:|---|
-| CF001 | YOLO26n | 20 / 14 | 0,63468 / 0,30744 / 0,59248 / 0,63558 | 0,28595 / 0,59839 / 0,22965 / 0,59223 / 0,61186 / 0,60188 | 2 270 / 1 563 / 1 440 | 3,07 / 137,6 | 0,22 | 5 455 109 B, `927a3ee0…` |
-| CF002 | YOLO11n | 20 / 20 | 0,60625 / 0,29344 / 0,55390 / 0,65229 | 0,27653 / 0,58132 / 0,22540 / 0,57298 / 0,61051 / 0,59115 | 2 265 / 1 688 / 1 445 | 5,59 / 61,3 | 0,25 | 5 505 050 B, `8aa9409a…` |
+| CF001 | YOLO26n | 20 / 14 | 0,63468 / 0,30744 / 0,59248 / 0,63558 | 0,28595 / 0,59839 / 0,22965 / 0,59223 / 0,61186 / 0,60188 | 2 270 / 1 563 / 1 440 | 3,30 / 128,02 | 0,22 | 5 455 109 B, `927a3ee0…` |
+| CF002 | YOLO11n | 20 / 20 | 0,60625 / 0,29344 / 0,55390 / 0,65229 | 0,27653 / 0,58132 / 0,22540 / 0,57298 / 0,61051 / 0,59115 | 2 265 / 1 688 / 1 445 | 3,43 / 122,94 | 0,25 | 5 505 050 B, `8aa9409a…` |
 
 - CF001 je na val lepší než CF002 všemi metrikami i latencí; CF002 je
   alternativní architektura, ale měřeně nerychlejší.
@@ -380,6 +398,39 @@ jsou z `cf003_retinanet_r50_fpn_eval.json`; `best.pt` SHA256
 `1725e16aa4a73b53eda4cb5d8edcba7eb0b984970becaf59a5689bea5ad506f0`.
 Vizualizace v `experiments/visualizations/cf003_retinanet_r50_fpn`; test split
 zůstává nedotčený.
+
+### 9.6 Phase 2.3 — audit, re-runy, vizualizace a finální výběr
+
+Phase 2.3 nebyla nová fáze vývoje, ale audit a závěrečná validace dokončené
+Phase 2.2:
+
+- **Git:** aktuální branch/HEAD/origin, ahead/behind a kompletní status byly
+  zkontrolovány; zálohy `AIDet-phase2.1-20261217T062210Z.*` na začátku
+  neexistovaly. Před merge/push byla vytvořena
+  `AIDet-phase2.3-20261217T130437Z.bundle` + worktree tar.gz. Bez force
+  push, reset --hard, clean -fd nebo přepisu historie.
+- **P004/P005:** bezpečné 5-epoch re-runy mají best/last + SHA256 a no NaN
+  P/R; P004 originál s NaN P/R není úspěšný, P005 originál zůstává
+  historický. Re-runy: P004 best epoch 4, P005 best epoch 5.
+- **P006:** eval mAP50 0.162323 / mAP 0.057362; konfigurace nebyla laděna,
+  proto je to negativní výsledek konkrétní konfigurace, ne SSDLite obecně.
+- **CF001–CF003:** dokončeny na val; CF001 early stop 14, CF002/CF003 20 epok;
+  CF003 interní 0.5963 vs nezávislá 0.75777 je metodický rozdíl
+  (max_det/preprocessing), ne falešný výsledek. CF001/CF002 train logy a
+  CF003 results.csv nebyly k dispozici; chybějící logy jsou v
+  `experiments/logs/README.md`, ne doplněné.
+- **Dataset:** `combined`/`person_combined` 13 244/31 759/1 484 a splity
+  9 494/1 596/2 154; 8 TPD duplicit v tréninku odstraněny, zdroje nezměněny;
+  duplicitní box v `FLIR_09055` zůstává k revizi; test split nezměněn.
+- **Testy/vizualizace:** 53 lokálních testů prochází; CI je statické
+  config/audit + train-arg smoke (bez velkých assetů), takže smoke není
+  kompletní suite. 6 grafů a 10 contact sheetů (TP/FP/FN/small-distant/
+  edge-occluded/difficult background) jsou z val; `cf003_last_check` je
+  neoficiální sanity check.
+- **Finální výběr:** CF003 (kvalita/recall) + CF001 (rychlost/edge);
+  CF002 je architekturní kontrola, ne finalist.
+- **Otevřené:** finální testovací evaluace, produkční nasazení, licence/
+  hardware review, archivace chybějících CF logů a případné CI rozšíření.
 
 ## 8. Výstupy
 

@@ -44,6 +44,11 @@ results/**/*.mp4
 results/**/*.jpg
 results/**/*.pdf
 
+# Validation crops: per-image crops are generated locally; contact sheets and
+# the manifest are tracked so the report stays readable without 100+ MB assets.
+experiments/visualizations/*/*/
+experiments/visualizations/*/visualizations_summary.json
+
 # Logs / caches
 *.log
 logs/
