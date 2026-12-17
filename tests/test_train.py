@@ -210,3 +210,37 @@ def test_precision_recall_threshold_perfect_and_false_positive():
     assert metrics["precision"] == 0.5
     assert metrics["recall"] == 1.0
     assert metrics["f1"] == pytest.approx(2 / 3)
+    assert metrics["tp"] == 1
+    assert metrics["fp"] == 1
+    assert metrics["fn"] == 0
+
+
+def test_precision_recall_threshold_empty_target_and_empty_prediction():
+    module = _load_torchvision_runner()
+    # Background-only image: any detection is an FP, and recall is 0 (not NaN).
+    preds = [{
+        "boxes": torch.tensor([[0.0, 0.0, 10.0, 10.0]]),
+        "scores": torch.tensor([0.9]),
+        "labels": torch.tensor([1]),
+    }]
+    targets = [{"boxes": torch.empty((0, 4)), "labels": torch.empty((0,), dtype=torch.long)}]
+    metrics = module._precision_recall_at_threshold(preds, targets)
+    assert metrics["precision"] == 0.0
+    assert metrics["recall"] == 0.0
+    assert metrics["tp"] == 0
+    assert metrics["fp"] == 1
+    assert metrics["fn"] == 0
+
+    # No detections: recall is 0, precision is 0, not NaN.
+    preds = [{
+        "boxes": torch.empty((0, 4)),
+        "scores": torch.empty((0,)),
+        "labels": torch.empty((0,), dtype=torch.long),
+    }]
+    targets = [{"boxes": torch.tensor([[0.0, 0.0, 10.0, 10.0]]), "labels": torch.tensor([1])}]
+    metrics = module._precision_recall_at_threshold(preds, targets)
+    assert metrics["precision"] == 0.0
+    assert metrics["recall"] == 0.0
+    assert metrics["tp"] == 0
+    assert metrics["fp"] == 0
+    assert metrics["fn"] == 1

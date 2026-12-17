@@ -6,6 +6,7 @@ It writes a JSON result next to the config in experiments/results/.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import platform
@@ -67,6 +68,48 @@ def _metric(payload: dict, key: str, default: float | None = None) -> float | No
         return default
 
 
+def _sha256(path: Path) -> str | None:
+    try:
+        digest = hashlib.sha256()
+        with path.open("rb") as fh:
+            for chunk in iter(lambda: fh.read(1024 * 1024), b""):
+                digest.update(chunk)
+        return digest.hexdigest()
+    except Exception:
+        return None
+
+
+def _list_checkpoints(save_dir: Path) -> dict[str, dict]:
+    out: dict[str, dict] = {}
+    for name in ("best.pt", "last.pt"):
+        path = save_dir / "weights" / name
+        if path.exists():
+            out[name] = {
+                "path": str(path),
+                "bytes": path.stat().st_size,
+                "sha256": _sha256(path),
+            }
+    return out
+
+
+def _dataset_lists_sha256() -> str:
+    root = ROOT / "data/datasets/splits/lists/person_combined"
+    digest = hashlib.sha256()
+    for name in ("train.txt", "val.txt", "test.txt"):
+        digest.update(name.encode())
+        digest.update((root / name).read_bytes())
+    return digest.hexdigest()
+
+
+def _git_head() -> str | None:
+    try:
+        return subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True, stderr=subprocess.DEVNULL
+        ).strip()
+    except Exception:
+        return None
+
+
 def _read_results_csv(path: Path) -> dict[str, float]:
     """Return the last row of Ultralytics results.csv, with numeric values only."""
     import csv
@@ -109,6 +152,21 @@ def run(cfg_path: Path) -> dict:
         "config_file": str(cfg_path),
         "config": cfg,
         "data": data,
+        "config_sha256": _sha256(cfg_path),
+        "git_commit": _git_head(),
+        "dataset_lists_sha256": _dataset_lists_sha256(),
+        "initial_weights": {
+            "model": model,
+            "pretrained": pretrained,
+            "note": "COCO/RGB pretraining is initialization only; final model is trained on thermal data",
+        },
+        "validation": {
+            "split": "val",
+            "data_yaml": data,
+            "imgsz": imgsz,
+            "batch": batch,
+            "metric": "Ultralytics validation box metrics (mAP50, mAP50-95)",
+        },
         "started_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
         "platform": platform.platform(),
         "gpu_before": _gpu(),
@@ -150,7 +208,18 @@ def run(cfg_path: Path) -> dict:
             verbose=True,
         )
         # Optional extras from the config (e.g. mosaic, close_mosaic, optimizer).
-        for key in ("mosaic", "close_mosaic", "fliplr", "scale", "translate", "hsv_v", "optimizer", "lr0", "cos_lr"):
+        for key in (
+            "mosaic",
+            "close_mosaic",
+            "fliplr",
+            "scale",
+            "translate",
+            "hsv_v",
+            "optimizer",
+            "lr0",
+            "cos_lr",
+            "patience",
+        ):
             if key in cfg:
                 train_kwargs[key] = cfg[key]
         metrics = model_obj.train(**train_kwargs)
@@ -170,6 +239,8 @@ def run(cfg_path: Path) -> dict:
             "best_epoch": getattr(metrics, "best_epoch", None),
         }
         result["save_dir"] = str(getattr(metrics, "save_dir", Path(project) / name))
+        result["checkpoint_dir"] = str(Path(result["save_dir"]) / "weights")
+        result["checkpoints"] = _list_checkpoints(Path(result["save_dir"]))
         csv = Path(result["save_dir"]) / "results.csv"
         result["results_csv"] = str(csv) if csv.exists() else None
         result["logs"] = str(Path(result["save_dir"]) / "train.log")

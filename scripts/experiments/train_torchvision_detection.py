@@ -8,9 +8,11 @@ mAP@0.5 when torchmetrics is available, otherwise P/R/F1 at a 0.5 threshold.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import platform
+import subprocess
 import time
 import traceback
 from pathlib import Path
@@ -28,6 +30,50 @@ def _load_config(path: Path) -> dict:
     if not isinstance(cfg, dict):
         raise SystemExit(f"config is not a mapping: {path}")
     return cfg
+
+
+def _git_head() -> str | None:
+    try:
+        return subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True, stderr=subprocess.DEVNULL
+        ).strip()
+    except Exception:
+        return None
+
+
+def _sha256(path: Path) -> str | None:
+    try:
+        digest = hashlib.sha256()
+        with path.open("rb") as fh:
+            for chunk in iter(lambda: fh.read(1024 * 1024), b""):
+                digest.update(chunk)
+        return digest.hexdigest()
+    except Exception:
+        return None
+
+
+def _dataset_lists_sha256() -> str:
+    import hashlib as _hashlib
+
+    root = ROOT / "data/datasets/splits/lists/person_combined"
+    digest = _hashlib.sha256()
+    for name in ("train.txt", "val.txt", "test.txt"):
+        digest.update(name.encode())
+        digest.update((root / name).read_bytes())
+    return digest.hexdigest()
+
+
+def _list_checkpoints(save_dir: Path) -> dict[str, dict]:
+    out: dict[str, dict] = {}
+    for name in ("best.pt", "last.pt"):
+        path = save_dir / "weights" / name
+        if path.exists():
+            out[name] = {
+                "path": str(path),
+                "bytes": path.stat().st_size,
+                "sha256": _sha256(path),
+            }
+    return out
 
 
 def _dataset_records(split: str, root: Path) -> list[tuple[Path, Path]]:
@@ -257,20 +303,34 @@ def _precision_recall_at_threshold(
             continue
         ious = box_iou(boxes, gt_boxes) if len(boxes) else torch.zeros((0, len(gt_boxes)))
         for idx in order.tolist():
-            if len(gt_boxes) == 0:
-                fp += 1
-                continue
-            j = int(ious[idx].argmax())
-            if float(ious[idx, j]) >= iou_threshold and not bool(matched[j]) and int(labels[idx]) == int(gt_labels[j]):
-                tp += 1
-                matched[j] = True
-            else:
-                fp += 1
+            # Pick the best *unmatched, same-class* GT. Taking the global argmax
+            # could reject a valid match when that GT was already taken or has
+            # another class, under-reporting recall.
+            cand_ious = []
+            for j in range(len(gt_boxes)):
+                if not bool(matched[j]) and int(labels[idx]) == int(gt_labels[j]):
+                    cand_ious.append((float(ious[idx, j]), j))
+            if cand_ious:
+                j = max(cand_ious, key=lambda item: item[0])[1]
+                if float(ious[idx, j]) >= iou_threshold:
+                    tp += 1
+                    matched[j] = True
+                    continue
+            fp += 1
         fn += int((~matched).sum())
     precision = tp / max(1, tp + fp)
     recall = tp / max(1, tp + fn)
     f1 = 2 * precision * recall / max(1e-9, precision + recall)
-    return {"precision": precision, "recall": recall, "f1": f1}
+    return {
+        "precision": precision,
+        "recall": recall,
+        "f1": f1,
+        "tp": tp,
+        "fp": fp,
+        "fn": fn,
+        "score_threshold": score_threshold,
+        "iou_threshold": iou_threshold,
+    }
 
 
 def _evaluate(model, loader, device, use_amp: bool) -> dict:
@@ -341,17 +401,36 @@ def run(cfg_path: Path, limit_batches: int | None = None) -> dict:
     seed = int(cfg.get("seed", 42))
     workers = int(cfg.get("workers", 4))
     amp = bool(cfg.get("amp", True))
+    patience = int(cfg.get("patience", 0))
     project = cfg.get("project", "runs/experiments")
 
     result = {
         "experiment": name,
         "impl": "torchvision",
         "config_file": str(cfg_path),
+        "config_sha256": _sha256(cfg_path),
+        "git_commit": _git_head(),
+        "dataset_lists_sha256": _dataset_lists_sha256(),
+        "initial_weights": {
+            "model": model_name,
+            "weights": None,
+            "weights_backbone": "DEFAULT (COCO)",
+            "num_classes": 2,
+        },
+        "validation": {
+            "split": "val",
+            "list": "data/datasets/splits/lists/person_combined/val.txt",
+            "imgsz": imgsz,
+            "batch": max(1, min(batch, 4)),
+            "metric": "torchmetrics MeanAveragePrecision (bbox, max_det=100)",
+            "precision_recall": "greedy matching at score >= 0.25, IoU >= 0.5, one class (label 1)",
+        },
         "config": cfg,
         "started_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
         "platform": platform.platform(),
         "status": "running",
         "limit_batches": limit_batches,
+        "patience": patience,
     }
     started = time.time()
     try:
@@ -407,6 +486,9 @@ def run(cfg_path: Path, limit_batches: int | None = None) -> dict:
         history: list[dict] = []
         stop = False
         best_map = -1.0
+        best_epoch: int | None = None
+        best_val: dict | None = None
+        epochs_no_improve = 0
         checkpoint_dir = ROOT / project / name / "weights"
         checkpoint_dir.mkdir(parents=True, exist_ok=True)
         best_path = checkpoint_dir / "best.pt"
@@ -448,13 +530,28 @@ def run(cfg_path: Path, limit_batches: int | None = None) -> dict:
             print(json.dumps(history[-1], ensure_ascii=False), flush=True)
             if val.get("map", -1.0) > best_map:
                 best_map = float(val["map"])
+                best_epoch = epoch
+                best_val = dict(val)
+                epochs_no_improve = 0
                 torch.save(model.state_dict(), best_path)
+            else:
+                epochs_no_improve += 1
+            if patience and epochs_no_improve >= patience:
+                result["early_stopped"] = True
+                result["early_stop_epoch"] = epoch
+                result["best_epoch"] = best_epoch
+                break
             if stop:
                 break
 
         torch.save(model.state_dict(), last_path)
-        result["checkpoint_best"] = str(best_path)
+        result["checkpoint_best"] = str(best_path) if best_path.exists() else None
         result["checkpoint_last"] = str(last_path)
+        result["checkpoints"] = _list_checkpoints(ROOT / project / name)
+        result["best_epoch"] = best_epoch
+        result["best_metrics"] = best_val
+        if "early_stopped" not in result:
+            result["early_stopped"] = False
 
         result["status"] = "ok"
         result["history"] = history
@@ -466,6 +563,7 @@ def run(cfg_path: Path, limit_batches: int | None = None) -> dict:
             else None
         )
         result["save_dir"] = str(ROOT / project / name)
+        result["checkpoint_dir"] = str(checkpoint_dir)
     except Exception as exc:
         result["status"] = "error"
         result["error"] = f"{type(exc).__name__}: {exc}"
