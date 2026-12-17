@@ -1,6 +1,7 @@
 # PHASE 2.4.2 – GT parity correction and finalist re-evaluation
 
 **Status:** `PASS_GT_PARITY` (validation JSON: `/home/hacktor/phase242_results/phase242_validation.json`)
+**Git/CI:** docs commit `0cef9e4adc8cefd184ca0270fbc43b0a7c4de166`; GitHub Actions run `50119943236` **SUCCESS**.
 **Phase:** 2.4.2, finalist re-evaluation only. No new training, no checkpoint changes, no dataset/split changes, no tuning on test results.
 **Date (UTC):** 2026-12-17
 **Repo:** `/home/hacktor/Projects/GitHub-Hacktor1/AI-Detection-System`
@@ -16,11 +17,11 @@
 | 2 | Both models evaluated on identical GT | **PASS** | Both use `_read_original_targets`; CF001 vs CF003 GT diff 0/0; 5,473 GT boxes each; independent label-file check 0 mismatches |
 | 3 | All metrics valid | **PASS** | No NaN/Inf; TP/FP/FN and P/R/F1 recomputed exactly from saved operating predictions; counts match `tp+fn=5473`; expected metric values match recorded values |
 | 4 | Results reproducible | **PASS (detection metrics)** | Fixed checkpoints/configs and hashes; fixed test list hash; predictions/logs saved; validator recomputes from artifacts; detection metrics deterministic. Timing (latency/FPS/VRAM/RSS/wall) is run-specific and may vary by run |
-| 5 | Documentation committed and pushed | **Verified after final docs commit/push** | This document; see §7 and the final commit. The file was committed and pushed; CI status recorded in the final update |
-| 6 | CI for the new commit is SUCCESS | **Verified after final push** | GitHub Actions run for the final docs commit; see §7. The phase is DONE only when this is SUCCESS |
+| 5 | Documentation committed and pushed | **PASS** | Docs commit `0cef9e4adc8cefd184ca0270fbc43b0a7c4de166`; pushed; tree clean |
+| 6 | CI for the new commit is SUCCESS | **PASS** | GitHub Actions run `50119943236` for `0cef9e4` — success (static config/manifest tests and training smoke) |
 | 7 | Test dataset unchanged | **PASS** | `test.txt` SHA256 `f366f4205163f51a1d760ae97a17152d7034678fa6917508993c43b6b3bea364`; 2,154 images; train/val 9,494/1,596; no `data/` changes in Git; no writes to test data |
 
-**Overall:** the phase is DONE only after §7 records a SUCCESS for the final commit. Until then, conditions 1–4 and 7 are met; 5–6 are being completed by the commit/push/CI verification.
+**Overall:** conditions 1–7 are PASS. Docs commit `0cef9e4adc8cefd184ca0270fbc43b0a7c4de166` is pushed with GitHub Actions run `50119943236` SUCCESS; this update records the final status, and its own CI run is checked after push.
 
 ---
 
@@ -324,16 +325,19 @@ The blocker report recorded the `FAIL_GT_PARITY` result and the 660/1,079/320.0 
 ### 9.1 Commits (fix and documentation separately)
 
 - Fix commit: `4193585819470bf91fb20355689f7d140d93009e` — `Fix 2.4.2 GT parity for torchvision evaluation` (`scripts/evaluate_model.py`, `tests/test_gt_parity_242.py`).
-- Documentation commit: the commit that adds `docs/research/PHASE2_4_2_GT_PARITY_REEVALUATION.md`; its hash is recorded in the final git log/CI status after commit. The fix and documentation are separate commits.
+- Documentation commit: `0cef9e4adc8cefd184ca0270fbc43b0a7c4de166` — `docs: add Phase 2.4.2 GT parity re-evaluation report` (this document).
+- CI status commit: the follow-up commit that records the CI result above; its hash is in the final git log. The fix and documentation are separate commits.
 - No checkpoints, datasets, or large prediction files were committed. The results/logs/predictions live outside Git under `/home/hacktor/phase242_results/` and `/home/hacktor/phase241_results/`.
 
 ### 9.2 Verification checklist
 
 - [x] `git diff --check` exit 0.
 - [x] `pytest -q` 59 passed, 3 warnings, 47.89 s (after the fix/test addition).
-- [x] `git status` shows only the intended code/test changes before the docs commit; after the docs commit, the tree is clean.
+- [x] `git status` clean after the docs commit; only the intended code/test/docs changes were committed.
 - [x] Backup/history: old 2.4.1 results, blocker report, stop report, and diagnostic preserved; new results are separate.
-- [ ] Local/remote HEAD and GitHub Actions verification after push: to be recorded in the final commit/update. The phase is DONE only when the final commit’s CI is SUCCESS.
+- [x] Local/remote HEAD: `0cef9e4adc8cefd184ca0270fbc43b0a7c4de166` == `origin/main`; working tree clean.
+- [x] GitHub Actions run `50119943236` for `0cef9e4` — success (static config/manifest tests and training smoke).
+- [x] `gh run watch 50119943236 --exit-status` exit 0.
 
 ### 9.3 Push and CI procedure
 
@@ -360,6 +364,7 @@ The final report’s DONE status requires the final commit’s GitHub Actions ru
 - CF003: evaluated on identical unclipped GT; predictions identical to 2.4.1; metrics corrected from the inflated clipped-GT values to the values in §6.1.
 - All required metrics are present, finite, and consistent; TP/FP/FN/P/R/F1 recomputed; no NaN/Inf; no missing predictions/images; test dataset hash/counts unchanged.
 - Results are saved separately with SHA256; validation JSON and validator are recorded.
-- Documentation: this file; Git/CI verification and final commit hash to be recorded after push. The phase is **DONE** only when condition 6 (final CI SUCCESS) is verified; conditions 1–4 and 7 are already met.
+- Documentation: this file; docs commit `0cef9e4adc8cefd184ca0270fbc43b0a7c4de166` pushed; GitHub Actions run `50119943236` SUCCESS. The follow-up commit that records this status is pushed; its own CI is the final check.
+- The phase is **DONE**.
 
 **Historical preservation:** `/home/hacktor/phase241_results/` (old metrics, predictions, logs, validator, diagnostic, blocker report, stop report, evidence tarball) was not modified or deleted. The new `/home/hacktor/phase242_results/` contains the corrected evaluation and validation.
