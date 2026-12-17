@@ -270,31 +270,31 @@ def _save_predictions(
 ) -> None:
     """Save per-image predictions/targets as a reproducible JSON artifact."""
     path.parent.mkdir(parents=True, exist_ok=True)
+    score_threshold = float(result.get("score_threshold", 0.25))
     entries = []
     for idx, ((img_path, label_path), pred, map_pred, target) in enumerate(
         zip(records, preds, map_preds, targets)
     ):
+        keep = pred["scores"] >= score_threshold
         entry = {
             "index": idx,
             "image": str(img_path),
             "label": str(label_path),
             "predictions": {
-                "boxes": _tensor_list(pred["boxes"]),
-                "scores": _tensor_list(pred["scores"]),
-                "labels": _tensor_list(pred["labels"]),
+                "boxes": _tensor_list(pred["boxes"][keep]),
+                "scores": _tensor_list(pred["scores"][keep]),
+                "labels": _tensor_list(pred["labels"][keep]),
+            },
+            "map_predictions": {
+                "boxes": _tensor_list(map_pred["boxes"]),
+                "scores": _tensor_list(map_pred["scores"]),
+                "labels": _tensor_list(map_pred["labels"]),
             },
             "targets": {
                 "boxes": _tensor_list(target["boxes"]),
                 "labels": _tensor_list(target["labels"]),
             },
         }
-        # For torchvision, map_preds is the same object as preds; avoid duplicating it.
-        if map_preds is not preds:
-            entry["map_predictions"] = {
-                "boxes": _tensor_list(map_pred["boxes"]),
-                "scores": _tensor_list(map_pred["scores"]),
-                "labels": _tensor_list(map_pred["labels"]),
-            }
         entries.append(entry)
     payload = {
         "meta": {
@@ -306,7 +306,9 @@ def _save_predictions(
             "score_threshold": result.get("score_threshold"),
             "iou_threshold": result.get("iou_threshold"),
             "map_score_threshold": result.get("metrics", {}).get("map_score_threshold"),
+            "map_score_source": result.get("metrics", {}).get("map_score_source"),
             "pr_score_threshold": result.get("metrics", {}).get("pr_score_threshold"),
+            "detection_defaults": result.get("detection_defaults"),
             "config_sha256": result.get("config_sha256"),
             "weights_sha256": result.get("weights_sha256"),
         },
@@ -351,11 +353,17 @@ def evaluate(
     if not records:
         raise RuntimeError(f"no records for split {split}")
 
+    detection_defaults: dict = {}
     if impl == "ultralytics":
         from ultralytics import YOLO
 
         model = YOLO(str(weights))
         model.model.eval()
+        detection_defaults = {
+            "max_det": int(getattr(model.args, "max_det", 300)),
+            "agnostic_nms": bool(getattr(model.args, "agnostic_nms", False)),
+            "classes": getattr(model.args, "classes", None),
+        }
         paths = [str(p) for p, _ in records]
         # Warmup, then timed inference in bounded batches. A generator/list stream
         # with all 1596 paths preallocates a full CUDA batch and OOMs on the 8 GB card.
@@ -427,6 +435,11 @@ def evaluate(
                 "cpu" if device_arg == "cpu" or not torch.cuda.is_available() else device_arg
             )
         model.to(device_obj).eval()
+        detection_defaults = {
+            "score_thresh": float(getattr(model, "score_thresh", 0.05)),
+            "detections_per_img": int(getattr(model, "detections_per_img", 300)),
+            "nms_thresh": float(getattr(model, "nms_thresh", 0.5)),
+        }
         ds = YOLOImageDataset(split, imgsz=imgsz, augment=False)
         ds.records = records
         preds: list[dict] = []
@@ -450,9 +463,14 @@ def evaluate(
         raise SystemExit(f"unsupported impl: {impl}")
 
     metrics = _metrics(map_preds, targets, preds, score_threshold)
-    # mAP uses every prediction produced with the low map-score threshold; P/R/F1
-    # are always reported at the conventional 0.25 operating threshold.
-    metrics["map_score_threshold"] = map_score_threshold
+    # mAP source differs by runner: YOLO gets an explicit 0.001 low-confidence
+    # pass; torchvision uses the model's native score/detection defaults.
+    if impl == "ultralytics":
+        metrics["map_score_threshold"] = 0.001
+        metrics["map_score_source"] = "low_confidence_pass"
+    else:
+        metrics["map_score_threshold"] = 0.05
+        metrics["map_score_source"] = "model_default"
     metrics["pr_score_threshold"] = score_threshold
     result = {
         "experiment": cfg.get("name") or cfg_path.stem,
@@ -476,6 +494,7 @@ def evaluate(
         "wall_time_s": round(wall, 1),
         "phase": phase,
         "allow_test_split": allow_test_split,
+        "detection_defaults": detection_defaults,
         "visualizations": str(viz_dir) if viz else None,
         "status": "ok",
     }
